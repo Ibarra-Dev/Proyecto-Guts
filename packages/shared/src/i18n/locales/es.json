@@ -101,7 +101,60 @@
       "footnote": "La unidad de peso se aplica al instante en toda la app. Los objetivos de nutrición determinan los anillos del panel.",
       "loadFailedHint": "Son tus objetivos y unidades guardados, así que no los adivinaremos. Todo lo demás aquí sigue funcionando.",
       "saved": "Objetivos guardados",
-      "loadFailed": "No se pudieron cargar tus objetivos"
+      "loadFailed": "No se pudieron cargar tus objetivos",
+      "calculator": {
+        "row": {
+          "label": "Calcular mis objetivos",
+          "description": "Según tu cuerpo, actividad y meta"
+        },
+        "title": "Calculadora de objetivos",
+        "subtitle": "Una estimación para empezar. Ajústala según tus resultados.",
+        "sex": {
+          "label": "Sexo",
+          "male": "Hombre",
+          "female": "Mujer",
+          "hint": "La fórmula lo usa para estimar el gasto en reposo."
+        },
+        "age": {
+          "label": "Edad",
+          "unit": "años"
+        },
+        "height": {
+          "label": "Altura",
+          "unit": "cm"
+        },
+        "weight": {
+          "label": "Peso"
+        },
+        "activity": {
+          "label": "Actividad semanal",
+          "sedentary": "Poca o nada",
+          "light": "1–3 días",
+          "moderate": "3–5 días",
+          "high": "6–7 días"
+        },
+        "goal": {
+          "label": "Meta",
+          "lose": "Bajar grasa",
+          "maintain": "Mantener",
+          "gain": "Ganar músculo"
+        },
+        "result": {
+          "title": "Tus objetivos diarios",
+          "empty": "Escribe tu edad, altura y peso para verlos."
+        },
+        "macros": {
+          "protein": "Proteína",
+          "carbs": "Carbohidratos",
+          "fat": "Grasa"
+        },
+        "errors": {
+          "range": "Escribe un número entre {{min}} y {{max}}",
+          "adults": "Esta estimación es para mayores de 18 años. Si eres menor, consulta a un profesional de la salud."
+        },
+        "disclaimer": "No es consejo médico. Si estás embarazada o tienes una condición de salud, consulta antes a un profesional.",
+        "save": "Usar estos objetivos"
+      }
     },
     "data": {
       "group": "Datos",

@@ -101,7 +101,60 @@
       "footnote": "Weight unit applies instantly across the app. Nutrition targets power the dashboard rings.",
       "loadFailedHint": "These are your saved targets and units, so we won't guess at them. Everything else here still works.",
       "saved": "Targets saved",
-      "loadFailed": "Couldn't load your goals"
+      "loadFailed": "Couldn't load your goals",
+      "calculator": {
+        "row": {
+          "label": "Calculate my targets",
+          "description": "From your body, activity and goal"
+        },
+        "title": "Target calculator",
+        "subtitle": "An estimate to start from. Adjust it as you see results.",
+        "sex": {
+          "label": "Sex",
+          "male": "Male",
+          "female": "Female",
+          "hint": "The formula uses it to estimate resting energy."
+        },
+        "age": {
+          "label": "Age",
+          "unit": "years"
+        },
+        "height": {
+          "label": "Height",
+          "unit": "cm"
+        },
+        "weight": {
+          "label": "Weight"
+        },
+        "activity": {
+          "label": "Weekly activity",
+          "sedentary": "Little or none",
+          "light": "1–3 days",
+          "moderate": "3–5 days",
+          "high": "6–7 days"
+        },
+        "goal": {
+          "label": "Goal",
+          "lose": "Lose fat",
+          "maintain": "Maintain",
+          "gain": "Gain muscle"
+        },
+        "result": {
+          "title": "Your daily targets",
+          "empty": "Fill in your age, height and weight to see them."
+        },
+        "macros": {
+          "protein": "Protein",
+          "carbs": "Carbs",
+          "fat": "Fat"
+        },
+        "errors": {
+          "range": "Enter a number from {{min}} to {{max}}",
+          "adults": "This estimate is for adults 18 and over. For younger people, ask a health professional."
+        },
+        "disclaimer": "This is not medical advice. If you are pregnant or have a health condition, check with a professional first.",
+        "save": "Use these targets"
+      }
     },
     "data": {
       "group": "Data",

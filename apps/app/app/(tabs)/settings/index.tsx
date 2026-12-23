@@ -16,6 +16,7 @@ import {
   Scale,
   ShieldCheck,
   Star,
+  Target,
   Timer,
   Trash2,
   User,
@@ -391,6 +392,15 @@ export default function SettingsScreen() {
           ) : (
           <SettingsGroup title={t('settings.targets.title')} footnote={t('settings.targets.footnote')}>
             {unitRow(settings.weight_unit, (u) => { void changeUnit.run(u) })}
+            <SettingsRow
+              icon={Target}
+              label={t('settings.targets.calculator.row.label')}
+              description={t('settings.targets.calculator.row.description')}
+              divider
+              chevron
+              href="/settings/calculator"
+              onPress={() => router.push('/settings/calculator')}
+            />
             <View className="gap-3 border-t border-surface-border py-4">
               <Field
                 label={t('settings.targets.calorie.label')}
