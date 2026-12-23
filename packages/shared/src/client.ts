@@ -47,6 +47,8 @@ export interface ServerInfo {
   workout_client_id?: boolean
   // Optional: read through idempotentLogs(); an older server stores a replayed food log twice.
   log_client_id?: boolean
+  // Optional: read through friendsOn(); an older server has no /friends endpoints, and a demo turns them off.
+  friends?: boolean
 }
 
 // The server's own words, in the user's language. The server sends a stable `code` beside its
@@ -260,10 +262,10 @@ export const outboxVerdict = (err: any): OutboxVerdict => {
 // reads/writes and the base-URL resolution go through `storage`, so the same code
 // runs on web (localStorage) and mobile (SecureStore/AsyncStorage).
 // The endpoints whose answers hold text in the reader's language: exercise names, the
-// names inside workouts, programs and the year recap, and Open Food Facts product names. Listing them
+// names inside workouts, programs, a friend's comparison and the year recap, and Open Food Facts product names. Listing them
 // here keeps `locale` off every other request, so a URL a test or proxy matches on is
 // the one the API method wrote.
-const LOCALIZED_PATH = /^\/(exercises|workouts|programs|stats\/year|food\/(search|barcode))(\/|$)/
+const LOCALIZED_PATH = /^\/(exercises|workouts|programs|friends|stats\/year|food\/(search|barcode))(\/|$)/
 
 export function createClient(
   storage: StorageAdapter,
@@ -718,6 +720,20 @@ export function createClient(
     set: (animal: string) => api.put<{ data: types.Character }>('/character', { animal }).then(unwrap),
   }
 
+  const friendAPI = {
+    list:    () => api.get<{ data: types.Friends }>('/friends').then(unwrap),
+    request: (friend_code: string) => api.post<{ data: types.Friends }>('/friends', { friend_code }).then(unwrap),
+    renewCode: () => api.post<{ data: { code: string } }>('/friends/code').then(unwrap),
+    accept:  (id: number) => api.post<{ data: types.Friends }>(`/friends/${id}/accept`).then(unwrap),
+    // Ends a friendship, declines a request or takes one back.
+    remove:  (id: number) => api.delete(`/friends/${id}`),
+    compare: (id: number) => api.get<{ data: types.FriendComparison }>(`/friends/${id}`).then(unwrap),
+    shareProgram: (program: number, friend_id: number) => api.post(`/programs/${program}/share`, { friend_id }),
+    // Safe to repeat: the server answers the program the first call made.
+    saveProgram: (id: number) => api.post<{ data: { program_id: number } }>(`/shared-programs/${id}/save`).then(unwrap),
+    dismissProgram: (id: number) => api.delete(`/shared-programs/${id}`),
+  }
+
   const foodAPI = {
     list:    (date?: string) => api.get<{ data: types.FoodLog[] }>('/food', { params: { date } }).then(unwrap),
     log:     (data: any) => api.post<{ data: types.FoodLog }>('/food', withLoggedOn(data)).then(unwrap),
@@ -748,6 +764,7 @@ export function createClient(
     weightAPI,
     statsAPI,
     characterAPI,
+    friendAPI,
     foodAPI,
     savedFoodsAPI,
   }

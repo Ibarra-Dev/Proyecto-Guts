@@ -676,7 +676,14 @@
         "INVALID_CLIENT_ID": "That request id isn't valid.",
         "WORKOUT_DELETED": "That workout was deleted.",
         "ENTRY_DELETED": "That entry was deleted.",
-        "STARTER_UNAVAILABLE": "We couldn't build a starter plan from the exercises available. You can create your own program."
+        "STARTER_UNAVAILABLE": "We couldn't build a starter plan from the exercises available. You can create your own program.",
+        "FRIEND_CODE_UNKNOWN": "Nobody has that code. Check it with your friend.",
+        "FRIEND_CODE_OWN": "That's your own code. Ask your friend for theirs.",
+        "FRIEND_ALREADY": "You're already friends.",
+        "FRIEND_LIMIT": "One of the two accounts can't have more friends or requests.",
+        "FRIEND_NOT_FOUND": "That friend or request is no longer there.",
+        "SHARED_PROGRAM_NOT_FOUND": "That shared program is no longer there.",
+        "SHARED_PROGRAM_LIMIT": "Your friend has {{limit}} programs of yours to look at. Wait until they save or dismiss one."
       },
       "fields": {
         "accept": "Accept",
@@ -753,7 +760,9 @@
         "tracking_type": "Tracking type",
         "tz_offset_minutes": "Tz offset minutes",
         "weight": "Weight",
-        "weight_unit": "Weight unit"
+        "weight_unit": "Weight unit",
+        "friend_code": "Friend code",
+        "friend_id": "Friend id"
       }
     },
     "network": {
@@ -2561,18 +2570,22 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "subtitle": "In effect since December 23, 2026",
+    "subtitle": "In effect since December 24, 2026",
     "summary": "{{app}} runs on a home server. Your data is kept there, is not sold and is not used for advertising.",
     "keep": {
       "title": "What the server keeps",
       "account": "Your email, your name if you add one, and a hash of your password. Nobody can read your original password.",
       "logs": "What you log: workouts, routines, notes, body weight, food, and the exercises and photos you add.",
-      "settings": "Your settings, your targets, your answers when you created the account, and your character.",
+      "settings": "Your settings, your targets, your answers when you created the account, your character, your friend code, your friends and requests, and the programs you are sent.",
       "technical": "A technical log with your IP address, the time and what the app asked for, including the foods you search. It is used to find faults."
     },
     "access": {
       "title": "Who can see it",
-      "users": "Other users cannot see your logs.",
+      "users": "Other users cannot see your logs. Only the friends you have accepted, or who accepted you, see the part listed here.",
+      "friends": "A friend sees your name, your character with its level, XP and streak, the days you trained this week, your days, sets and volume over the last 30 days, and your heaviest set on the catalog exercises you both do.",
+      "friendsNever": "A friend never sees your email, body weight, food, notes, photos, or your workouts one by one.",
+      "programs": "If you share a program, your friend gets a copy with its name, days, exercises, sets and rest, without your notes or weights. If they save it, that copy is theirs.",
+      "requests": "Nobody can search for you. Whoever has your code can send you a request; they then see your name and you see theirs, and nothing else until you accept. You can change your code at any time.",
       "owner": "Whoever runs the server has access to the database and could see what you log, except your password."
     },
     "device": {
@@ -2591,6 +2604,7 @@
     "remove": {
       "title": "How to delete or take your data",
       "export": "In Settings you can export your data.",
+      "friend": "In Friends you can remove a friend. From then on neither sees the other, and programs not saved yet are deleted.",
       "account": "In Settings, Delete account removes your account and your logs from the server straight away. It cannot be undone.",
       "backups": "Whoever runs the server may keep backups away from it, for example in Google Drive. What you delete can remain in those copies until they are replaced."
     },
@@ -2598,6 +2612,106 @@
       "title": "Changes and questions",
       "changes": "If this policy changes, the new version will appear here with a new date.",
       "ask": "If you have questions or cannot get into your account, talk to the person who invited you to {{app}}."
+    }
+  },
+  "friends": {
+    "title": "Friends",
+    "subtitle": "Compare your progress and share programs.",
+    "unnamed": "No name",
+    "you": "You",
+    "home": {
+      "invite": "Compare your progress with theirs",
+      "count_one": "{{count}} friend",
+      "count_other": "{{count}} friends",
+      "requests_one": "{{count}} request to answer",
+      "requests_other": "{{count}} requests to answer",
+      "programs_one": "{{count}} program for you",
+      "programs_other": "{{count}} programs for you"
+    },
+    "loadFailed": "Couldn't load your friends",
+    "actionFailed": "Couldn't do that. Try again.",
+    "requests": {
+      "title": "Requests",
+      "hint": "If you accept, you'll both see each other's character, training totals and best lifts. Never your body weight, food or notes.",
+      "accept": "Accept",
+      "acceptLabel": "Accept {{name}}",
+      "decline": "Decline",
+      "declineLabel": "Decline {{name}}",
+      "sent": "Requests you sent",
+      "waiting": "Waiting for an answer",
+      "cancel": "Cancel",
+      "cancelLabel": "Cancel the request to {{name}}"
+    },
+    "programs": {
+      "title": "Programs for you",
+      "from": "From {{name}}",
+      "rest": "Rest day",
+      "day": "Day {{number}}",
+      "save": "Save",
+      "saveLabel": "Save {{name}}",
+      "dismiss": "Dismiss",
+      "dismissLabel": "Dismiss {{name}}"
+    },
+    "ranking": {
+      "title": "Ranking",
+      "empty": "No friends yet",
+      "emptyHint": "Give someone your code, or type in theirs.",
+      "line": "Level {{level}} · {{form}}",
+      "xp": "{{xp}} XP",
+      "open": "Compare with {{name}}"
+    },
+    "add": {
+      "open": "Add a friend",
+      "title": "Add a friend",
+      "yours": "Your code",
+      "yoursHint": "Give it to your friend so they can send you a request. You decide whether to accept.",
+      "share": "Share my code",
+      "message": "Add me on {{app}} with my code: {{code}}",
+      "renew": "Change my code",
+      "renewTitle": "Change your code?",
+      "renewMessage": "The current one stops working. The friends you have stay.",
+      "renewConfirm": "Change",
+      "renewFailed": "Couldn't change your code",
+      "name": "Friends see you as {{name}}",
+      "noName": "You have no name yet, so your friends won't know it's you.",
+      "setName": "Add my name",
+      "theirs": "Your friend's code",
+      "send": "Send request",
+      "failed": "Couldn't send the request"
+    },
+    "compare": {
+      "title": "You and {{name}}",
+      "loadFailed": "Couldn't load the comparison",
+      "last30": "Last 30 days",
+      "now": "Right now",
+      "level": "Level",
+      "xp": "XP",
+      "streak": "Streak (weeks)",
+      "weekDays": "Days this week",
+      "days": "Days trained",
+      "sets": "Sets",
+      "volume": "Volume",
+      "records": "Best lifts",
+      "recordsHint": "The heaviest set on each exercise you both do.",
+      "noRecords": "No exercise in common yet",
+      "noRecordsHint": "Lifts from the exercises you both log will show up here.",
+      "lift": "{{weight}} {{unit}} × {{reps}}",
+      "row": "{{label}}: you {{mine}}, {{name}} {{theirs}}",
+      "remove": "Remove friend",
+      "removeTitle": "Remove {{name}}?",
+      "removeMessage": "You'll stop seeing each other's progress. Programs already saved stay.",
+      "removeConfirm": "Remove",
+      "removeFailed": "Couldn't remove this friend",
+      "weight": "{{weight}} {{unit}}"
+    },
+    "share": {
+      "open": "Share with a friend",
+      "title": "Share program",
+      "hint": "They get a copy with the days, exercises, sets and rest. Your notes and weights are not sent.",
+      "send": "Send",
+      "sendLabel": "Send to {{name}}",
+      "sent": "Sent",
+      "failed": "Couldn't share the program"
     }
   }
 }

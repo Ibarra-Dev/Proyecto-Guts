@@ -187,6 +187,8 @@ var ExportOmitted = map[string]string{
 	"deleted_workout_client_ids": "server bookkeeping: ids of deleted workouts, so a late retry cannot re-create one",
 	"deleted_log_client_ids":     "server bookkeeping: ids of deleted food and weight entries, so a late retry cannot re-create one",
 	"exercise_translations":      "catalog text, not the account's",
+	"friendships":                "ties to other accounts, which are not this account's to hand out",
+	"program_shares":             "routines waiting to be saved; a saved one is exported with the programs",
 	"catalog_sync":               "server bookkeeping for the shared catalog",
 	"migration_flags":            "server bookkeeping",
 	"sqlite_sequence":            "SQLite's own counter",

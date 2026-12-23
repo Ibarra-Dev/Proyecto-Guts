@@ -240,14 +240,6 @@ func (s *ExerciseStore) CreateCustomOnce(userID int64, req models.CreateExercise
 	if err := checkTaxonomy(req); err != nil {
 		return models.Exercise{}, false, err
 	}
-	secondary, err := json.Marshal(req.SecondaryMuscles)
-	if err != nil {
-		return models.Exercise{}, false, err
-	}
-	steps, err := json.Marshal(req.Instructions)
-	if err != nil {
-		return models.Exercise{}, false, err
-	}
 	created := true
 	e, err := inTx(s.db, func(tx *sql.Tx) (models.Exercise, error) {
 		uuid := req.ClientID
@@ -269,40 +261,53 @@ func (s *ExerciseStore) CreateCustomOnce(userID int64, req models.CreateExercise
 				uuid = ""
 			}
 		}
-		if uuid == "" {
-			var err error
-			if uuid, err = newUUID(); err != nil {
-				return models.Exercise{}, err
-			}
-		}
-		var n int
-		if err := tx.QueryRow(`SELECT COUNT(*) FROM exercises WHERE owner_user_id = ? AND archived_at IS NULL`, userID).Scan(&n); err != nil {
-			return models.Exercise{}, err
-		}
-		if n >= MaxCustomExercises {
-			return models.Exercise{}, ErrCustomLimit
-		}
-		if err := nameClash(tx, userID, 0, req.Name); err != nil {
-			return models.Exercise{}, err
-		}
-		tracking := req.TrackingType
-		if tracking == "" {
-			tracking = DefaultTrackingType(req.Category, "")
-		}
-		res, err := tx.Exec(`INSERT INTO exercises
-			(name, muscle_group, secondary_muscles, category, equipment, description, instructions, tracking_type, owner_user_id, custom_uuid, created_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
-			req.Name, req.MuscleGroup, string(secondary), req.Category, req.Equipment, req.Description, string(steps), tracking, userID, uuid)
-		if err != nil {
-			return models.Exercise{}, nameTaken(err)
-		}
-		id, err := res.LastInsertId()
+		id, err := insertCustomTx(tx, userID, req, uuid)
 		if err != nil {
 			return models.Exercise{}, err
 		}
 		return s.getTx(tx, id)
 	})
 	return e, created && err == nil, err
+}
+
+// insertCustomTx writes a custom exercise already normalised and checked, under the cap and the name
+// rule. An empty uuid gets a fresh one.
+func insertCustomTx(tx *sql.Tx, userID int64, req models.CreateExerciseRequest, uuid string) (int64, error) {
+	secondary, err := json.Marshal(req.SecondaryMuscles)
+	if err != nil {
+		return 0, err
+	}
+	steps, err := json.Marshal(req.Instructions)
+	if err != nil {
+		return 0, err
+	}
+	if uuid == "" {
+		if uuid, err = newUUID(); err != nil {
+			return 0, err
+		}
+	}
+	var n int
+	if err := tx.QueryRow(`SELECT COUNT(*) FROM exercises WHERE owner_user_id = ? AND archived_at IS NULL`, userID).Scan(&n); err != nil {
+		return 0, err
+	}
+	if n >= MaxCustomExercises {
+		return 0, ErrCustomLimit
+	}
+	if err := nameClash(tx, userID, 0, req.Name); err != nil {
+		return 0, err
+	}
+	tracking := req.TrackingType
+	if tracking == "" {
+		tracking = DefaultTrackingType(req.Category, "")
+	}
+	res, err := tx.Exec(`INSERT INTO exercises
+		(name, muscle_group, secondary_muscles, category, equipment, description, instructions, tracking_type, owner_user_id, custom_uuid, created_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+		req.Name, req.MuscleGroup, string(secondary), req.Category, req.Equipment, req.Description, string(steps), tracking, userID, uuid)
+	if err != nil {
+		return 0, nameTaken(err)
+	}
+	return res.LastInsertId()
 }
 
 func (s *ExerciseStore) UpdateCustom(userID, id int64, req models.CreateExerciseRequest) (models.Exercise, error) {

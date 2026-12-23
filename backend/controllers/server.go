@@ -40,6 +40,8 @@ func (h *Handler) ServerInfo(c *gin.Context) {
 		"data_import":            true,
 		"workout_client_id":      true,
 		"log_client_id":          true,
+		// Off on a demo, where every visitor is the same account.
+		"friends": !config.C.DemoMode,
 	}
 	// Absent, not false, on a server that sets none of them: today's response is unchanged.
 	if config.C.InviteCode != "" {

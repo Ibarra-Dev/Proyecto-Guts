@@ -138,6 +138,17 @@ func Setup(r *gin.Engine, h *controllers.Handler) {
 		protected.DELETE("programs/:id", h.DeleteProgram)
 		protected.POST("programs/:id/suggestions/resolve", h.ResolveSuggestions)
 
+		// Friends: an :id is the tie between two accounts, never an account
+		protected.GET("friends", h.ListFriends)
+		protected.POST("friends", h.RequestFriend)
+		protected.POST("friends/code", h.RenewFriendCode)
+		protected.GET("friends/:id", h.CompareFriend)
+		protected.POST("friends/:id/accept", h.AcceptFriend)
+		protected.DELETE("friends/:id", h.RemoveFriend)
+		protected.POST("programs/:id/share", h.ShareProgram)
+		protected.POST("shared-programs/:id/save", h.SaveSharedProgram)
+		protected.DELETE("shared-programs/:id", h.DismissSharedProgram)
+
 		// Export: streams the whole account, so it outlives the server's write timeout
 		protected.GET("export", middleware.NoWriteDeadline(), h.ExportData)
 

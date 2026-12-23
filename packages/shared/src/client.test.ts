@@ -1078,6 +1078,15 @@ describe('getLocale adds locale to the endpoints that answer in the reader langu
     expect(seen[0].params).toEqual({ year: 2026, locale: 'es' })
   })
 
+  // A friend's program and the lifts both do are named in the reader's language, not the friend's.
+  it('sends locale on what friends share', async () => {
+    const { client, seen } = localizedClient(() => 'es')
+    await client.friendAPI.list()
+    await client.friendAPI.compare(7)
+    expect(seen.map((r) => r.url)).toEqual(['/friends', '/friends/7'])
+    expect(seen.map((r) => r.params)).toEqual([{ locale: 'es' }, { locale: 'es' }])
+  })
+
   // A request nothing localizes keeps its URL: a proxy, a cache key or an e2e route that
   // matches on it must not start missing because a language was chosen.
   it('leaves every other endpoint alone', async () => {

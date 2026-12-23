@@ -267,6 +267,7 @@ func alterMigrations() {
 	characterAnimalMigration()
 	setDropsMigration()
 	programClientIDMigration()
+	friendsMigration()
 }
 
 // trackingTypeMigration gives every exercise the kind of set it asks for (cardio and timed work
@@ -1443,4 +1444,40 @@ func onboardingMigration() {
 	if err := tx.Commit(); err != nil {
 		log.Fatalf("onboarding migration commit: %v", err)
 	}
+}
+
+// friendsMigration adds what lets two accounts see each other: the code a person hands out, the tie
+// between two accounts (one row a pair, whoever asked) and the routines sent over it. Ending the tie
+// takes the routines not yet saved with it.
+func friendsMigration() {
+	ensureColumn("users", "friend_code", `ALTER TABLE users ADD COLUMN friend_code TEXT`)
+	ensureIndex("idx_users_friend_code", `CREATE UNIQUE INDEX IF NOT EXISTS idx_users_friend_code ON users(friend_code) WHERE friend_code IS NOT NULL`)
+	if _, err := DB.Exec(`CREATE TABLE IF NOT EXISTS friendships (
+		id           INTEGER PRIMARY KEY AUTOINCREMENT,
+		requester_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		addressee_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		accepted_at  DATETIME,
+		CHECK (requester_id != addressee_id)
+	)`); err != nil {
+		log.Fatalf("friendships: %v", err)
+	}
+	ensureIndex("idx_friendships_pair", `CREATE UNIQUE INDEX IF NOT EXISTS idx_friendships_pair ON friendships(min(requester_id, addressee_id), max(requester_id, addressee_id))`)
+	ensureIndex("idx_friendships_requester", `CREATE INDEX IF NOT EXISTS idx_friendships_requester ON friendships(requester_id)`)
+	ensureIndex("idx_friendships_addressee", `CREATE INDEX IF NOT EXISTS idx_friendships_addressee ON friendships(addressee_id)`)
+	if _, err := DB.Exec(`CREATE TABLE IF NOT EXISTS program_shares (
+		id                INTEGER PRIMARY KEY AUTOINCREMENT,
+		friendship_id     INTEGER NOT NULL REFERENCES friendships(id) ON DELETE CASCADE,
+		to_user_id        INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		source_program_id INTEGER NOT NULL,
+		payload           TEXT NOT NULL,
+		created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		saved_at          DATETIME,
+		saved_program_id  INTEGER REFERENCES programs(id) ON DELETE SET NULL
+	)`); err != nil {
+		log.Fatalf("program_shares: %v", err)
+	}
+	ensureIndex("idx_program_shares_friendship", `CREATE INDEX IF NOT EXISTS idx_program_shares_friendship ON program_shares(friendship_id)`)
+	ensureIndex("idx_program_shares_to", `CREATE INDEX IF NOT EXISTS idx_program_shares_to ON program_shares(to_user_id)`)
+	ensureIndex("idx_program_shares_saved", `CREATE INDEX IF NOT EXISTS idx_program_shares_saved ON program_shares(saved_program_id)`)
 }
