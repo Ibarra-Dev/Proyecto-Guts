@@ -138,3 +138,19 @@ it('ranks, filters and pages as the server does', () => {
   expect(searchKeptExercises(all, { limit: 2, page: 2 }).map((e) => e.id)).toEqual([3, 4])
   expect(searchKeptExercises(all, { limit: 2, page: 4 })).toEqual([])
 })
+
+it('calls the catalog kept only once it is written', async () => {
+  const s = await setup()
+  let write = () => {}
+  const slow = createClient(
+    { get: async (k) => s.m.get(k) ?? null, set: async () => {}, remove: async () => {} },
+    { keptReads: { get: async () => null, set: () => new Promise((r) => { const before = write; write = () => { before(); r() } }), clear: async () => {} } },
+  )
+  slow.api.defaults.adapter = async (config: any) => ({ data: { data: [] }, status: 200, statusText: 'OK', headers: {}, config })
+  let done = false
+  const all = slow.exerciseAPI.keepAll().then(() => { done = true })
+  for (let i = 0; i < 5; i++) await s.settle()
+  expect(done).toBe(false)
+  write()
+  await all
+})

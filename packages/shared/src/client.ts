@@ -428,8 +428,9 @@ export function createClient(
     },
   )
 
+  let readsWritten = async () => {}
   if (opts.keptReads) {
-    keepReads(api, {
+    readsWritten = keepReads(api, {
       store: opts.keptReads,
       owner: async () => {
         const user = await storage.get(STORAGE_KEYS.user)
@@ -620,9 +621,11 @@ export function createClient(
       }).then(unwrap)
     },
     // Everything in one answer, only so that it is kept: the picker searches it when there is no signal.
+    // Done once it, and every read before it, is on the phone.
     keepAll: async () => {
       await api.get('/exercises', { params: { limit: WHOLE_CATALOG }, timeout: BULK_TIMEOUT })
       await api.get('/exercises', { params: { limit: WHOLE_CATALOG, mine: 'true' }, timeout: BULK_TIMEOUT })
+      await readsWritten()
     },
     get: (id: number) => api.get<{ data: types.Exercise }>(`/exercises/${id}`).then(unwrap),
     create: (input: types.CustomExerciseInput) => api.post<{ data: types.Exercise }>('/exercises', input).then(unwrap),
