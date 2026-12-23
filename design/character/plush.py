@@ -143,7 +143,7 @@ def stagep(zc,k,dist,q,name,warm=1):
     s=bpy.context.scene;world((.75,.80,.9),.32)
     area((-3.6*k,-4.6*k,zc+3.4*k),(0,0,zc),3.2*k,560*k*k,(1,.95,.88));area((4*k,-3.6*k,zc+1.0*k),(0,0,zc),3.0*k,150*k*k,(.8,.88,1));area((2.8*k,3.6*k,zc+2.8*k),(0,0,zc+.4*k),2.0*k,520*k*k,(1,.86,.7));area((-3.2*k,3.4*k,zc+1.6*k),(0,0,zc+.4*k),2.0*k,260*k*k,(1,.8,.65))
     s.view_settings.view_transform='Khronos PBR Neutral';s.view_settings.look='None';s.view_settings.exposure=.25
-    cam((0,-dist,zc+.10*dist),(0,0,zc),85);f=.5 if q=='q' else .95;render(f'/tmp/pollito/{name}.png',int(800*f),int(900*f),24 if q=='q' else 40,True)
+    cam((0,-dist,zc+.10*dist),(0,0,zc),85);f=.5 if q=='q' else .95;render(f'/tmp/character/{name}.png',int(800*f),int(900*f),24 if q=='q' else 40,True)
 if __name__=='__main__':
     q,w=sys.argv[1:3];reset().cycles.max_bounces=9;M=pal();M['bl']=blushfur(M);M['rskin2']=matte('rs2',(.75,.22,.10),1);M['bsk']=matte('bsk',(.05,.02,.005),1);M['brh']=hairmat('brh',(.16,.06,.015))
     from war import spin

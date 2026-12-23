@@ -689,6 +689,7 @@ export function createClient(
 
   const characterAPI = {
     get: () => api.get<{ data: types.Character }>('/character').then(unwrap),
+    set: (animal: string) => api.put<{ data: types.Character }>('/character', { animal }).then(unwrap),
   }
 
   const foodAPI = {

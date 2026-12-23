@@ -22,5 +22,10 @@ export function useCharacter() {
     }
   }, [])
   useFocusEffect(useCallback(() => { void load() }, [load]))
-  return { character, error, reload: load }
+  /** Throws when it could not be changed, for the caller to say so. */
+  const choose = useCallback(async (animal: string) => {
+    const c = await client.characterAPI.set(animal)
+    if (isCharacter(c)) setCharacter(c)
+  }, [])
+  return { character, error, reload: load, choose }
 }

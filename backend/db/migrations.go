@@ -264,6 +264,7 @@ func alterMigrations() {
 	logClientIDMigration()
 	userConsentMigration()
 	onboardingMigration()
+	characterAnimalMigration()
 	programClientIDMigration()
 }
 
@@ -1364,6 +1365,12 @@ func logClientIDMigration() {
 // server that advertises them. NULL for every account made without that step.
 func userConsentMigration() {
 	ensureColumn("users", "consent_at", `ALTER TABLE users ADD COLUMN consent_at DATETIME`)
+}
+
+// characterAnimalMigration adds which animal the character is, "" until one is chosen. It runs after
+// onboardingMigration, which gives an older account its settings row.
+func characterAnimalMigration() {
+	ensureColumn("user_settings", "animal", `ALTER TABLE user_settings ADD COLUMN animal TEXT NOT NULL DEFAULT ''`)
 }
 
 // onboardingMigration adds what the first-run flow asks and when it was finished. onboarded_at

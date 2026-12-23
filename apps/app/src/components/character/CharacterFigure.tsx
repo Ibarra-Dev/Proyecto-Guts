@@ -4,11 +4,12 @@ import { useFocusEffect } from 'expo-router'
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
 import { CHARACTER as M, EASE_OUT } from '../../theme/characterMotion'
 import { useMotion } from '../../lib/useMotion'
-import { ART_RATIO, POLLITO } from './art'
+import { ART, ART_RATIO, type Animal } from './art'
 import { Sparks } from './Sparks'
 
 interface Props {
-  /** Index into POLLITO. */
+  animal: Animal
+  /** Index into the animal's five forms. */
   form: number
   height: number
   /** Going up makes him jump and cheer; the first value does not. */
@@ -20,9 +21,9 @@ interface Props {
 
 // The character, alive: he breathes and blinks while the screen is on show, and jumps when asked. The three
 // pictures of a form lie on each other and only their opacity changes, so nothing loads mid-move.
-export function CharacterFigure({ form, height, cheer = 0, sparks = false, label }: Props) {
+export function CharacterFigure({ animal, form, height, cheer = 0, sparks = false, label }: Props) {
   const { reduced } = useMotion()
-  const art = POLLITO[form]
+  const art = ART[animal][form]
   const width = height * ART_RATIO
   const breath = useSharedValue(0)
   const shut = useSharedValue(0)

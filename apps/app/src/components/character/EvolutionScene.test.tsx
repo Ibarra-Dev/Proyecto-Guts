@@ -17,7 +17,7 @@ const pass = (ms: number) => act(async () => { jest.advanceTimersByTime(ms) })
 describe('EvolutionScene', () => {
   it('names the new form only at the end, and closes from there', async () => {
     const onDone = jest.fn()
-    await render(<EvolutionScene from={1} to={2} onDone={onDone} />)
+    await render(<EvolutionScene animal="pollito" from={1} to={2} onDone={onDone} />)
     await pass(EVOLVED_MS - 100)
     expect(screen.queryByText('Athlete')).toBeNull()
     await pass(200)
@@ -28,7 +28,7 @@ describe('EvolutionScene', () => {
 
   it('goes straight to the end on a tap', async () => {
     const onDone = jest.fn()
-    await render(<EvolutionScene from={0} to={1} onDone={onDone} />)
+    await render(<EvolutionScene animal="pollito" from={0} to={1} onDone={onDone} />)
     await fireEvent.press(screen.getByTestId('evolution'))
     expect(screen.getByText('Continue')).toBeTruthy()
     expect(onDone).not.toHaveBeenCalled()
@@ -36,7 +36,7 @@ describe('EvolutionScene', () => {
 
   it('gets there under reduced motion too', async () => {
     mockReduced = true
-    await render(<EvolutionScene from={3} to={4} onDone={jest.fn()} />)
+    await render(<EvolutionScene animal="pollito" from={3} to={4} onDone={jest.fn()} />)
     await pass(1000)
     expect(screen.getByText('Legend')).toBeTruthy()
   })

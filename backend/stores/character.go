@@ -2,10 +2,11 @@ package stores
 
 import (
 	"database/sql"
+	"errors"
 	"time"
 )
 
-// The character is worked out from the training log on every read and stored nowhere: a history
+// The character is worked out from the training log on every read, and only the chosen animal is stored: a history
 // logged before it existed counts, and a corrected workout corrects it. Its rules are constants, not
 // the person's settings, so changing a goal never takes a level away.
 const (
@@ -35,6 +36,7 @@ type CharacterMission struct {
 }
 
 type Character struct {
+	Animal     string             `json:"animal"`
 	XP         int                `json:"xp"`
 	Level      int                `json:"level"`
 	LevelXP    int                `json:"level_xp"`
@@ -148,6 +150,9 @@ func buildCharacter(rows []trainedDay, today string) Character {
 	return c
 }
 
+// DefaultAnimal is the character of someone who has not chosen one.
+const DefaultAnimal = "pollito"
+
 // CharacterStore reads the training log for the character.
 type CharacterStore struct{ db *sql.DB }
 
@@ -181,5 +186,23 @@ func (s *CharacterStore) Get(uid int64, today string) (Character, error) {
 	if err := rows.Err(); err != nil {
 		return Character{}, err
 	}
-	return buildCharacter(days, today), nil
+	c := buildCharacter(days, today)
+	c.Animal, err = chosenAnimal(s.db, uid)
+	return c, err
+}
+
+// SetAnimal keeps the animal the person chose.
+func (s *CharacterStore) SetAnimal(uid int64, animal string) error {
+	_, err := s.db.Exec(`INSERT INTO user_settings (user_id, animal) VALUES (?, ?)
+		ON CONFLICT(user_id) DO UPDATE SET animal = excluded.animal`, uid, animal)
+	return err
+}
+
+func chosenAnimal(db *sql.DB, uid int64) (string, error) {
+	var animal string
+	err := db.QueryRow(`SELECT animal FROM user_settings WHERE user_id = ?`, uid).Scan(&animal)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && animal == "") {
+		return DefaultAnimal, nil
+	}
+	return animal, err
 }

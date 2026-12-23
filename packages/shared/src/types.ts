@@ -252,6 +252,8 @@ export interface FoodHistoryPoint {
 export type CharacterMissionId = 'days' | 'record' | 'sets'
 
 export interface Character {
+  /** The animal chosen; missing from a server before the choice. */
+  animal?: string
   xp: number
   level: number
   /** XP into the current level, of `level_need`. */

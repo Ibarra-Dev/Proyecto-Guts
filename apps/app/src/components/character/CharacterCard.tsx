@@ -5,7 +5,7 @@ import { haptic } from '../../lib/haptics'
 import { AppText } from '../ui'
 import { Flame } from '../ui/icons'
 import { useTheme } from '../../theme/useTheme'
-import { STAGE_KEYS, stageIndex } from './art'
+import { animalOf, formName, stageIndex } from './art'
 import { CharacterFigure } from './CharacterFigure'
 import { LevelBar } from './LevelBar'
 import { useCharacter } from './useCharacter'
@@ -23,6 +23,7 @@ export function CharacterCard() {
   if (!character || pending) return null
   // He keeps the form this person knows until they have watched him change.
   const at = stageIndex(growth === 'stage' && seen ? seen.stage : character.stage)
+  const animal = animalOf(character.animal)
   return (
     <Pressable
       testID="home-character"
@@ -31,11 +32,11 @@ export function CharacterCard() {
       onPress={() => { haptic.select(); router.push('/character') }}
       className="flex-row items-center gap-3 rounded-[20px] border border-surface-border bg-surface-raised p-[14px] active:scale-[0.99]"
     >
-      <CharacterFigure form={at} height={ART_H} />
+      <CharacterFigure animal={animal} form={at} height={ART_H} />
       <View className="min-w-0 flex-1 gap-2">
         <View>
           <AppText variant="heading">{t('character.level', { level: character.level })}</AppText>
-          <AppText variant="caption" color="muted">{t(STAGE_KEYS[at])}</AppText>
+          <AppText variant="caption" color="muted">{formName(t, animal, at)}</AppText>
         </View>
         <LevelBar character={character} />
         {growth !== 'none' ? (

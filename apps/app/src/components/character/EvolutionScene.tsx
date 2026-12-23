@@ -8,7 +8,7 @@ import { haptic } from '../../lib/haptics'
 import { useMotion } from '../../lib/useMotion'
 import { AppText, Button } from '../ui'
 import { HIDDEN } from '../ui/hidden'
-import { ART_RATIO, POLLITO, STAGE_KEYS } from './art'
+import { ART, ART_RATIO, formName, type Animal } from './art'
 import { CharacterFigure } from './CharacterFigure'
 
 const M = CHARACTER.evolve
@@ -20,7 +20,7 @@ const RAYS = Array.from({ length: 12 }, (_, i) => {
 
 // One form becoming the next: he turns to light, his outline trades places with the one he is about to
 // have, faster each time, and after one flash he is there. A tap goes straight to the end.
-export function EvolutionScene({ from, to, onDone }: { from: number; to: number; onDone: () => void }) {
+export function EvolutionScene({ animal, from, to, onDone }: { animal: Animal; from: number; to: number; onDone: () => void }) {
   const { t } = useTranslation()
   const { reduced } = useMotion()
   const { width, height: winH } = useWindowDimensions()
@@ -91,18 +91,18 @@ export function EvolutionScene({ from, to, onDone }: { from: number; to: number;
               </Svg>
             </Animated.View>
             {done ? (
-              <Animated.View style={popStyle}><CharacterFigure form={to} height={h} cheer={cheer} sparks label={t(STAGE_KEYS[to])} /></Animated.View>
+              <Animated.View style={popStyle}><CharacterFigure animal={animal} form={to} height={h} cheer={cheer} sparks label={formName(t, animal, to)} /></Animated.View>
             ) : (
               <>
-                <Animated.View style={[StyleSheet.absoluteFill, oldStyle]}><Image source={POLLITO[from].rest} style={size} resizeMode="contain" /></Animated.View>
-                <Animated.View style={[StyleSheet.absoluteFill, oldWhite]}><Image source={POLLITO[from].rest} style={[size, { tintColor: '#FFF6DC' }]} resizeMode="contain" /></Animated.View>
-                <Animated.View style={[StyleSheet.absoluteFill, newWhite]}><Image source={POLLITO[to].rest} style={[size, { tintColor: '#FFF6DC' }]} resizeMode="contain" /></Animated.View>
+                <Animated.View style={[StyleSheet.absoluteFill, oldStyle]}><Image source={ART[animal][from].rest} style={size} resizeMode="contain" /></Animated.View>
+                <Animated.View style={[StyleSheet.absoluteFill, oldWhite]}><Image source={ART[animal][from].rest} style={[size, { tintColor: '#FFF6DC' }]} resizeMode="contain" /></Animated.View>
+                <Animated.View style={[StyleSheet.absoluteFill, newWhite]}><Image source={ART[animal][to].rest} style={[size, { tintColor: '#FFF6DC' }]} resizeMode="contain" /></Animated.View>
               </>
             )}
           </View>
           <View className="items-center gap-1" style={{ minHeight: 84 }} accessibilityLiveRegion="polite">
-            <AppText variant="title" className="text-center" style={{ color: '#ffffff' }}>{t(done ? 'character.evolve.done' : 'character.evolve.changing')}</AppText>
-            {done && <AppText variant="heading" className="text-center" style={{ color: '#FFC93C' }}>{t(STAGE_KEYS[to])}</AppText>}
+            <AppText variant="title" className="text-center" style={{ color: '#ffffff' }}>{t(done ? 'character.evolve.done' : 'character.evolve.changing', { animal: t(`character.animal.${animal}`) })}</AppText>
+            {done && <AppText variant="heading" className="text-center" style={{ color: '#FFC93C' }}>{formName(t, animal, to)}</AppText>}
           </View>
           <View style={{ minHeight: 52, alignSelf: 'stretch', maxWidth: 360, width: '100%', marginHorizontal: 'auto' }}>
             {done && <Button size="pill" title={t('character.evolve.continue')} onPress={onDone} />}

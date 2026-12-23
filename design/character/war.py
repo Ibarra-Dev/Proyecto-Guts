@@ -255,7 +255,7 @@ def stage(zc,h,dist,q,name,W=640,H=900,rim=1,lens=85):
     k=h/7.6
     area((-5*k,-6.5*k,zc+4.2*k),(0,0,zc+.6*k),3.2*k,1500*k*k,(.9,.94,1));area((5*k,-5*k,zc+1.5*k),(0,0,zc),2.5*k,330*k*k,(.7,.82,1));area((4.5*k,4.5*k,zc+2.6*k),(0,0,zc+.5*k),2.4*k,2300*k*k*rim,(1,.09,.05));area((-4.5*k,4.8*k,zc+1.5*k),(0,0,zc+.4*k),2.4*k,1300*k*k*rim,(1,.13,.07));area((0,-6*k,zc-3*k),(0,0,zc-1*k),4*k,160*k*k,(1,.6,.45))
     cam((0,-dist,zc+.05*dist),(0,0,zc),lens)
-    f=.55 if q=='q' else 1.6;render(f'/tmp/pollito/{name}.png',int(W*f),int(H*f),20 if q=='q' else 110,True)
+    f=.55 if q=='q' else 1.6;render(f'/tmp/character/{name}.png',int(W*f),int(H*f),20 if q=='q' else 110,True)
 def spin(a):
     bpy.context.view_layer.update();p=bpy.data.objects.new('all',None);bpy.context.collection.objects.link(p)
     for o in bpy.data.objects:

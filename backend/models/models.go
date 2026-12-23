@@ -535,6 +535,12 @@ type UpdateSettingsRequest struct {
 	OnboardingDone *bool `json:"onboarding_done"`
 }
 
+// SetCharacterRequest chooses the animal the caller's character is. The list grows as animals are
+// drawn; the app shows the first one for a name it has no pictures of.
+type SetCharacterRequest struct {
+	Animal string `json:"animal" validate:"required,oneof=pollito lobito"`
+}
+
 // StarterProgramRequest is the body of POST /programs/starter: the onboarding answers a starter
 // plan is built from, and the id that makes a retry find the plan the first request made.
 type StarterProgramRequest struct {

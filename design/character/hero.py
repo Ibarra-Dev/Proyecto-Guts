@@ -22,6 +22,12 @@ def dumb(M,A,c,axis=(1,0,0),k=1):
     c=Vector(c);a=Vector(axis).normalized();tube('bar',[c-a*.42*k,c,c+a*.42*k],[.045*k]*3,A['steel'])
     for s in(-1,1):
         for d,r in((.30,.21),(.40,.16)):tube('pl',[c+a*s*(d-.045)*k,c+a*s*(d-.035)*k,c+a*s*(d+.035)*k,c+a*s*(d+.045)*k],[r*.9*k,r*k,r*k,r*.9*k],A['iron'],36)
+from species import SPECIES
+SP=None
+class Head:
+    """Where a head is and how big: features are placed in the big body's units around its centre."""
+    def __init__(s,c,k):s.c=Vector(c);s.k=k
+    def __call__(s,x,y,z):return s.c+s.k*Vector((x,y,z))
 def chick(M,A,stage,pose,mood):
     up=pose=='cheer';st2=stage==2
     parts=[ell((0,0,1.02),(.86,.78,.84)),ell((0,-.02,1.92),(.84,.78,.76)),ell((0,0,1.5),(.80,.74,.6))]
@@ -29,17 +35,21 @@ def chick(M,A,stage,pose,mood):
         lift=up or (st2 and s==1)
         if lift:parts+=cap((s*.70,0,1.36),(s*1.16,-.16,1.78),.24,.18,7)+[ell((s*1.12,-.15,1.74),(.17,.24,.30),(0,s*R(38),0))]
         else:parts+=cap((s*.74,0,1.32),(s*1.10,-.10,.92),.24,.17,7)+[ell((s*1.0,-.06,.98),(.16,.26,.32),(0,s*R(-28),0))]
+    H=Head((0,-.02,1.92),.91)
+    if SP:parts+=SP.parts(H,ell,cap)+SP.tail((0,.62,.85),.8,ell,cap)
     b=fuse('body',parts,.04,14);ey=(1.97,.36)
     def bald(p):
         k=1
         for s in(-1,1):
             d=math.sqrt((p.x-s*ey[1])**2+(p.z-ey[0])**2) if p.y<0 else 9;k=min(k,max(0,(d-.10)/.20))
         if p.y<0:k=min(k,max(0,(math.sqrt((p.x)**2+(p.z-1.72)**2)-.13)/.22))
-        if st2 and .28<p.z<.78:return 0
+        if SP:k=min(k,SP.bald(H,p))
+        if st2 and .28<p.z<.78 and p.y<.70:return 0
         if st2 and 2.27<p.z<2.40:return .12
         return .42+.58*k if k>.03 else 0
+    if SP:SP.paint(b,H,lambda p:max(0,1-((p.x/.52)**2+((p.z-1.05)/.62)**2)) if p.y<0 else 0)
     if st2:
-        garment(b,lambda p:.24<p.z<.84 and abs(p.x)<.95,.045,A['navy']);garment(b,lambda p:.76<p.z<.88 and abs(p.x)<.95,.075,A['white'],.02)
+        garment(b,lambda p:.24<p.z<.84 and abs(p.x)<.95 and p.y<.74,.045,A['navy']);garment(b,lambda p:.76<p.z<.88 and abs(p.x)<.95 and p.y<.74,.075,A['white'],.02)
         band=lambda u,v:(lambda a:(.80*math.sin(a),-.745*math.cos(a)-.02,2.335+(v-.5)*.21-.05*math.cos(a)))(u*2*math.pi)
         grid('hb',band,96,8,A['redc'],wrap=True,thick=.05,bev=.015)
         for k,(ex,ez) in enumerate(((1.28,2.42),(1.22,2.10))):
@@ -50,10 +60,13 @@ def chick(M,A,stage,pose,mood):
         dumb(M,A,(1.27,-.36,1.86),(1,-.15,.12),1.0)
         if up:dumb(M,A,(-1.27,-.36,1.86),(1,.15,-.12),1.0)
     fur(b,M['skin'],M['yel'],30000,.19 if not st2 else .17,bald)
-    face(M,1.97,.36,-.685,mood);beak(1.74,-.67,.62,M);blush(M,.55,-.625,1.72)
+    face(M,1.97,.36,-.685,mood)
+    if SP:SP.face(H,M,globals())
+    else:beak(1.74,-.67,.62,M);blush(M,.55,-.625,1.72)
     if st2:
         for s in(-1,1):
             br=fuse('brow',[ell(p,(.045,.04,.04)) for p in bez((s*.20,-.73,2.16),(s*.36,-.74,2.23),(s*.52,-.62,2.23),12)],.02,3);fur(br,M['bsk'],M['brh'],700,.045,kids=10,down=0)
+    if SP:SP.feet(.38,-.12,.62,M,globals());return
     for dx,h,l in((-.10,.30,-.16),(0,.42,.02),(.11,.30,.18)):
         t=fuse('tuft',[ell(p,(.075*(1-.55*i/6),)*3) for i,p in enumerate(bez((dx*.5,0,2.60),(dx,0,2.62+h*.6),(dx+l,-.02,2.60+h),7))],.025,4);fur(t,M['skin'],M['yel'],1500,.10,kids=10,down=-.3)
     feet(.38,-.12,.62,M)
@@ -70,26 +83,32 @@ def hero(M,A,stage,pose,mood):
         else:P+=[ell((s*(1.72+dx),-.04,2.52),(.44*k,.46*k,.56),(0,s*R(-22),0)),ell((s*(1.86+dx),-.16,1.95),(.40*k,.42*k,.50),(0,s*R(-6),0)),ell((s*(1.86+dx),-.34,1.42),(.34*k+.03,.38*k+.03,.33*k+.03))]
         P+=[ell((s*.50,0,1.25),(q(.42,.50),q(.46,.54),.58)),ell((s*.60,.02,.72),(q(.32,.38),q(.36,.42),.48))]
         for i in range(2):P+=[ell((s*.23,-.56,2.24-.36*i),(.22,q(.10,.14),.17))]
+    H=Head((0,0,3.95),1)
+    if SP:P+=SP.parts(H,ell,cap)+SP.tail((0,.50,1.35),1.1,ell,cap)
     b=fuse('body',P,.045,7);ez=4.02
-    top=lambda p:1.60<p.z<3.36 and abs(p.x)<.98-.30*max(0,p.z-2.5) and not(p.y<0 and p.z>3.02 and abs(p.x)<.46*min(1,(p.z-3.02)*2.4+.25))
-    short=lambda p:.92<p.z<1.70 and abs(p.x)<1.15
+    top=lambda p:1.60<p.z<3.36 and p.y<.80 and abs(p.x)<.98-.30*max(0,p.z-2.5) and not(p.y<0 and p.z>3.02 and abs(p.x)<.46*min(1,(p.z-3.02)*2.4+.25))
+    short=lambda p:.92<p.z<1.70 and abs(p.x)<1.15 and p.y<.62
     def bald(p):
         k=1
         if p.y<0:
             for s in(-1,1):k=min(k,max(0,(math.sqrt((p.x-s*.38)**2+(p.z-ez)**2)-.10)/.2))
             k=min(k,max(0,(math.sqrt(p.x**2+(p.z-3.76)**2)-.14)/.22))
+        if SP:k=min(k,SP.bald(H,p))
         base=.50+.50*k if k>.03 else 0
         if p.z<3.2:base*=.62
-        if 1.42<p.z<1.72 and abs(p.x)<1.0:return 0
+        if 1.42<p.z<1.72 and abs(p.x)<1.0 and p.y<.62:return 0
         if stage==3 and (top(p) or short(p)):return 0
         if stage==4 and short(p):return 0
         return base
+    if SP:SP.paint(b,H,lambda p:max(0,min(1,(1.0-abs(p.x)/.62)*2.2))*max(0,min(1,(3.35-p.z)*3)) if p.y<-.1 and p.z>1.3 else 0)
     if stage==3:
-        garment(b,top,.05,A['black']);garment(b,short,.055,A['navy']);garment(b,lambda p:1.58<p.z<1.74 and abs(p.x)<1.1,.09,A['white'],.02)
+        garment(b,top,.05,A['black']);garment(b,short,.055,A['navy']);garment(b,lambda p:1.58<p.z<1.74 and abs(p.x)<1.1 and p.y<.62,.09,A['white'],.02)
         outline('m1',[(0,.16),(.13,0),(0,-.16),(-.13,0)],.07,A['redc'],.02,(0,-.78,2.86),(R(8),0,0))
     if stage==4:garment(b,short,.05,A['brown'])
     fur(b,M['skin'],M['yel'],46000,.17,bald)
-    face(M,ez,.38,-.775,mood);beak(3.78,-.75,.66,M);blush(M,.58,-.70,3.76)
+    face(M,ez,.38,-.775,mood)
+    if SP:SP.face(H,M,globals())
+    else:beak(3.78,-.75,.66,M);blush(M,.58,-.70,3.76)
     for s in(-1,1):
         br=fuse('brow',[ell(p,(.05,.04,.045)) for p in bez((s*.17,-.83,4.13+(.07 if mood=='happy' else 0)),(s*.36,-.84,4.25+(.06 if mood=='happy' else 0)),(s*.56,-.68,4.29),12)],.02,3);fur(br,M['bsk'],M['brh'],900,.05,kids=10,down=0)
     st,tr,dk=A['steel'],A['trim'],A['dark']
@@ -97,7 +116,9 @@ def hero(M,A,stage,pose,mood):
     for y,h,l in((-.52,.40,-.05),(-.24,.66,.04),(.08,.80,.16),(.38,.66,.30),(.58,.40,.36)):
         y*=.55+.45*kc;z=zc+.10*math.cos(y*2);C+=[ell(p,(.10*(1-.4*i/9),.17*kc*(1-.72*i/9),.12)) for i,p in enumerate(bez((0,y,z),(0,y+l*.2,z+h*kc*.7),(0,y+l,z+h*kc),10))]
     C+=[ell((0,(-.5+.12*i)*(.6+.4*kc),zc+.02+.08*math.cos((-.5+.12*i)*2)),(.11,.14,.14)) for i in range(10)]
-    fur(fuse('comb',C,.03,3),M['rskin'],M['red'],7000,.07,kids=12,down=-.05)
+    if stage==5 or not SP:fur(fuse('comb',C,.03,3),M['rskin'],M['red'],7000,.07,kids=12,down=-.05)
+    else:
+        for o in C:bpy.data.objects.remove(o)
     if stage==5:
         def helm(u,v):
             a=(u-.5)*2*math.pi;b=abs(a);lo=4.42 if b<.9 else 4.42-.95*min(1,(b-.9)/.35)
@@ -159,17 +180,20 @@ def hero(M,A,stage,pose,mood):
         else:outline('blade',[(-.15,1.02),(.15,1.02),(.15,-.05),(0,-.36),(-.15,-.05)],.09,A['blade'],.04,(x,y,.55))
         w=1 if stage==5 else .72
         outline('guard',[(-.46*w,1.22),(0,1.17),(.46*w,1.22),(.38*w,1.0),(0,.90),(-.38*w,1.0)],.2,tr if stage==5 else st,.04,(x,y,.55));tube('grip',[Vector((x,y,1.65)),Vector((x,y,1.9)),Vector((x,y,2.12))],[.07,.075,.07],A['leather']);outline('pom',[(0,.15),(.11,0),(0,-.15),(-.11,0)],.16,A['ruby'] if stage==5 else st,.04,(x,y,2.22))
-        hand=fuse('hand',[ell((x+.02,y+.10,1.62),(.24,.26,.22))]+[ell((x-.02,y-.10,1.50+.10*i),(.17,.10,.075)) for i in range(4)],.03,4);fur(hand,M['skin'],M['yel'],3000,.07,kids=12)
-    feet(.62,-.18,.92,M)
-def build(stage,pose,mood,q,box=None):
+        hand=fuse('hand',[ell((x+.02,y+.10,1.62),(.24,.26,.22))]+[ell((x-.02,y-.10,1.50+.10*i),(.17,.10,.075)) for i in range(4)],.03,4);(SP and SP.paint(hand,H,lambda p:0));fur(hand,M['skin'],M['yel'],3000,.07,kids=12)
+    SP.feet(.62,-.18,.92,M,globals()) if SP else feet(.62,-.18,.92,M)
+def build(stage,pose,mood,q,box=None,who='pollito'):
+    global SP;SP=SPECIES.get(who)
+    if SP:SP.stage=stage
     s=reset();s.cycles.max_bounces=9;M=pal();M['bl']=blushfur(M);M['rskin2']=matte('rs2',(.75,.22,.10),1);M['bsk']=matte('bsk',(.05,.02,.005),1);M['brh']=hairmat('brh',(.16,.06,.015))
+    if SP:SP.materials(M,globals())
     A=dict(steel=metal('steel',base=(.62,.64,.68),dark=(.06,.06,.07),wear=.40,rough=.28,bump=.2),dark=metal('dark',base=(.20,.21,.24),dark=(.03,.03,.035),wear=.42,rough=.32,bump=.2),trim=metal('trim',base=(.80,.52,.18),dark=(.15,.07,.02),wear=.36,rough=.26,edge=(1,.8,.45)),blade=metal('blade',base=(.75,.77,.8),dark=(.1,.1,.12),wear=.36,rough=.2,bump=.15),
       iron=matte('iron',(.03,.032,.036),.45),cloth=felt('cl',(.36,.008,.012)),redc=felt('rc',(.55,.012,.015)),navy=felt('nv',(.02,.055,.20)),black=felt('bk',(.018,.019,.024)),white=felt('wh',(.8,.8,.78)),brown=felt('bw',(.10,.045,.02)),leather=matte('le',(.13,.05,.02),.55,0,.35,nscale=14),ruby=matte('ru',(.55,.004,.012),.08))
     (chick if stage<3 else hero)(M,A,*( [stage,pose,mood]));spin(R(-14))
     if box:s.render.use_border=True;s.render.use_crop_to_border=False;s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=box
-    if stage<3:stagep(1.50,1,10.6,q,f'h{stage}-{pose}-{mood}')
-    else:stagep(2.92,1.85,{3:17.4,4:17.8,5:18.4}[stage],q,f'h{stage}-{pose}-{mood}')
+    if stage<3:stagep(1.50,1,10.6,q,f'{who}{stage}-{pose}-{mood}')
+    else:stagep(2.92,1.85,{3:17.4,4:17.8,5:18.4}[stage],q,f'{who}{stage}-{pose}-{mood}')
 if __name__=='__main__':
     q=sys.argv[1];stage=int(sys.argv[2]);pose,mood=sys.argv[3:5];box=None
     if mood=='shut':box=(.22,.80,.45,.80)
-    build(stage,pose,mood,q,box)
+    build(stage,pose,mood,q,box,sys.argv[5] if len(sys.argv)>5 else 'pollito')

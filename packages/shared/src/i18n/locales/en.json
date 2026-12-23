@@ -676,6 +676,7 @@
       },
       "fields": {
         "accept": "Accept",
+        "animal": "Animal",
         "barcode": "Barcode",
         "brand": "Brand",
         "calorie_target": "Calorie target",
@@ -2471,7 +2472,7 @@
     }
   },
   "character": {
-    "title": "Your chick",
+    "title": "Your {{animal}}",
     "subtitle": "It grows with every workout you log.",
     "open": "See your character",
     "level": "Level {{level}}",
@@ -2480,7 +2481,6 @@
     "nextStage": "Next change at level {{level}}",
     "finalStage": "Final form reached",
     "stage": {
-      "1": "Fresh out of the shell",
       "2": "Gym rookie",
       "3": "Athlete",
       "4": "Warrior",
@@ -2503,17 +2503,31 @@
     "path": "Your path",
     "unlocksAt": "Level {{level}}",
     "loadFailed": "Couldn't load your character",
-    "pet": "Say hi to your chick",
+    "pet": "Say hi to your {{animal}}",
     "leveledUp": "You leveled up!",
     "news": {
       "level": "Leveled up! Tap to see",
       "stage": "About to evolve! Tap to see"
     },
     "evolve": {
-      "changing": "Your chick is changing…",
-      "done": "Your chick evolved!",
+      "changing": "Your {{animal}} is changing…",
+      "done": "Your {{animal}} evolved!",
       "watch": "Watch evolution",
       "continue": "Continue"
+    },
+    "animal": {
+      "pollito": "chick",
+      "lobito": "wolf pup"
+    },
+    "born": {
+      "pollito": "Fresh out of the shell",
+      "lobito": "Pup"
+    },
+    "choose": {
+      "open": "Change character",
+      "title": "Choose your character",
+      "hint": "You keep your level and your streak.",
+      "failed": "Could not change the character"
     }
   }
 }

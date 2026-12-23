@@ -148,6 +148,7 @@ type ExportSettings struct {
 	DaysPerWeek   int      `json:"days_per_week"`
 	Experience    string   `json:"experience"`
 	Equipment     []string `json:"equipment"`
+	Animal        string   `json:"animal"`
 }
 
 // ExportMeta is what the caller knows that the database does not.
@@ -326,8 +327,12 @@ func (s *ExportStore) settings(uid int64) (ExportSettings, error) {
 	if err != nil {
 		return ExportSettings{}, err
 	}
+	animal, err := chosenAnimal(s.db, uid)
+	if err != nil {
+		return ExportSettings{}, err
+	}
 	return ExportSettings{st.WeightUnit, st.CalorieTarget, st.ProteinTarget, st.CarbTarget, st.FatTarget, st.Timezone, st.DisplayName,
-		st.OnboardedAt, st.Goal, st.DaysPerWeek, st.Experience, st.Equipment}, nil
+		st.OnboardedAt, st.Goal, st.DaysPerWeek, st.Experience, st.Equipment, animal}, nil
 }
 
 // exportPage is how many rows one read takes before the cursor is closed and they are

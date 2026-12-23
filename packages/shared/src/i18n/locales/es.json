@@ -708,6 +708,7 @@
       },
       "fields": {
         "accept": "Aceptadas",
+        "animal": "Animal",
         "barcode": "Código de barras",
         "brand": "Marca",
         "calorie_target": "Objetivo de calorías",
@@ -2565,7 +2566,7 @@
     }
   },
   "character": {
-    "title": "Tu pollito",
+    "title": "Tu {{animal}}",
     "subtitle": "Crece con cada entreno que registras.",
     "open": "Ver tu personaje",
     "level": "Nivel {{level}}",
@@ -2574,7 +2575,6 @@
     "nextStage": "Próximo cambio en el nivel {{level}}",
     "finalStage": "Llegaste a la forma final",
     "stage": {
-      "1": "Recién salido del cascarón",
       "2": "Novato del gym",
       "3": "Atleta",
       "4": "Guerrero",
@@ -2598,17 +2598,31 @@
     "path": "Tu camino",
     "unlocksAt": "Nivel {{level}}",
     "loadFailed": "No se pudo cargar tu personaje",
-    "pet": "Saludar a tu pollito",
+    "pet": "Saludar a tu {{animal}}",
     "leveledUp": "¡Subiste de nivel!",
     "news": {
       "level": "¡Subió de nivel! Tócalo",
       "stage": "¡Está por evolucionar! Tócalo"
     },
     "evolve": {
-      "changing": "Tu pollito está cambiando…",
-      "done": "¡Tu pollito evolucionó!",
+      "changing": "Tu {{animal}} está cambiando…",
+      "done": "¡Tu {{animal}} evolucionó!",
       "watch": "Ver evolución",
       "continue": "Continuar"
+    },
+    "animal": {
+      "pollito": "pollito",
+      "lobito": "lobito"
+    },
+    "born": {
+      "pollito": "Recién salido del cascarón",
+      "lobito": "Cachorro"
+    },
+    "choose": {
+      "open": "Cambiar personaje",
+      "title": "Elige tu personaje",
+      "hint": "Tu nivel y tu racha se conservan.",
+      "failed": "No se pudo cambiar el personaje"
     }
   }
 }
