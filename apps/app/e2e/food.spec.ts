@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { API_BASE as API } from './config'
+import { NUTRITION } from '../src/lib/features'
 
 // The food flows ported from web/e2e/food.spec.ts (C27). The Vite app lived at /food; the
 // Expo app's routes are /nutrition and /nutrition/log (/food/* redirects, see the last test).
@@ -42,6 +43,7 @@ async function createLog(page: Page, name: string, meal: string, kcal = 100) {
 }
 
 test.describe('Food', () => {
+  test.skip(!NUTRITION, 'nutrition is switched off (src/lib/features.ts)')
   test.beforeAll(async ({ request, workerAuth }) => {
     authToken = workerAuth.token
     const h = { Authorization: `Bearer ${authToken}` }

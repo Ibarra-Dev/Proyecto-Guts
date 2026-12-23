@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { WHOLE_WEIGHT, i18n } from '@lyftr/shared'
 import { client, useAuthStore, useLanguageStore, useServerStore } from './lyftr'
+import { NUTRITION } from './features'
 import { CATALOG_KEY, keptReads } from './keptReads'
 import { useSavingApp, useShowingKept, type Saving } from './offlineState'
 import { storage } from './storage'
@@ -27,7 +28,7 @@ async function keepEssentials(account: string, first: boolean): Promise<boolean>
   await quietly(client.weightAPI.list(page))
   await quietly(client.weightAPI.list({ limit: WHOLE_WEIGHT }))
   await quietly(client.weightAPI.stats())
-  await quietly(client.savedFoodsAPI.list())
+  if (NUTRITION) await quietly(client.savedFoodsAPI.list())
   await quietly(client.characterAPI.get())
 
   const mark = `${account}|${i18n.resolvedLanguage}`

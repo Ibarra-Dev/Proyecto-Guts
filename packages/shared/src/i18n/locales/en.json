@@ -98,7 +98,7 @@
       "save": "Save targets",
       "saveFailed": "Could not save targets",
       "title": "Units & targets",
-      "footnote": "Weight unit applies instantly across the app. Nutrition targets power the dashboard rings.",
+      "footnote": "Weight unit applies instantly across the app.",
       "loadFailedHint": "These are your saved targets and units, so we won't guess at them. Everything else here still works.",
       "saved": "Targets saved",
       "loadFailed": "Couldn't load your goals",
@@ -162,14 +162,14 @@
       "subtitle": "Your data is yours to take",
       "row": {
         "label": "Import & export",
-        "description": "Download your workouts, weight and food"
+        "description": "Download everything you have logged"
       },
       "export": {
         "title": "Export",
         "footnote": "JSON is the exact copy of your data. CSV is workouts only, and {{app}} can import it again. Exercise photos are not included.",
         "json": {
           "label": "Export everything (JSON)",
-          "description": "Workouts, programs, weight, food and settings"
+          "description": "Workouts, programs, weight, settings and anything else you logged"
         },
         "csv": {
           "label": "Export workouts (CSV)",
@@ -840,7 +840,7 @@
     "hero": {
       "headline": "Log. Lift.",
       "headlineAccent": "Progress.",
-      "description": "Your self-hosted fitness tracker. Track workouts, log food, monitor weight — all under your control, running on your own server.",
+      "description": "Your self-hosted fitness tracker. Track workouts and monitor weight — all under your control, running on your own server.",
       "features": {
         "workouts": "Track workouts",
         "food": "Log food + macros",
@@ -870,7 +870,7 @@
       "haveAccountShort": "Have an account?",
       "termsLink": "Terms",
       "privacyLink": "Privacy policy",
-      "consent": "I agree to the {{terms}} and {{privacy}}, and to {{app}} storing the workout, food and body-weight data I log.",
+      "consent": "I agree to the {{terms}} and {{privacy}}, and to {{app}} storing the workout and body-weight data I log.",
       "signInLink": "Sign in"
     },
     "welcome": {
@@ -2290,7 +2290,7 @@
     }
   },
   "app": {
-    "documentTitle": "{{app}} — Workout & Nutrition Tracker",
+    "documentTitle": "{{app}} — Workout Tracker",
     "pageTitle": "{{page}} · {{app}}"
   },
   "shell": {
@@ -2566,9 +2566,9 @@
     "keep": {
       "title": "What the server keeps",
       "account": "Your email, your name if you add one, and a hash of your password. Nobody can read your original password.",
-      "logs": "What you log: workouts, routines, notes, body weight, food, and the exercises and photos you add.",
+      "logs": "What you log: workouts, routines, notes, body weight, and the exercises and photos you add. If you logged food before, it is still stored.",
       "settings": "Your settings, your targets, your answers when you created the account, and your character.",
-      "technical": "A technical log with your IP address, the time and what the app asked for, including the foods you search. It is used to find faults."
+      "technical": "A technical log with your IP address, the time and what the app asked for. It is used to find faults."
     },
     "access": {
       "title": "Who can see it",

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
+import { NUTRITION } from '../src/lib/features'
 
 // A regression tripwire, not a benchmark. CLS uses Google's own 0.1 "good" bound. The LCP
 // bound is the 4s "poor" line from web.dev rather than the 2.5s "good" one, because this
@@ -38,7 +39,7 @@ async function vitals(page: Page, path: string) {
   })
 }
 
-for (const [name, path] of [['Home', '/'], ['Nutrition', '/nutrition']] as const) {
+for (const [name, path] of [['Home', '/'], ...(NUTRITION ? [['Nutrition', '/nutrition']] : [])]) {
   test(`${name} stays within LCP and CLS budgets`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium', 'LCP and layout-shift entries are Chromium-only')
     const { lcp, cls } = await vitals(page, path)
