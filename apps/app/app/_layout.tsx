@@ -17,6 +17,7 @@ import {
 import { useNeedsOnboarding } from '../src/lib/useNeedsOnboarding'
 import { useDocumentChrome } from '../src/lib/useDocumentChrome'
 import { useOutboxTriggers } from '../src/lib/useOutboxTriggers'
+import { useOfflineReady } from '../src/lib/offlineReady'
 import { useDocumentTitle } from '../src/lib/useDocumentTitle'
 import { expectRedirectedStack } from '../src/lib/tabStacks'
 import { useFontFallback } from '../src/lib/useFontFallback'
@@ -25,6 +26,7 @@ import { useAuthStore, useLanguageStore, useServerInfo, useServerStore, useSetti
 import { useTheme } from '../src/theme/useTheme'
 import { Loading } from '../src/components/ui'
 import { KeyboardRoot } from '../src/components/ui/KeyboardAvoid'
+import { OfflineNotice } from '../src/components/shell/OfflineNotice'
 import { WorkoutSessionLayer } from '../src/components/workouts/WorkoutSessionLayer'
 
 // Hold the native splash (the static barbell icon) up until React has painted its
@@ -121,6 +123,7 @@ export default function RootLayout() {
   useServerInfo()
   useDocumentChrome(mode)
   useOutboxTriggers()
+  useOfflineReady()
   const [fontsLoaded, fontError] = useFonts({
     Outfit_700Bold,
     Outfit_800ExtraBold,
@@ -189,6 +192,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <KeyboardRoot>
+        {ready && isAuthed ? <OfflineNotice /> : null}
         {/* While signed in but settings unread, show the loader rather than a stack: the
             gate cannot tell tabs from onboarding yet, and guessing flashes the wrong one
             (and a refresh on /onboarding would bounce to the tabs). Only for a short grace:

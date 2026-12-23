@@ -45,9 +45,14 @@ func GenerateTokenPair(userID int64, email string, tokenVersion int) (access, re
 	if err != nil {
 		return
 	}
-	refresh, err = generateToken(userID, email, "refresh", tokenVersion, 30*24*time.Hour, "")
+	refresh, err = generateToken(userID, email, "refresh", tokenVersion, RefreshLife, "")
 	return
 }
+
+// RefreshLife is how long a device stays signed in without being used. Every refresh starts it again,
+// so someone who opens the app at least once a year signs in once. Password and email changes,
+// sign-out and replay detection still end a session early.
+const RefreshLife = 365 * 24 * time.Hour
 
 // RefreshGrace is how long a refresh token that has already been rotated may be presented
 // again and still be served rather than treated as theft. It covers the one honest cause of
@@ -83,12 +88,11 @@ func GenerateSession(userID int64, email string, tokenVersion int) (SessionToken
 		return SessionTokens{}, err
 	}
 	id := hex.EncodeToString(raw)
-	const life = 30 * 24 * time.Hour
-	refresh, err := generateToken(userID, email, "refresh", tokenVersion, life, id)
+	refresh, err := generateToken(userID, email, "refresh", tokenVersion, RefreshLife, id)
 	if err != nil {
 		return SessionTokens{}, err
 	}
-	return SessionTokens{Access: access, Refresh: refresh, RefreshID: id, RefreshExpires: time.Now().Add(life)}, nil
+	return SessionTokens{Access: access, Refresh: refresh, RefreshID: id, RefreshExpires: time.Now().Add(RefreshLife)}, nil
 }
 
 func generateToken(userID int64, email, tokenType string, tokenVersion int, dur time.Duration, jti string) (string, error) {

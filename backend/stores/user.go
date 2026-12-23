@@ -400,7 +400,7 @@ var ErrNoSuchUser = errors.New("no account with that email")
 // It bumps token_version for the same reason the in-app change does, and here it matters
 // more: an operator resetting a password may be doing it because someone else got in, and
 // a new password is worthless while the intruder's refresh token still mints access
-// tokens for the rest of its 30 days.
+// tokens for the rest of its life.
 //
 // It returns the address as stored, because the one passed in may differ from it in letter
 // case and the operator should see which account was actually changed.

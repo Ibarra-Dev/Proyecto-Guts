@@ -100,7 +100,7 @@ export function createAuthStore(client: LyftrClient, storage: StorageAdapter) {
     logout: async () => {
       // Read before the storage is cleared, sent after, and never awaited: signing out has to
       // work with no network, and what the server learns is a courtesy (it stops a copied
-      // refresh token living out its 30 days), not a precondition. Any failure, including a
+      // refresh token living out its year), not a precondition. Any failure, including a
       // client without the method, is swallowed for the same reason.
       const refreshToken = await storage.get(STORAGE_KEYS.refresh)
       await storage.remove(STORAGE_KEYS.access)

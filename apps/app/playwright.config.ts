@@ -28,6 +28,8 @@ export default defineConfig({
     locale: 'en-US',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    // page.route does not see what a service worker fetches; offline.spec.ts turns it on for itself.
+    serviceWorkers: 'block',
   },
   projects: [
     // storageState is supplied per-worker by e2e/fixtures.ts (logged-in specs).

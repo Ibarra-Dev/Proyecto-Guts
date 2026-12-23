@@ -2367,6 +2367,9 @@
     "documentTitle": "{{app}} — Registro de entrenamiento y nutrición",
     "pageTitle": "{{page}} · {{app}}"
   },
+  "shell": {
+    "offline": "Sin conexión. Ves lo último que guardó este teléfono."
+  },
   "outbox": {
     "queuedTitle": "Guardado en este teléfono",
     "queuedDescription": "Se subirá cuando tu servidor esté disponible.",

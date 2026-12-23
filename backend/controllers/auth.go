@@ -375,7 +375,7 @@ func (h *Handler) mintSession(uid int64, email string, version int) (access, ref
 }
 
 // Logout revokes the refresh token it is given, so a copy of it stops working at once
-// instead of living out its 30 days. It is public on purpose: the access token is often
+// instead of living out its year. It is public on purpose: the access token is often
 // expired by the time someone signs out, and the refresh token is the credential being
 // retired. It answers 200 for a token that is invalid, already revoked or never tracked, so
 // it is idempotent and tells a prober nothing. Access tokens already issued still run out
@@ -412,9 +412,9 @@ func (h *Handler) RefreshToken(c *gin.Context) {
 	}
 
 	// Signature validity says the token was minted by us; it cannot say the credentials
-	// behind it still stand. A refresh lives 30 days, so without this check a password change
+	// behind it still stand. A refresh lives a year, so without this check a password change
 	// would leave every other device — including whoever the change was meant to evict — able
-	// to mint fresh access tokens for a month. The auth middleware makes the same comparison
+	// to mint fresh access tokens for that long. The auth middleware makes the same comparison
 	// for access tokens on every request, so a revoked device stops at its next request.
 	current, err := h.s.User.TokenVersion(claims.UserID)
 	if err == sql.ErrNoRows {
