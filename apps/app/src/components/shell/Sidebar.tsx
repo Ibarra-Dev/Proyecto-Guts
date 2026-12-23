@@ -1,9 +1,9 @@
 import { useLayoutEffect } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Image, Pressable, Text, View } from 'react-native'
 import type { BottomTabBarProps } from 'expo-router/js-tabs'
-import { useTranslation } from '@lyftr/shared'
-import { BarbellMark } from '../Logo'
+import { APP_NAME, useTranslation } from '@lyftr/shared'
 import { AppText, Icon, interactive, isPlainClick, type Click } from '../ui'
+import { BRAND_IMAGES } from '../ui/brand'
 import { Apple, BookOpen, Dumbbell, House, Scale, type LucideIcon } from '../ui/icons'
 import { useTheme } from '../../theme/useTheme'
 import { SkipLink } from './SkipLink'
@@ -49,8 +49,8 @@ export function Sidebar({ state, emitter, navigateToTab }: BottomTabBarProps) {
     <View nativeID="app-sidebar" style={{ width: SIDEBAR_WIDTH }} className="h-full border-r border-surface-border bg-surface-raised px-3 pb-3 pt-5">
       <SkipLink />
       <View className="flex-row items-center gap-2.5 px-3 pb-6">
-        <BarbellMark size={30} bar={colors.txPrimary} />
-        <Text className="font-display-heavy text-[22px] text-tx-primary" style={{ letterSpacing: -0.4 }}>lyftr</Text>
+        <Image source={BRAND_IMAGES.logoMark} style={{ width: 32, height: 32, borderRadius: 8 }} resizeMode="contain" alt="" />
+        <Text className="font-display-heavy text-[22px] text-tx-primary" style={{ letterSpacing: -0.4 }}>{APP_NAME}</Text>
       </View>
       <View role="navigation" aria-label={t('nav.primary')} className="flex-1 gap-1">
         {state.routes.map((route, index) => {

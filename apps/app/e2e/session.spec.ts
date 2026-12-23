@@ -86,7 +86,7 @@ test.describe('Keeping the screen awake during a workout', () => {
     })
     await page.goto('/')
 
-    const warning = page.getByRole('alert').filter({ hasText: /open lyftr over https/i })
+    const warning = page.getByRole('alert').filter({ hasText: /open forja over https/i })
     await expect(warning).toBeVisible()
 
     await warning.getByRole('button', { name: /dismiss/i }).click()
@@ -98,7 +98,7 @@ test.describe('Keeping the screen awake during a workout', () => {
     await page.goto('/')
 
     await expect(page.getByRole('navigation')).toBeVisible()
-    await expect(page.getByRole('alert').filter({ hasText: /open lyftr over https/i })).toHaveCount(0)
+    await expect(page.getByRole('alert').filter({ hasText: /open forja over https/i })).toHaveCount(0)
   })
 })
 

@@ -11,6 +11,7 @@ describe('titleKeyForSegments', () => {
     expect(titleKeyForSegments(['(auth)', 'login'])).toBe('auth.login.submit')
     expect(titleKeyForSegments(['(auth)', 'welcome'])).toBe('auth.welcome.title')
     expect(titleKeyForSegments(['year-review'])).toBe('yearReview.title')
+    expect(titleKeyForSegments(['privacy'])).toBe('privacy.title')
     expect(titleKeyForSegments(['onboarding'])).toBe('nav.onboarding')
     expect(titleKeyForSegments([])).toBeNull()
   })

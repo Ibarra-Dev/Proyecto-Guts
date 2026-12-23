@@ -24,10 +24,10 @@ afterEach(() => jest.clearAllMocks())
 describe('saveExport (native)', () => {
   it('writes the text to a cache file and opens the share sheet on it', async () => {
     mockAvailable.mockResolvedValue(true)
-    await saveExport({ text: 'a,b\n', fileName: 'lyftr-export-2026-12-08.csv', mimeType: 'text/csv' }, { dialogTitle: 'Your Lyftr export' })
+    await saveExport({ text: 'a,b\n', fileName: 'forja-export-2026-12-08.csv', mimeType: 'text/csv' }, { dialogTitle: 'Your Forja export' })
     expect(mockCreate).toHaveBeenCalledWith({ overwrite: true })
     expect(mockWrite).toHaveBeenCalledWith('a,b\n')
-    expect(mockShare).toHaveBeenCalledWith('file:///cache/lyftr-export-2026-12-08.csv', expect.objectContaining({ mimeType: 'text/csv', dialogTitle: 'Your Lyftr export' }))
+    expect(mockShare).toHaveBeenCalledWith('file:///cache/forja-export-2026-12-08.csv', expect.objectContaining({ mimeType: 'text/csv', dialogTitle: 'Your Forja export' }))
     expect(mockDelete).toHaveBeenCalledTimes(1)
   })
 

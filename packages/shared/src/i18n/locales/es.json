@@ -2642,5 +2642,46 @@
       "hint": "Tu nivel y tu racha se conservan.",
       "failed": "No se pudo cambiar el personaje"
     }
+  },
+  "privacy": {
+    "title": "Política de privacidad",
+    "subtitle": "Vigente desde el 23 de diciembre de 2026",
+    "summary": "{{app}} corre en un servidor casero. Tus datos se guardan ahí, no se venden y no se usan para publicidad.",
+    "keep": {
+      "title": "Qué guarda el servidor",
+      "account": "Tu correo, tu nombre si lo pones y un hash de tu contraseña. Nadie puede leer tu contraseña original.",
+      "logs": "Lo que registras: entrenos, rutinas, notas, peso corporal, comidas, y los ejercicios y fotos que agregas.",
+      "settings": "Tus ajustes, tus metas, lo que respondes al crear la cuenta, y tu personaje.",
+      "technical": "Un registro técnico con tu dirección IP, la hora y lo que pidió la app, incluidas las comidas que buscas. Sirve para encontrar fallas."
+    },
+    "access": {
+      "title": "Quién puede verlos",
+      "users": "Los demás usuarios no ven tus registros.",
+      "owner": "Quien administra el servidor tiene acceso a la base de datos y podría ver lo que registras, menos tu contraseña."
+    },
+    "device": {
+      "title": "Qué queda en tu teléfono o navegador",
+      "session": "Tu sesión, tus preferencias y los registros que esperan conexión para subirse.",
+      "offline": "Cuando es posible, una copia de tus rutinas, historial y ejercicios, para abrir {{app}} sin internet."
+    },
+    "others": {
+      "title": "Qué servicios externos participan",
+      "tailscale": "Tailscale lleva la conexión hasta el servidor. Pasa cifrada, así que ve tu dirección IP pero no el contenido.",
+      "food": "Open Food Facts recibe del servidor la comida que buscas o el código que escaneas, sin tu nombre ni tu correo. Si una comida tiene foto, tu dispositivo la descarga de ahí y ese servicio ve tu dirección IP.",
+      "exercises": "GitHub entrega las imágenes de los ejercicios y ve tu dirección IP y la imagen que pides.",
+      "scanner": "En algunos navegadores, el escáner de códigos descarga una pieza desde jsDelivr, que ve tu dirección IP. La imagen de la cámara no sale de tu dispositivo.",
+      "none": "{{app}} no usa herramientas de análisis, anuncios ni rastreo."
+    },
+    "remove": {
+      "title": "Cómo borrar o llevarte tus datos",
+      "export": "En Ajustes puedes exportar tus datos.",
+      "account": "En Ajustes, Eliminar cuenta borra tu cuenta y tus registros del servidor al momento. No se puede deshacer.",
+      "backups": "Quien administra el servidor puede guardar copias de seguridad fuera de él, por ejemplo en Google Drive. Lo que borres puede seguir en esas copias hasta que se reemplacen."
+    },
+    "contact": {
+      "title": "Cambios y dudas",
+      "changes": "Si esta política cambia, la nueva versión aparecerá aquí con otra fecha.",
+      "ask": "Si tienes dudas o no puedes entrar a tu cuenta, habla con la persona que te invitó a {{app}}."
+    }
   }
 }

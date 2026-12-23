@@ -1,0 +1,37 @@
+import { ScrollView, View } from 'react-native'
+import { router } from 'expo-router'
+import { useTranslation } from '@lyftr/shared'
+import { AppText, Card, PageHeader, Screen, scrollBleed } from '../src/components/ui'
+
+// What this server does with people's data. It names the services this copy really uses, so a new
+// outside service or a new kind of stored data needs a line here.
+const SECTIONS = [
+  { title: 'privacy.keep.title', lines: ['privacy.keep.account', 'privacy.keep.logs', 'privacy.keep.settings', 'privacy.keep.technical'] },
+  { title: 'privacy.access.title', lines: ['privacy.access.users', 'privacy.access.owner'] },
+  { title: 'privacy.device.title', lines: ['privacy.device.session', 'privacy.device.offline'] },
+  { title: 'privacy.others.title', lines: ['privacy.others.tailscale', 'privacy.others.food', 'privacy.others.exercises', 'privacy.others.scanner', 'privacy.others.none'] },
+  { title: 'privacy.remove.title', lines: ['privacy.remove.export', 'privacy.remove.account', 'privacy.remove.backups'] },
+  { title: 'privacy.contact.title', lines: ['privacy.contact.changes', 'privacy.contact.ask'] },
+] as const
+
+// Open to everyone, signed in or not: people read it before they make an account.
+export default function PrivacyScreen() {
+  const { t } = useTranslation()
+  const back = { onPress: () => (router.canGoBack() ? router.back() : router.navigate('/')), label: t('common.goBack') }
+  return (
+    <Screen maxWidth="medium">
+      <ScrollView style={scrollBleed} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+        <View className="gap-5 py-4">
+          <PageHeader back={back} title={t('privacy.title')} subtitle={t('privacy.subtitle')} />
+          <AppText>{t('privacy.summary')}</AppText>
+          {SECTIONS.map((s) => (
+            <Card key={s.title} className="gap-3">
+              <AppText variant="heading" accessibilityRole="header">{t(s.title)}</AppText>
+              {s.lines.map((line) => <AppText key={line} color="secondary">{t(line)}</AppText>)}
+            </Card>
+          ))}
+        </View>
+      </ScrollView>
+    </Screen>
+  )
+}

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
-import { Linking, Platform, Pressable, Text, View } from 'react-native'
+import { Platform, Pressable, Text, View } from 'react-native'
+import { router } from 'expo-router'
 import { AuthScaffold } from '../../src/components/AuthScaffold'
 import { IconInput, AuthError, AuthLink } from '../../src/components/authui'
 import { Button } from '../../src/components/ui/Button'
@@ -11,7 +12,6 @@ import { demoMode, needsOwnServerUrl, registrationOpen, uiMessage, useTranslatio
 import { useAuthStore, useServerInfo, useServerStore } from '../../src/lib/lyftr'
 import { useTheme } from '../../src/theme/useTheme'
 import { preloadHome } from '../../src/lib/preloadRoutes'
-import { PRIVACY_URL } from '../../src/lib/siteLinks'
 import { linkProps } from '../../src/components/ui/link'
 import { PRESS, TOUCH_MIN } from '../../src/components/ui/interaction'
 
@@ -123,7 +123,7 @@ export default function Login() {
       ]}
       <View style={{ marginTop: 16, paddingBottom: 16, alignItems: 'center' }}>
         <Pressable
-          {...linkProps(PRIVACY_URL, () => { Linking.openURL(PRIVACY_URL).catch(() => {}) })}
+          {...linkProps('/privacy', () => router.push('/privacy'))}
           className={PRESS.control}
           style={{ minWidth: TOUCH_MIN, minHeight: TOUCH_MIN, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' }}
         >

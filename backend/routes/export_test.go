@@ -40,7 +40,7 @@ func TestExportDownloadsAreAttachments(t *testing.T) {
 			t.Errorf("%q content type = %q", query, w.Header().Get("Content-Type"))
 		}
 		cd := w.Header().Get("Content-Disposition")
-		if !strings.HasPrefix(cd, `attachment; filename="lyftr-export-`) || !strings.HasSuffix(cd, `.`+want.ext+`"`) {
+		if !strings.HasPrefix(cd, `attachment; filename="forja-export-`) || !strings.HasSuffix(cd, `.`+want.ext+`"`) {
 			t.Errorf("%q content disposition = %q", query, cd)
 		}
 		if !strings.HasPrefix(w.Body.String(), want.start) {

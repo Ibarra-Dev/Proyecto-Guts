@@ -68,7 +68,7 @@ afterEach(() => {
 describe('prepareCardImage', () => {
   it('draws the rendered svg at 1080x1920, names the file and revokes its object URL', async () => {
     const img = await prepareCardImage(host(), { year: 2026, kind: 'total' })
-    expect(img.fileName).toBe('lyftr-2026-total.png')
+    expect(img.fileName).toBe('forja-2026-total.png')
     expect(img.blob.type).toBe('image/png')
     expect(drawn).toEqual([[SHARE_WIDTH, SHARE_HEIGHT]])
     expect(revoked).toEqual(urls)
@@ -87,9 +87,9 @@ describe('prepareCardImage', () => {
 describe('saveCardImage', () => {
   it('downloads through a temporary link and revokes the URL afterwards', async () => {
     jest.useFakeTimers()
-    await saveCardImage({ blob: new Blob(['x']), fileName: 'lyftr-2026-total.png' })
+    await saveCardImage({ blob: new Blob(['x']), fileName: 'forja-2026-total.png' })
     expect(anchors).toHaveLength(1)
-    expect(anchors[0].download).toBe('lyftr-2026-total.png')
+    expect(anchors[0].download).toBe('forja-2026-total.png')
     expect(anchors[0].href).toBe(urls[0])
     expect(anchors[0].click).toHaveBeenCalledTimes(1)
     expect(anchors[0].remove).toHaveBeenCalled()
@@ -100,7 +100,7 @@ describe('saveCardImage', () => {
 })
 
 describe('sharing files', () => {
-  const image = { blob: new Blob(['x']), fileName: 'lyftr-2026-total.png' }
+  const image = { blob: new Blob(['x']), fileName: 'forja-2026-total.png' }
 
   it('is unavailable without navigator.canShare, or when it refuses files', () => {
     expect(canShareImageFiles()).toBe(false)
@@ -115,7 +115,7 @@ describe('sharing files', () => {
     Object.assign(globalThis.navigator, { share })
     await shareCardImage(image, { dialogTitle: 'Share this card' })
     const arg = share.mock.calls[0][0] as { files: File[] }
-    expect(arg.files[0].name).toBe('lyftr-2026-total.png')
+    expect(arg.files[0].name).toBe('forja-2026-total.png')
     expect(arg.files[0].type).toBe('image/png')
   })
 
