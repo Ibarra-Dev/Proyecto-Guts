@@ -13,7 +13,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useTranslation } from '@lyftr/shared'
+import { APP_NAME, useTranslation } from '@lyftr/shared'
 import { useTheme } from '../../theme/useTheme'
 import { AMBIENT, EASING } from '../../theme/motion'
 import { useMotion } from '../../lib/useMotion'
@@ -149,7 +149,7 @@ export function Loading({ sublabel }: { sublabel?: string }) {
 
       {/* Wordmark */}
       <View className="items-center">
-        <AppText variant="heading" className="tracking-tight">lyftr</AppText>
+        <AppText variant="heading" className="tracking-tight">{APP_NAME}</AppText>
         <AppText variant="label" color="muted" className="mt-2 uppercase" style={{ letterSpacing: 3 }}>
           {sublabel ?? translate('common.loading')}
         </AppText>

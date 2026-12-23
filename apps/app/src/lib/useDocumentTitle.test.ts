@@ -32,10 +32,10 @@ describe('useDocumentTitle', () => {
     Platform.OS = 'web'
     await act(async () => { await i18n.changeLanguage('en') })
     await renderHook(() => useDocumentTitle(['(tabs)', 'workouts']))
-    expect((g.document as { title: string }).title).toBe('Workouts · Lyftr')
+    expect((g.document as { title: string }).title).toBe('Workouts · Forja')
     await act(async () => { await i18n.changeLanguage('es') })
     await renderHook(() => useDocumentTitle(['(tabs)', 'workouts']))
-    expect((g.document as { title: string }).title).toBe('Entrenos · Lyftr')
+    expect((g.document as { title: string }).title).toBe('Entrenos · Forja')
     await act(async () => { await i18n.changeLanguage('en') })
   })
 
@@ -43,7 +43,7 @@ describe('useDocumentTitle', () => {
     Platform.OS = 'web'
     await act(async () => { await i18n.changeLanguage('en') })
     await renderHook(() => useDocumentTitle([]))
-    expect((g.document as { title: string }).title).toBe('Lyftr — Workout & Nutrition Tracker')
+    expect((g.document as { title: string }).title).toBe('Forja — Workout & Nutrition Tracker')
   })
 
   it('on native, leaves the document alone', async () => {

@@ -128,6 +128,7 @@ func allowlist() map[string]allowlisted {
 		"POST /api/v1/weight":            {reason: forCaller, body: func(int64) any { return map[string]any{"weight": 181, "notes": tenantBMarker + " extra"} }},
 		"GET /api/v1/weight/stats":       {reason: forCaller},
 		"GET /api/v1/stats/year":         {reason: forCaller},
+		"GET /api/v1/character":          {reason: forCaller},
 		"GET /api/v1/food":               {reason: forCaller},
 		"POST /api/v1/food":              {reason: forCaller, body: func(int64) any { return foodBody("B extra food") }},
 		"GET /api/v1/food/stats":         {reason: forCaller},

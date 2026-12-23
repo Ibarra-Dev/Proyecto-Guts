@@ -84,7 +84,7 @@ describe('WelcomeScreen', () => {
 
   it('names the brand once, as an image', async () => {
     await render(<WelcomeScreen />)
-    expect(screen.getByLabelText('Lyftr')).toBeTruthy()
+    expect(screen.getByLabelText('Forja')).toBeTruthy()
   })
 
   it('renders static, with everything in place, when motion is reduced', async () => {

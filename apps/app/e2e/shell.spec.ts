@@ -99,18 +99,18 @@ test.describe('the sidebar', () => {
   })
 
   test('Back and Forward move between tabs, and the title follows', async ({ page }) => {
-    await expect(page).toHaveTitle('Home · Lyftr')
+    await expect(page).toHaveTitle('Home · Forja')
     await navLink(page, 'Workouts').click()
     await expect(page).toHaveURL(/\/workouts$/)
-    await expect(page).toHaveTitle('Workouts · Lyftr')
+    await expect(page).toHaveTitle('Workouts · Forja')
     await navLink(page, 'Weight').click()
     await expect(page).toHaveURL(/\/weight$/)
-    await expect(page).toHaveTitle('Weight · Lyftr')
+    await expect(page).toHaveTitle('Weight · Forja')
 
     await page.goBack()
     await expect(page).toHaveURL(/\/workouts$/)
     await expect(navLink(page, 'Workouts')).toHaveAttribute('aria-current', 'page')
-    await expect(page).toHaveTitle('Workouts · Lyftr')
+    await expect(page).toHaveTitle('Workouts · Forja')
     await page.goForward()
     await expect(page).toHaveURL(/\/weight$/)
     await expect(navLink(page, 'Weight')).toHaveAttribute('aria-current', 'page')
@@ -132,7 +132,7 @@ test.describe('the sidebar', () => {
     await page.getByRole('menuitem', { name: 'Settings' }).click()
     await expect(page).toHaveURL(/\/settings$/)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await expect(page).toHaveTitle('Settings · Lyftr')
+    await expect(page).toHaveTitle('Settings · Forja')
   })
 
   test('the theme item switches light and dark (screenshots of both)', async ({ page }, testInfo) => {

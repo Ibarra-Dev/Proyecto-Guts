@@ -23,7 +23,7 @@ describe('ImportExerciseList', () => {
     expect(screen.getByText('Matched (10)')).toBeTruthy()
     expect(screen.getByText('Known Lift 5')).toBeTruthy()
     expect(screen.queryByText('Known Lift 6')).toBeNull()
-    expect(screen.getAllByRole('button', { name: /^Find in Lyftr:/ })).toHaveLength(10)
+    expect(screen.getAllByRole('button', { name: /^Find in Forja:/ })).toHaveLength(10)
 
     await fireEvent.press(screen.getByRole('button', { name: /more/i }))
     expect(screen.getByText('Known Lift 9')).toBeTruthy()
@@ -46,7 +46,7 @@ describe('ImportExerciseList', () => {
     expect(screen.getByText(`Matched (${c.matched})`)).toBeTruthy()
   })
 
-  it('a row with a suggestion offers it and Other…; one without offers Find in Lyftr and Create new', async () => {
+  it('a row with a suggestion offers it and Other…; one without offers Find in Forja and Create new', async () => {
     const h = handlers()
     const withSuggestion = exercise({ source_name: 'Zz Lift', suggestions: [{ id: 9, name: 'Zottman Curl' }] })
     const without = exercise({ source_name: 'Odd Machine' })
@@ -57,7 +57,7 @@ describe('ImportExerciseList', () => {
     expect(h.onChoose).toHaveBeenCalledWith('Zz Lift', { kind: 'existing', id: 9, name: 'Zottman Curl' })
     await fireEvent.press(screen.getByRole('button', { name: 'Other…: Zz Lift' }))
     expect(h.onOpen).toHaveBeenCalledWith('Zz Lift')
-    await fireEvent.press(screen.getByRole('button', { name: 'Find in Lyftr: Odd Machine' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'Find in Forja: Odd Machine' }))
     expect(h.onFind).toHaveBeenCalledWith('Odd Machine')
     await fireEvent.press(screen.getByRole('button', { name: 'Create new: Odd Machine' }))
     expect(h.onCreate).toHaveBeenCalledWith('Odd Machine')

@@ -39,7 +39,7 @@ const draw = async (kind: CardKind, r: YearReview, name: string | null, unit: 'l
   return collect(toJSON() as Node)
 }
 
-const FOOTER = 'Tracked with Lyftr · github.com/Cawlumm/lyftr'
+const FOOTER = 'Tracked with Forja'
 
 describe('ShareCard', () => {
   it.each(CARD_KINDS)('draws the %s card with the footer and no body weight', async (kind: CardKind) => {

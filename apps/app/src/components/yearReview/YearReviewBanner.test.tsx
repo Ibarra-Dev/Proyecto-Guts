@@ -49,7 +49,7 @@ beforeEach(() => {
 describe('YearReviewBanner (en-US)', () => {
   it('shows in December when the server offers it and opens the recap', async () => {
     const { findByText, getByRole } = await render(<Host />)
-    expect(await findByText('Your 2026 in Lyftr is ready')).toBeTruthy()
+    expect(await findByText('Your 2026 in Forja is ready')).toBeTruthy()
     fireEvent.press(getByRole('button', { name: /Your 2026/ }))
     expect(mockPush).toHaveBeenCalledWith('/year-review')
   })
@@ -57,7 +57,7 @@ describe('YearReviewBanner (en-US)', () => {
   it('names January for the year just ended', async () => {
     mockToday = '2027-01-10'
     const { findByText } = await render(<Host />)
-    expect(await findByText('Your 2026 in Lyftr is ready')).toBeTruthy()
+    expect(await findByText('Your 2026 in Forja is ready')).toBeTruthy()
   })
 
   it('stays away outside the window and without the server flag', async () => {
@@ -99,7 +99,7 @@ describe('YearReviewBanner (en-US)', () => {
     await waitFor(() => expect(mockYear).toHaveBeenCalledTimes(1))
     mockInfo = { year_review: true }
     await rerender(<Host />)
-    expect(await findByText('Your 2026 in Lyftr is ready')).toBeTruthy()
+    expect(await findByText('Your 2026 in Forja is ready')).toBeTruthy()
     expect(mockYear).toHaveBeenCalledTimes(1)
   })
 
@@ -125,7 +125,7 @@ describe('YearReviewBanner (en-US)', () => {
   it('shows when storage cannot be read', async () => {
     mockGetFails = true
     const { findByText } = await render(<Host />)
-    expect(await findByText('Your 2026 in Lyftr is ready')).toBeTruthy()
+    expect(await findByText('Your 2026 in Forja is ready')).toBeTruthy()
   })
 
   it('holds the page for the server answer, then shows the banner with the content', async () => {
@@ -135,7 +135,7 @@ describe('YearReviewBanner (en-US)', () => {
     mockInfo = { year_review: true }
     await rerender(<Host />)
     expect(await findByText('content')).toBeTruthy()
-    expect(await findByText('Your 2026 in Lyftr is ready')).toBeTruthy()
+    expect(await findByText('Your 2026 in Forja is ready')).toBeTruthy()
   })
 
   it('stops waiting on a slow server and shows the page without the banner', async () => {
@@ -184,7 +184,7 @@ describe('YearReviewBanner (en-US)', () => {
       expect(await findByText('content')).toBeTruthy()
       expect(queryByText(/is ready/)).toBeNull()
       await act(async () => { resolve({ workouts: 7 }) })
-      expect(await findByText('Your 2026 in Lyftr is ready')).toBeTruthy()
+      expect(await findByText('Your 2026 in Forja is ready')).toBeTruthy()
     } finally {
       jest.useRealTimers()
     }

@@ -1,6 +1,6 @@
 {
-  "name": "Lyftr",
-  "short_name": "Lyftr",
+  "name": "Forja",
+  "short_name": "Forja",
   "description": "Log workouts, run guided gym sessions, and track nutrition and bodyweight.",
   "start_url": "/",
   "scope": "/",

@@ -2,6 +2,7 @@ import i18n, { type TFunction } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import en from './locales/en.json'
 import es from './locales/es.json'
+import { APP_NAME } from '../brand/name'
 
 // The registry. SUPPORTED_LANGUAGES is derived from this object, never written out again.
 const resources = {
@@ -46,7 +47,7 @@ void i18n.use(initReactI18next).init({
   supportedLngs: SUPPORTED_LANGUAGES,
   initAsync: false,
   returnEmptyString: false,
-  interpolation: { escapeValue: false },
+  interpolation: { escapeValue: false, defaultVariables: { app: APP_NAME } },
   react: { useSuspense: false },
 })
 

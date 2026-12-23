@@ -687,6 +687,10 @@ export function createClient(
       api.get<{ data: types.YearReview }>('/stats/year', { params: year === undefined ? undefined : { year } }).then(unwrap),
   }
 
+  const characterAPI = {
+    get: () => api.get<{ data: types.Character }>('/character').then(unwrap),
+  }
+
   const foodAPI = {
     list:    (date?: string) => api.get<{ data: types.FoodLog[] }>('/food', { params: { date } }).then(unwrap),
     log:     (data: any) => api.post<{ data: types.FoodLog }>('/food', withLoggedOn(data)).then(unwrap),
@@ -716,6 +720,7 @@ export function createClient(
     programAPI,
     weightAPI,
     statsAPI,
+    characterAPI,
     foodAPI,
     savedFoodsAPI,
   }

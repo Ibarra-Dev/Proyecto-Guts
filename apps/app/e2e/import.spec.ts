@@ -67,7 +67,7 @@ test('import a CSV, create the unknown exercise, find the workouts, and a second
   await expect(importBtn).toBeEnabled()
   await importBtn.click()
 
-  await expect(page.getByRole('heading', { name: '2 workouts are in Lyftr' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '2 workouts are in Forja' })).toBeVisible()
   await expect(page.getByText('Workouts imported')).toBeVisible()
   await expect(page.getByText('Exercise created')).toBeVisible()
   expect(await noHorizontalScroll(page)).toBe(true)
@@ -80,7 +80,7 @@ test('import a CSV, create the unknown exercise, find the workouts, and a second
   await pickFile(page)
   // Nothing new: one message and a way out, not a unit question for a file that writes nothing.
   await expect(page.getByText('Nothing new in this file')).toBeVisible()
-  await expect(page.getByText('All 2 workouts in it are already in Lyftr.')).toBeVisible()
+  await expect(page.getByText('All 2 workouts in it are already in Forja.')).toBeVisible()
   await expect(page.getByRole('radio', { name: 'kg', exact: true })).toHaveCount(0)
   const done = primary(page, /^Done$/)
   await expect(done).toBeEnabled()

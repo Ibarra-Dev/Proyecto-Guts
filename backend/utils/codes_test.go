@@ -100,6 +100,16 @@ func clientCatalog(t *testing.T) map[string]map[string]string {
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		t.Fatal(err)
 	}
+	name, err := os.ReadFile("../../packages/shared/src/brand/name.ts")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(name), "APP_NAME = '"+AppName+"'") {
+		t.Fatalf("AppName %q is not the APP_NAME in packages/shared/src/brand/name.ts", AppName)
+	}
+	for id, text := range doc.Errors.API.Codes {
+		doc.Errors.API.Codes[id] = strings.ReplaceAll(text, "{{app}}", AppName)
+	}
 	return map[string]map[string]string{"codes": doc.Errors.API.Codes, "fields": doc.Errors.API.Fields}
 }
 

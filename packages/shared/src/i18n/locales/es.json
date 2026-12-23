@@ -166,7 +166,7 @@
       },
       "export": {
         "title": "Exportar",
-        "footnote": "El JSON es la copia exacta de tus datos. El CSV solo incluye entrenos, y Lyftr puede volver a importarlo. Las fotos de ejercicios no se incluyen.",
+        "footnote": "El JSON es la copia exacta de tus datos. El CSV solo incluye entrenos, y {{app}} puede volver a importarlo. Las fotos de ejercicios no se incluyen.",
         "json": {
           "label": "Exportar todo (JSON)",
           "description": "Entrenos, rutinas, peso, comidas y ajustes"
@@ -177,13 +177,13 @@
         },
         "busy": "Preparando tu exportación",
         "failed": "No se pudieron exportar tus datos. Inténtalo de nuevo.",
-        "shareTitle": "Tu exportación de Lyftr",
+        "shareTitle": "Tu exportación de {{app}}",
         "saved": "Guardado {{name}}"
       },
       "import": {
         "section": {
           "title": "Importar",
-          "footnote": "Un CSV con una fila por serie. Los entrenos que ya están en Lyftr se omiten.",
+          "footnote": "Un CSV con una fila por serie. Los entrenos que ya están en {{app}} se omiten.",
           "label": "Importar entrenos (CSV)",
           "description": "Trae tu historial desde un CSV"
         },
@@ -200,14 +200,14 @@
           "workouts_one": "{{n}} entreno",
           "workouts_other": "{{n}} entrenos",
           "workouts_many": "{{n}} entrenos",
-          "alreadyImported_one": "{{n}} ya está en Lyftr y se omitirá",
-          "alreadyImported_other": "{{n}} ya están en Lyftr y se omitirán",
-          "alreadyImported_many": "{{n}} ya están en Lyftr y se omitirán",
+          "alreadyImported_one": "{{n}} ya está en {{app}} y se omitirá",
+          "alreadyImported_other": "{{n}} ya están en {{app}} y se omitirán",
+          "alreadyImported_many": "{{n}} ya están en {{app}} y se omitirán",
           "nothingNew": {
             "title": "Nada nuevo en este archivo",
-            "body_one": "Su {{n}} entreno ya está en Lyftr.",
-            "body_other": "Los {{n}} entrenos que contiene ya están en Lyftr.",
-            "body_many": "Los {{n}} entrenos que contiene ya están en Lyftr."
+            "body_one": "Su {{n}} entreno ya está en {{app}}.",
+            "body_other": "Los {{n}} entrenos que contiene ya están en {{app}}.",
+            "body_many": "Los {{n}} entrenos que contiene ya están en {{app}}."
           },
           "stats": {
             "workouts": "Entrenos",
@@ -255,7 +255,7 @@
             "workouts_one": "{{n}} entreno",
             "workouts_other": "{{n}} entrenos",
             "workouts_many": "{{n}} entrenos",
-            "findInLyftr": "Buscar en Lyftr",
+            "findInLyftr": "Buscar en {{app}}",
             "createNew": "Crear nuevo",
             "other": "Otro…",
             "actionFor": "{{action}}: {{name}}"
@@ -273,7 +273,7 @@
         "choice": {
           "another": "Elegir otro ejercicio…",
           "createNew": "Crear como ejercicio nuevo",
-          "match": "Coincidencia de Lyftr: {{name}}",
+          "match": "Coincidencia de {{app}}: {{name}}",
           "prompt": "Elige una opción para {{name}}"
         },
         "newExercise": {
@@ -344,9 +344,9 @@
           "title": "Importación terminada",
           "view": "Ver entrenos",
           "done": "Listo",
-          "heading_one": "{{n}} entreno está en Lyftr",
-          "heading_other": "{{n}} entrenos están en Lyftr",
-          "heading_many": "{{n}} entrenos están en Lyftr",
+          "heading_one": "{{n}} entreno está en {{app}}",
+          "heading_other": "{{n}} entrenos están en {{app}}",
+          "heading_many": "{{n}} entrenos están en {{app}}",
           "stat": {
             "imported_one": "Entreno importado",
             "imported_other": "Entrenos importados",
@@ -386,11 +386,11 @@
     },
     "hosting": {
       "title": "Alojamiento",
-      "cloudStatus": "Tu cuenta está en Lyftr Cloud.",
+      "cloudStatus": "Tu cuenta está en {{app}} Cloud.",
       "toSelfTitle": "¿Cambiar a tu propio servidor?",
-      "toSelfMessage": "Se cerrará tu sesión en Lyftr Cloud. En la pantalla de inicio de sesión, escribe la dirección de tu servidor e inicia sesión allí. Tu cuenta de Lyftr Cloud y sus datos se quedan como están.",
-      "toCloudTitle": "¿Cambiar a Lyftr Cloud?",
-      "toCloudMessage": "Se cerrará tu sesión en {{host}}. Lyftr Cloud es una cuenta aparte; tus datos se quedan en tu servidor.",
+      "toSelfMessage": "Se cerrará tu sesión en {{app}} Cloud. En la pantalla de inicio de sesión, escribe la dirección de tu servidor e inicia sesión allí. Tu cuenta de {{app}} Cloud y sus datos se quedan como están.",
+      "toCloudTitle": "¿Cambiar a {{app}} Cloud?",
+      "toCloudMessage": "Se cerrará tu sesión en {{host}}. {{app}} Cloud es una cuenta aparte; tus datos se quedan en tu servidor.",
       "confirm": "Cambiar",
       "failed": "No se pudo cerrar la sesión. Inténtalo de nuevo."
     },
@@ -446,7 +446,7 @@
     },
     "privacy": {
       "label": "Política de privacidad",
-      "description": "Qué hace Lyftr con tus datos"
+      "description": "Qué hace {{app}} con tus datos"
     },
     "deleteAccount": {
       "label": "Eliminar cuenta",
@@ -597,7 +597,7 @@
       "rateLimitedWait_one": "Demasiados intentos. Vuelve a intentarlo en {{count}} minuto.",
       "rateLimitedWait_other": "Demasiados intentos. Vuelve a intentarlo en {{count}} minutos.",
       "rateLimitedWait_many": "Demasiados intentos. Vuelve a intentarlo en {{count}} de minutos.",
-      "notApi": "Esa dirección devolvió una página web, no la API de Lyftr. Revisa los ajustes del servidor.",
+      "notApi": "Esa dirección devolvió una página web, no la API de {{app}}. Revisa los ajustes del servidor.",
       "serverError": "Error del servidor. Inténtalo de nuevo en breve.",
       "codes": {
         "VALIDATION_FAILED": "Algunos de los datos que ingresaste no son válidos.",
@@ -646,18 +646,18 @@
         "WORKOUT_NOT_FOUND": "Ese entrenamiento ya no existe.",
         "UNKNOWN_EXERCISES": "Uno o más de esos ejercicios ya no existen.",
         "IMPORT_FILE_MISSING": "Elige un archivo para importar.",
-        "IMPORT_FORMAT_UNKNOWN": "Lyftr no puede leer ese archivo. Usa un CSV de historial de entrenamientos con una fila por serie, como una exportación de Lyftr.",
+        "IMPORT_FORMAT_UNKNOWN": "{{app}} no puede leer ese archivo. Usa un CSV de historial de entrenamientos con una fila por serie, como una exportación de {{app}}.",
         "IMPORT_FILE_TOO_LARGE": "Ese archivo es demasiado grande. Usa uno de menos de 20 MB.",
-        "IMPORT_FILE_TOO_COMPLEX": "Ese archivo tiene más columnas, entrenamientos o ejercicios de los que Lyftr puede importar.",
+        "IMPORT_FILE_TOO_COMPLEX": "Ese archivo tiene más columnas, entrenamientos o ejercicios de los que {{app}} puede importar.",
         "IMPORT_DATE_ORDER_REQUIRED": "Indica si las fechas de ese archivo van con el día primero o el mes primero.",
-        "IMPORT_DATE_ORDER_CONFLICT": "Las fechas de ese archivo mezclan día primero y mes primero, así que Lyftr no puede saber cuál es la correcta.",
+        "IMPORT_DATE_ORDER_CONFLICT": "Las fechas de ese archivo mezclan día primero y mes primero, así que {{app}} no puede saber cuál es la correcta.",
         "IMPORT_FILE_EMPTY": "Ese archivo no contiene entrenamientos.",
         "IMPORT_UNIT_REQUIRED": "Indica si los pesos de ese archivo están en kg o en lb.",
         "IMPORT_OPTIONS_INVALID": "Las opciones de importación no son válidas.",
         "IMPORT_EXERCISES_UNMAPPED": "Algunos ejercicios de ese archivo aún necesitan una elección.",
         "EXERCISE_NAME_TAKEN": "Ya tienes un ejercicio llamado {{name}}.",
         "EXERCISE_NOT_CUSTOM": "Solo se pueden modificar los ejercicios que creaste.",
-        "PHOTO_INVALID": "Ese archivo no es una foto que Lyftr pueda leer. Usa un JPEG, PNG o WebP.",
+        "PHOTO_INVALID": "Ese archivo no es una foto que {{app}} pueda leer. Usa un JPEG, PNG o WebP.",
         "PHOTO_TOO_LARGE": "Esa foto es demasiado grande. Usa una de menos de 10 MB y 40 megapíxeles.",
         "INVALID_TAXONOMY": "{{field}} no es uno de los valores conocidos.",
         "CUSTOM_EXERCISE_LIMIT": "Puedes tener hasta {{limit}} ejercicios personalizados. Archiva uno para hacer sitio.",
@@ -793,7 +793,7 @@
       },
       "full": {
         "cleartextBlocked": "Este dispositivo bloqueó la conexión porque la URL usa http:// sin cifrar. Cambia el servidor a https:// — un proxy inverso puede emitir un certificado para un nombre de host de red local sin abrir puertos.",
-        "certificateUntrusted": "Este dispositivo no confía en el certificado del servidor. La mejor solución: dale al servidor un certificado real — un proxy inverso puede emitir uno para un nombre de host de red local sin abrir puertos. O instala tu propia CA en Configuración → Seguridad → Encriptación y credenciales, con lo que todas las apps del dispositivo confiarán en ella, no solo Lyftr.",
+        "certificateUntrusted": "Este dispositivo no confía en el certificado del servidor. La mejor solución: dale al servidor un certificado real — un proxy inverso puede emitir uno para un nombre de host de red local sin abrir puertos. O instala tu propia CA en Configuración → Seguridad → Encriptación y credenciales, con lo que todas las apps del dispositivo confiarán en ella, no solo {{app}}.",
         "hostnameMismatch": "El certificado del servidor no cubre esta dirección. Vuelve a emitirlo con este nombre de host o esta IP en el Nombre alternativo del sujeto (SAN) del certificado.",
         "timeout": "El servidor no respondió a tiempo. Revisa que esté en marcha y accesible desde este dispositivo.",
         "unreachable": "No se pudo conectar con el servidor. Revisa la URL y que el backend esté en marcha.",
@@ -811,19 +811,19 @@
   "server": {
     "insecureWarning": "Sin cifrar — cualquiera en esta red puede leer tu inicio de sesión y mantener la sesión abierta como si fuera tú. Usa https:// si puedes.",
     "test": {
-      "notLyftr": "Respondió, pero no parece un servidor de Lyftr.",
+      "notLyftr": "Respondió, pero no parece un servidor de {{app}}.",
       "unreachable": "No se pudo conectar con el servidor."
     },
     "settingsTitle": "Ajustes del servidor",
     "defaultShort": "predeterminado",
     "choice": {
       "label": "Dónde se aloja tu cuenta",
-      "cloud": "Lyftr Cloud",
+      "cloud": "{{app}} Cloud",
       "selfHosted": "Autoalojado",
       "cloudCaption": "Alojado por nosotros. Nada que configurar.",
-      "selfHostedCaption": "Escribe la dirección del servidor de Lyftr que administras.",
+      "selfHostedCaption": "Escribe la dirección del servidor de {{app}} que administras.",
       "connect": "Conectar",
-      "urlRequired": "Escribe la dirección de tu servidor o elige Lyftr Cloud."
+      "urlRequired": "Escribe la dirección de tu servidor o elige {{app}} Cloud."
     },
     "status": {
       "invalidUrl": "Incluye http:// o https://",
@@ -891,14 +891,14 @@
       "heading": "Crear cuenta",
       "subtitleNative": "Empieza tu registro de entrenamiento.",
       "closedHeading": "Registro cerrado",
-      "closedBody": "El propietario de esta instancia de Lyftr desactivó los registros nuevos. Si deberías tener una cuenta aquí, pídele que te cree una.",
+      "closedBody": "El propietario de esta instancia de {{app}} desactivó los registros nuevos. Si deberías tener una cuenta aquí, pídele que te cree una.",
       "backToSignIn": "Volver a iniciar sesión",
       "submit": "Crear cuenta",
       "failed": "No se pudo completar el registro.",
       "haveAccountShort": "¿Ya tienes cuenta?",
       "termsLink": "Términos",
       "privacyLink": "Política de privacidad",
-      "consent": "Acepto los {{terms}} y la {{privacy}}, y que Lyftr almacene los datos de entrenamiento, comida y peso corporal que registro.",
+      "consent": "Acepto los {{terms}} y la {{privacy}}, y que {{app}} almacene los datos de entrenamiento, comida y peso corporal que registro.",
       "signInLink": "Inicia sesión"
     },
     "welcome": {
@@ -907,7 +907,7 @@
       "subline": "Seguimiento de entrenamientos simple y rápido.",
       "getStarted": "Empezar",
       "haveAccount": "Ya tengo una cuenta",
-      "logoLabel": "Lyftr"
+      "logoLabel": "{{app}}"
     }
   },
   "weight": {
@@ -1261,7 +1261,7 @@
       "close": "Cerrar escáner",
       "deniedTitle": "Acceso a la cámara denegado",
       "neededTitle": "Se necesita permiso de cámara",
-      "deniedBody": "Activa el acceso a la cámara para Lyftr en los ajustes de tu dispositivo para escanear códigos de barras.",
+      "deniedBody": "Activa el acceso a la cámara para {{app}} en los ajustes de tu dispositivo para escanear códigos de barras.",
       "neededBody": "Permite el acceso a la cámara para escanear el código de barras de un alimento.",
       "allow": "Permitir cámara",
       "point": "Apunta a un código de barras"
@@ -1272,7 +1272,7 @@
     }
   },
   "workouts": {
-    "keepAwakeUnavailable": "La pantalla puede apagarse durante tu entrenamiento. Abre Lyftr por HTTPS para mantenerla encendida.",
+    "keepAwakeUnavailable": "La pantalla puede apagarse durante tu entrenamiento. Abre {{app}} por HTTPS para mantenerla encendida.",
     "defaultName": "Entrenamiento — {{date}}",
     "stats": {
       "total": "Total",
@@ -1566,7 +1566,7 @@
       "rpeClear": "Quitar"
     },
     "finished": {
-      "mascot": "La mascota de Lyftr levantando una barra",
+      "mascot": "La mascota de {{app}} levantando una barra",
       "title": "¡Primer entrenamiento hecho!",
       "titleStart": "Ya has empezado",
       "all": "El primero es el más difícil. Y viniste.",
@@ -1935,8 +1935,8 @@
         "uploadFailed": "No se pudo subir la foto.",
         "removeFailed": "No se pudo quitar la foto.",
         "pickFailed": "No se pudo leer esa imagen. Prueba con otra.",
-        "deniedLibrary": "Lyftr no puede abrir tus fotos. Permite el acceso en los ajustes del dispositivo e inténtalo de nuevo.",
-        "deniedCamera": "Lyftr no puede usar la cámara. Permite el acceso en los ajustes del dispositivo e inténtalo de nuevo.",
+        "deniedLibrary": "{{app}} no puede abrir tus fotos. Permite el acceso en los ajustes del dispositivo e inténtalo de nuevo.",
+        "deniedCamera": "{{app}} no puede usar la cámara. Permite el acceso en los ajustes del dispositivo e inténtalo de nuevo.",
         "savedNoPhoto": "El ejercicio se guardó, pero su foto no se subió.",
         "tryAgain": "Reintentar",
         "skip": "Omitir por ahora",
@@ -2032,7 +2032,7 @@
       },
       "addInstructions": "Añadir instrucciones",
       "unsupportedTitle": "Este servidor no puede guardar tus propios ejercicios",
-      "unsupportedBody": "Actualiza tu servidor de Lyftr para crear ejercicios personalizados."
+      "unsupportedBody": "Actualiza tu servidor de {{app}} para crear ejercicios personalizados."
     },
     "tracking": {
       "label": "Seguimiento",
@@ -2222,7 +2222,7 @@
   },
   "yearReview": {
     "title": "Resumen del año",
-    "bannerTitle": "Tu {{year}} en Lyftr está listo",
+    "bannerTitle": "Tu {{year}} en {{app}} está listo",
     "bannerBody": "Ver tu año",
     "dismiss": "Ocultar",
     "close": "Cerrar",
@@ -2308,7 +2308,7 @@
     },
     "summary": {
       "label": "El {{year}} de {{name}}",
-      "title": "Año en Lyftr",
+      "title": "Año en {{app}}",
       "lifted": "{{value}} levantados",
       "training": "{{value}} entrenando",
       "favourite": "Levantamiento favorito",
@@ -2322,7 +2322,7 @@
       "reps_many": "{{value}} de repeticiones",
       "reps_other": "{{value}} repeticiones"
     },
-    "footer": "Registrado con Lyftr · github.com/Cawlumm/lyftr",
+    "footer": "Registrado con {{app}}",
     "little": {
       "title": "Tu resumen del año casi está listo",
       "progressLabel": "{{logged}} de {{needed}} entrenamientos",
@@ -2363,8 +2363,8 @@
     }
   },
   "app": {
-    "documentTitle": "Lyftr — Registro de entrenamiento y nutrición",
-    "pageTitle": "{{page}} · Lyftr"
+    "documentTitle": "{{app}} — Registro de entrenamiento y nutrición",
+    "pageTitle": "{{page}} · {{app}}"
   },
   "outbox": {
     "queuedTitle": "Guardado en este teléfono",
@@ -2563,5 +2563,40 @@
       "days_other": "{{count}} días por semana",
       "ownEquipment": "Tu equipo"
     }
+  },
+  "character": {
+    "title": "Tu pollito",
+    "subtitle": "Crece con cada entreno que registras.",
+    "open": "Ver tu personaje",
+    "level": "Nivel {{level}}",
+    "stageLabel": "Etapa {{stage}} de {{total}}",
+    "xp": "{{have}} / {{need}} XP",
+    "nextStage": "Próximo cambio en el nivel {{level}}",
+    "finalStage": "Llegaste a la forma final",
+    "stage": {
+      "1": "Recién salido del cascarón",
+      "2": "Novato del gym",
+      "3": "Atleta",
+      "4": "Guerrero",
+      "5": "Leyenda"
+    },
+    "streak": {
+      "label": "Racha",
+      "weeks_one": "{{count}} semana",
+      "weeks_other": "{{count}} semanas",
+      "weeks_many": "{{count}} semanas",
+      "hint": "Una semana cuenta con 2 días de entreno. Los días de descanso no la rompen."
+    },
+    "missions": {
+      "title": "Misiones de esta semana",
+      "days": "Entrena 3 días",
+      "record": "Supera uno de tus récords",
+      "sets": "Completa 40 series",
+      "reward": "+{{xp}} XP",
+      "done": "Lista"
+    },
+    "path": "Tu camino",
+    "unlocksAt": "Nivel {{level}}",
+    "loadFailed": "No se pudo cargar tu personaje"
   }
 }

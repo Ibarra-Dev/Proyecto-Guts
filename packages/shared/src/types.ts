@@ -249,6 +249,21 @@ export interface FoodHistoryPoint {
   fat: number
 }
 
+export type CharacterMissionId = 'days' | 'record' | 'sets'
+
+export interface Character {
+  xp: number
+  level: number
+  /** XP into the current level, of `level_need`. */
+  level_xp: number
+  level_need: number
+  /** 1-based form; `stages` is the level each one is reached at. */
+  stage: number
+  stages: number[]
+  week_streak: number
+  missions: { id: CharacterMissionId; progress: number; target: number; xp: number; done: boolean }[]
+}
+
 export interface WeightStats {
   latest: number
   starting: number

@@ -69,8 +69,8 @@ describe('ServerSection (en-US)', () => {
     offerCloud()
     await render(<ServerSection />)
     expect(screen.getByText('Hosting')).toBeTruthy()
-    expect(screen.getByText('Your account is on Lyftr Cloud.')).toBeTruthy()
-    expect(screen.getByRole('radio', { name: 'Lyftr Cloud' }).props.accessibilityState.checked).toBe(true)
+    expect(screen.getByText('Your account is on Forja Cloud.')).toBeTruthy()
+    expect(screen.getByRole('radio', { name: 'Forja Cloud' }).props.accessibilityState.checked).toBe(true)
     expect(screen.queryByText('Backend')).toBeNull()
     expect(screen.queryByLabelText('Server URL')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Test & save' })).toBeNull()
@@ -85,7 +85,7 @@ describe('ServerSection (en-US)', () => {
     expect(screen.getByText('Switch to your own server?')).toBeTruthy()
     expect(mockLogout).not.toHaveBeenCalled()
     expect(useServerStore.getState().choice).toBe('cloud')
-    expect(screen.getByRole('radio', { name: 'Lyftr Cloud' }).props.accessibilityState.checked).toBe(true)
+    expect(screen.getByRole('radio', { name: 'Forja Cloud' }).props.accessibilityState.checked).toBe(true)
 
     await act(async () => { await fireEvent.press(screen.getByRole('button', { name: 'Switch' })) })
     await waitFor(() => expect(useServerStore.getState().choice).toBe('self'))
@@ -105,13 +105,13 @@ describe('ServerSection (en-US)', () => {
     expect(mockProbe).not.toHaveBeenCalled()
   })
 
-  it('confirming a move to Lyftr Cloud names the server, signs out, then forgets it', async () => {
+  it('confirming a move to Forja Cloud names the server, signs out, then forgets it', async () => {
     await useServerStore.getState().setServerUrl(OWN)
     let urlAtLogout = ''
     mockLogout.mockImplementation(async () => { urlAtLogout = useServerStore.getState().serverUrl })
     await render(<ServerSection />)
-    await fireEvent.press(screen.getByRole('radio', { name: 'Lyftr Cloud' }))
-    expect(screen.getByText("You'll be signed out of gym.example.com. Lyftr Cloud is a separate account; your data stays on your server.")).toBeTruthy()
+    await fireEvent.press(screen.getByRole('radio', { name: 'Forja Cloud' }))
+    expect(screen.getByText("You'll be signed out of gym.example.com. Forja Cloud is a separate account; your data stays on your server.")).toBeTruthy()
     expect(mockLogout).not.toHaveBeenCalled()
 
     await act(async () => { await fireEvent.press(screen.getByRole('button', { name: 'Switch' })) })
@@ -125,7 +125,7 @@ describe('ServerSection (en-US)', () => {
   it('Cancel changes nothing', async () => {
     await useServerStore.getState().setServerUrl(OWN)
     await render(<ServerSection />)
-    await fireEvent.press(screen.getByRole('radio', { name: 'Lyftr Cloud' }))
+    await fireEvent.press(screen.getByRole('radio', { name: 'Forja Cloud' }))
     await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }))
     expect(mockLogout).not.toHaveBeenCalled()
     expect(useServerStore.getState().choice).toBe('self')

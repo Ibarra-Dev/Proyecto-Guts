@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Lyftr",
-    "slug": "lyftr",
+    "name": "Forja",
+    "slug": "forja",
     "scheme": "lyftr",
     "version": "0.0.0-dev",
     "orientation": "portrait",
@@ -13,21 +13,21 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "local.lyftr.app",
+      "bundleIdentifier": "local.forja.app",
       "infoPlist": {
-        "NSCameraUsageDescription": "Lyftr uses the camera to scan food barcodes and to take a picture for an exercise you created.",
-        "NSPhotoLibraryUsageDescription": "Lyftr uses your photos to add a picture to an exercise you created.",
-        "NSLocalNetworkUsageDescription": "Lyftr connects to your self-hosted Lyftr server on your local network.",
+        "NSCameraUsageDescription": "Forja uses the camera to scan food barcodes and to take a picture for an exercise you created.",
+        "NSPhotoLibraryUsageDescription": "Forja uses your photos to add a picture to an exercise you created.",
+        "NSLocalNetworkUsageDescription": "Forja connects to your self-hosted Forja server on your local network.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         }
       }
     },
     "android": {
-      "package": "local.lyftr.app",
+      "package": "local.forja.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#1B2A4A"
+        "backgroundColor": "#12141A"
       },
       "permissions": [
         "android.permission.CAMERA"
@@ -49,15 +49,15 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Lyftr uses the camera to scan food barcodes and to take a picture for an exercise you created.",
+          "cameraPermission": "Forja uses the camera to scan food barcodes and to take a picture for an exercise you created.",
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Lyftr uses your photos to add a picture to an exercise you created.",
-          "cameraPermission": "Lyftr uses the camera to scan food barcodes and to take a picture for an exercise you created.",
+          "photosPermission": "Forja uses your photos to add a picture to an exercise you created.",
+          "cameraPermission": "Forja uses the camera to scan food barcodes and to take a picture for an exercise you created.",
           "microphonePermission": false
         }
       ],
@@ -67,7 +67,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#1B2A4A"
+          "backgroundColor": "#12141A"
         }
       ],
       "expo-font",
@@ -91,11 +91,7 @@
       "typedRoutes": true
     },
     "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "0025f81b-fbc5-4bd1-8b12-521725e1425a"
-      }
-    },
-    "owner": "cwlumm"
+      "router": {}
+    }
   }
 }

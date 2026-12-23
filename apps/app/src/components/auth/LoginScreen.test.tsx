@@ -166,7 +166,7 @@ describe('Login screen (en-US)', () => {
     useServerStore.setState({ cloudOffered: true, defaultServerUrl: CLOUD, serverUrl: OWN, choice: 'self', isHydrated: true })
     await render(<Login />)
     await fireEvent.press(screen.getByText('Using gym.example.com'))
-    await fireEvent.press(screen.getByRole('radio', { name: 'Lyftr Cloud' }))
+    await fireEvent.press(screen.getByRole('radio', { name: 'Forja Cloud' }))
     expect(useServerStore.getState().serverUrl).toBe(OWN)
   })
 })
