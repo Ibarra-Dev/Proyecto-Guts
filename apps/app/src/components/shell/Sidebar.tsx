@@ -4,7 +4,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs'
 import { APP_NAME, useTranslation } from '@lyftr/shared'
 import { AppText, Icon, interactive, isPlainClick, type Click } from '../ui'
 import { BRAND_IMAGES } from '../ui/brand'
-import { Apple, BookOpen, Dumbbell, House, Scale, type LucideIcon } from '../ui/icons'
+import { Apple, BookOpen, Dumbbell, House, Scale, TrendingUp, type LucideIcon } from '../ui/icons'
 import { useTheme } from '../../theme/useTheme'
 import { SkipLink } from './SkipLink'
 import { UserMenu } from './UserMenu'
@@ -12,12 +12,13 @@ import { UserMenu } from './UserMenu'
 export const SIDEBAR_WIDTH = 240
 
 // Tab route name -> its URL and label. Settings is a tab route too, reached from the user menu.
-const NAV: Record<string, { href: string; label: 'nav.home' | 'nav.workouts' | 'nav.programs' | 'nav.nutrition' | 'nav.weight'; icon: LucideIcon }> = {
+const NAV: Record<string, { href: string; label: 'nav.home' | 'nav.workouts' | 'nav.programs' | 'nav.nutrition' | 'nav.weight' | 'nav.progress'; icon: LucideIcon }> = {
   index: { href: '/', label: 'nav.home', icon: House },
   workouts: { href: '/workouts', label: 'nav.workouts', icon: Dumbbell },
   programs: { href: '/programs', label: 'nav.programs', icon: BookOpen },
   nutrition: { href: '/nutrition', label: 'nav.nutrition', icon: Apple },
   weight: { href: '/weight', label: 'nav.weight', icon: Scale },
+  progress: { href: '/progress', label: 'nav.progress', icon: TrendingUp },
 }
 
 // RN's types have neither prop; react-native-web renders an <a href> with aria-current.

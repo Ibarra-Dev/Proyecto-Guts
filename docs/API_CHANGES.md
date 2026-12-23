@@ -147,6 +147,15 @@ year in the account's zone, never a 400. Only working sets count (not warm-up, a
 stored; `weeks` is Monday-based, starting at the Monday on or before Jan 1; `eligible` is `workouts >= min_workouts`.
 `?locale=` localizes exercise names as it does on `/exercises`.
 
+## Progress: `GET /stats/progress` (additive)
+
+New, protected, no parameters: `{sessions, exercises}`, the caller's whole training history as one small row per workout,
+oldest first, so the app can sum up any period from one kept answer. A session is `{id, name, started_at, day,
+duration_seconds, exercises: [{exercise_id, sets, volume_lbs, record?}]}`; `day` is the workout's own local day. `sets` are
+working sets of any kind, volume needs a rep and includes drops, and `record` (`{before_lbs, best_lbs}`) marks a workout that
+beat the heaviest working set so far (the first weight ever lifted is the baseline, not a record). `exercises` holds
+`{id, name, muscle_group, tracking_type}` once each. `?locale=` localizes their names.
+
 ## Exercise history (additive)
 
 `GET /api/v1/info` gains `"exercise_history": true`. Nothing existing changes: `/exercises/:id/history` and

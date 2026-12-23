@@ -35,7 +35,7 @@ test.describe('auth screens', () => {
 })
 
 // One h1 per screen: the document outline a screen reader (and axe) navigates by.
-for (const route of ['/', '/workouts', '/programs', '/nutrition', '/weight', '/settings']) {
+for (const route of ['/', '/workouts', '/programs', '/nutrition', '/weight', '/progress', '/settings']) {
   test(`${route} has a single visible h1 @mobile`, async ({ page }) => {
     await page.goto(route)
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)

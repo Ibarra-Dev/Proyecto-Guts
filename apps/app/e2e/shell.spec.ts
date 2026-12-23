@@ -56,7 +56,7 @@ test.describe('the sidebar', () => {
   })
 
   test('items are links with an href, and the current one is marked', async ({ page }) => {
-    const expected = [['Home', '/'], ['Workouts', '/workouts'], ['Programs', '/programs'], ['Nutrition', '/nutrition'], ['Weight', '/weight']]
+    const expected = [['Home', '/'], ['Workouts', '/workouts'], ['Programs', '/programs'], ['Nutrition', '/nutrition'], ['Weight', '/weight'], ['Progress', '/progress']]
     for (const [name, href] of expected) {
       await expect(navLink(page, name)).toHaveAttribute('href', href)
     }

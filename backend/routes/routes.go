@@ -80,6 +80,7 @@ func Setup(r *gin.Engine, h *controllers.Handler) {
 		protected.POST("weight", h.LogWeight)
 		protected.GET("weight/stats", h.GetWeightStats)
 		protected.GET("stats/year", h.GetYearReview)
+		protected.GET("stats/progress", h.GetProgress)
 		protected.GET("character", h.GetCharacter)
 		protected.PUT("character", h.SetCharacter)
 		protected.GET("weight/:id", h.GetWeightLog)
