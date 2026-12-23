@@ -29,7 +29,7 @@ for (const width of [390, 768, 1024, 1280, 1920]) {
     if (wide) {
       await expect(sidebar(page)).toBeVisible()
       await expect(page.getByRole('tablist')).toHaveCount(0)
-      await expect(nav(page).getByRole('link')).toHaveCount(5)
+      await expect(nav(page).getByRole('link')).toHaveCount(NUTRITION ? 5 : 4)
       expect(box.x).toBeLessThan(40)
       const main = (await page.getByRole('main').boundingBox())!
       expect(main.x).toBeGreaterThanOrEqual(240)
