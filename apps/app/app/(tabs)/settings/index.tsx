@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Platform, ScrollView, View } from 'react-native'
+import { ActivityIndicator, Linking, Platform, ScrollView, View } from 'react-native'
 import { router } from 'expo-router'
 import {
   CalendarDays,
@@ -14,6 +14,7 @@ import {
   Moon,
   Plus,
   Scale,
+  CodeXml,
   ShieldCheck,
   Star,
   Target,
@@ -57,6 +58,7 @@ import { ExerciseCacheAdmin } from '../../../src/components/settings/ExerciseCac
 import { useTheme } from '../../../src/theme/useTheme'
 import { useSessionPillInset } from '../../../src/components/workouts/SessionPill'
 import { useBreakpoint } from '../../../src/lib/useBreakpoint'
+import { SOURCE_URL } from '../../../src/lib/siteLinks'
 
 const REST_PRESETS = [60, 90, 120, 180]
 
@@ -462,6 +464,16 @@ export default function SettingsScreen() {
               description={t('settings.privacy.description')}
               href="/privacy"
               onPress={() => router.push('/privacy')}
+              chevron
+              divider
+            />
+            <SettingsRow
+              icon={CodeXml}
+              tint="muted"
+              label={t('settings.source.label')}
+              description={t('settings.source.description')}
+              href={SOURCE_URL}
+              onPress={() => { Linking.openURL(SOURCE_URL).catch(() => {}) }}
               chevron
               divider
             />

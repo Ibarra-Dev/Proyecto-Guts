@@ -448,6 +448,10 @@
       "label": "Política de privacidad",
       "description": "Qué hace {{app}} con tus datos"
     },
+    "source": {
+      "label": "Código fuente",
+      "description": "{{app}} está basada en Lyftr, con licencia AGPL"
+    },
     "deleteAccount": {
       "label": "Eliminar cuenta",
       "description": "Elimina permanentemente todos tus datos",
