@@ -60,8 +60,10 @@ interface Options {
 }
 
 // Puts the kept copies behind `api.get`. Only silence is answered from them: any reply the server did
-// give, an error included, reaches the screen as it always has.
-export function keepReads(api: AxiosInstance, { store, owner, locale, onKept }: Options): void {
+// give, an error included, reaches the screen as it always has. The function it returns settles once
+// every answer so far is written: a page closed before that has kept nothing of it.
+export function keepReads(api: AxiosInstance, { store, owner, locale, onKept }: Options): () => Promise<void> {
+  let written: Promise<unknown> = Promise.resolve()
   const ask = api.get.bind(api)
   // A copy older than the last change made here would bring back what that change replaced.
   let lastWrite = 0
@@ -126,7 +128,8 @@ export function keepReads(api: AxiosInstance, { store, owner, locale, onKept }: 
       silent = false
       onKept?.(false)
       // Signed out, or changed since it was asked: not this person's to keep, or already old.
-      void owner().then((now) => (now === who && asked >= lastWrite ? store.set(key, { at: asked, body: res.data }) : undefined)).catch(() => {})
+      const write = owner().then((now) => (now === who && asked >= lastWrite ? store.set(key, { at: asked, body: res.data }) : undefined)).catch(() => {})
+      written = Promise.all([written, write])
       return res
     })
     return new Promise<AxiosResponse>((resolve, reject) => {
@@ -151,4 +154,5 @@ export function keepReads(api: AxiosInstance, { store, owner, locale, onKept }: 
     })
   }
   api.get = get as AxiosInstance['get']
+  return async () => { await written }
 }
