@@ -19,28 +19,42 @@ async function keep(cache, path) {
   await cache.put(path, res)
 }
 
-async function keepRest() {
+// A few at a time: a phone on a home upload drops some of ninety requests made at once.
+async function keepAll(paths, onFail) {
   const cache = await caches.open(CACHE)
-  const queue = [...FILES.rest]
-  // Pictures: a missing one costs a picture, so none of them holds up or fails the install.
-  const worker = async () => { for (let p = queue.shift(); p; p = queue.shift()) await keep(cache, p).catch(() => {}) }
-  await Promise.all([worker(), worker(), worker(), worker()])
+  const queue = [...paths]
+  const worker = async () => {
+    for (let p = queue.shift(); p; p = queue.shift()) await keep(cache, p).catch(() => keep(cache, p)).catch(onFail)
+  }
+  await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()])
 }
 
 self.addEventListener('install', (event) => {
-  // All of the core or nothing: a version with half its code would open to an error with no signal.
+  // The code only, all of it or nothing: about 1 MB on the wire, which is done before someone closes the
+  // app. iOS stops an install that is still going then, and it counts for nothing.
   // No skipWaiting: a page still open may need the last version's files.
-  event.waitUntil(caches.open(CACHE).then((cache) => Promise.all(FILES.core.map((p) => keep(cache, p)))).then(keepRest))
+  event.waitUntil(keepAll(FILES.core, (err) => { throw err }))
 })
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil((async () => {
-    const names = await caches.keys()
-    await Promise.all(names.filter((n) => n.startsWith(PREFIX) && n !== CACHE).map((n) => caches.delete(n)))
-    // The first install takes the open page, so its next chunk is already served from here.
-    await self.clients.claim()
-  })())
+// Fonts and pictures come after, asked for by the page on every launch. What is already here is
+// skipped, so a launch cut short goes on with the next one, and a missing picture costs a picture.
+let keepingRest = null
+async function keepRest() {
+  let missed = false
+  await keepAll(FILES.rest, () => { missed = true })
+  // Earlier versions go only now: until then their pictures are the ones shown with no signal.
+  if (missed) return
+  const names = await caches.keys()
+  await Promise.all(names.filter((n) => n.startsWith(PREFIX) && n !== CACHE).map((n) => caches.delete(n)))
+}
+self.addEventListener('message', (event) => {
+  if (event.data !== 'keep-rest') return
+  keepingRest = keepingRest || keepRest().finally(() => { keepingRest = null })
+  event.waitUntil(keepingRest)
 })
+
+// The first install takes the open page, so its next chunk is already served from here.
+self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
 
 const ours = async (path) => (await caches.open(CACHE)).match(path)
 
@@ -66,5 +80,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
   if (!FILES.core.includes(url.pathname) && !FILES.rest.includes(url.pathname)) return
-  event.respondWith(ours(url.pathname).then((kept) => kept || fetch(request)))
+  event.respondWith((async () => (
+    (await ours(url.pathname)) || (hashed(url.pathname) && (await caches.match(url.pathname))) || fetch(request)
+  ))())
 })

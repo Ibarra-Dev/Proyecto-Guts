@@ -2283,7 +2283,10 @@
     "pageTitle": "{{page}} · {{app}}"
   },
   "shell": {
-    "offline": "No connection. Showing what this phone last saved."
+    "offline": "No connection. Showing what this phone last saved.",
+    "saving": "Saving the app on this phone. Keep it open.",
+    "saved": "Saved. It now opens without internet.",
+    "saveFailed": "Couldn't save the app for offline use. It will try again next time you open it."
   },
   "outbox": {
     "queuedTitle": "Saved on this phone",

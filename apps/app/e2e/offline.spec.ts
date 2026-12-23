@@ -24,8 +24,7 @@ test('opens with no signal, still signed in, trains from a routine and uploads w
   try {
     await page.goto('/')
     // The files, then the data of tabs that were never opened.
-    await page.evaluate(() => navigator.serviceWorker.ready)
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('lyftr_catalog_kept')), { timeout: 60_000 }).toBeTruthy()
+    await expect(page.getByTestId('saving-notice')).toHaveText('Saved. It now opens without internet.', { timeout: 60_000 })
     await expect(page.getByTestId('offline-notice')).toHaveCount(0)
 
     await context.setOffline(true)
@@ -56,6 +55,18 @@ test('opens with no signal, still signed in, trains from a routine and uploads w
     await cleanupSeed(request, workerAuth.token, `${API}/workouts?limit=100`, `${API}/workouts`, mine)
     await cleanupSeed(request, workerAuth.token, `${API}/programs?limit=100`, `${API}/programs`, mine)
   }
+})
+
+test('the app counts as saved once its code is, whatever becomes of the pictures', async ({ page, context }) => {
+  // The server never answers for a picture: an install that waited for one would never end.
+  await context.route(/\.(png|webp|svg|ttf)$/, () => {})
+  await page.goto('/')
+  await expect(page.getByTestId('saving-notice')).toHaveText('Saved. It now opens without internet.', { timeout: 30_000 })
+  await context.unrouteAll({ behavior: 'ignoreErrors' })
+  await context.setOffline(true)
+  await page.goto('/')
+  await expect(page.getByTestId('offline-notice')).toBeVisible()
+  await expect(page.getByRole('navigation').first()).toBeVisible()
 })
 
 test('signing out leaves none of the kept answers behind', async ({ page }) => {

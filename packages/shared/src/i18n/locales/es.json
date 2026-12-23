@@ -2368,7 +2368,10 @@
     "pageTitle": "{{page}} · {{app}}"
   },
   "shell": {
-    "offline": "Sin conexión. Ves lo último que guardó este teléfono."
+    "offline": "Sin conexión. Ves lo último que guardó este teléfono.",
+    "saving": "Guardando la app en este teléfono. No la cierres.",
+    "saved": "Lista. Ya abre sin internet.",
+    "saveFailed": "No se pudo guardar la app para usarla sin internet. Lo intentará la próxima vez que la abras."
   },
   "outbox": {
     "queuedTitle": "Guardado en este teléfono",
