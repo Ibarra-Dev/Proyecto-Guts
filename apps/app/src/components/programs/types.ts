@@ -3,6 +3,8 @@
 // weights in the user's display unit until submit (displayToLbs at save time), same
 // convention as the pre-existing flat ProgramFormData. Port of
 // web/src/components/programs/types.ts.
+import type { FormDrop } from '@lyftr/shared'
+
 export interface DaySetDraft {
   set_number: number
   reps: number
@@ -12,6 +14,7 @@ export interface DaySetDraft {
   /** Seconds and meters, for exercises that ask for them. */
   duration?: number
   distance?: number
+  drops?: FormDrop[]
 }
 
 export interface DayExerciseDraft {

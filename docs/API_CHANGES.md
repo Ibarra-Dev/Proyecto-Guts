@@ -14,6 +14,10 @@ catches what the author knew and forgot; it cannot catch what the author never n
 If your PR changes a status code, narrows an accepted value, or renames a response field,
 add the entry in that PR.
 
+## Workouts and programs: `drops` on a set (additive)
+
+A set may carry `drops`, an array of `{ "reps", "weight" }` (weight in lbs, at most 20) done straight after it with no rest. Sets in `POST`/`PUT /workouts` and `/programs` take it and every set in their responses has it, `[]` when there are none. Drops add to a set's volume and never count as another set, nor for personal records or progression. On a `PUT`, leaving `drops` out keeps what is stored, by the set's place, as long as the exercise still has the same number of sets; send `[]` to remove them. The JSON export carries the field, and the workout CSV writes each drop as a row under its set with the set type `D`.
+
 ## Licence: MIT to AGPL-3.0 or later
 
 Not an API change; it is here so the next release's notes carry it. Running Lyftr on your own server

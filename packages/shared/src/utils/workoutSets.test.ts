@@ -96,7 +96,9 @@ describe('set form mapping', () => {
   it('leaves absent fields absent, never 0', () => {
     const form = apiSetToForm({ set_number: 1, reps: 8, weight: 100 }, 'lbs')
     expect(Object.keys(form).sort()).toEqual(['origLbs', 'reps', 'set_number', 'weight'])
-    expect(Object.keys(formSetToReq(form, 'lbs')).sort()).toEqual(['reps', 'set_number', 'weight'])
+    // drops is the exception: its absence tells the server the client is older than drops.
+    expect(Object.keys(formSetToReq(form, 'lbs')).sort()).toEqual(['drops', 'reps', 'set_number', 'weight'])
+    expect(formSetToReq(form, 'lbs').drops).toEqual([])
   })
 
   it('keeps an explicit is_warmup=false', () => {

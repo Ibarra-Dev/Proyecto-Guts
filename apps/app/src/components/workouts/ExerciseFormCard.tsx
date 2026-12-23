@@ -2,14 +2,15 @@ import { Fragment, memo, useRef, useState, type ReactNode } from 'react'
 import { AccessibilityInfo, Platform, Pressable, Text, TextInput, View } from 'react-native'
 import { FileText, Link2, Plus, Timer, Trash2, Unlink2, X } from '../ui/icons'
 import {
-  formatRpe, groupColorIndex, groupOf, isLinkedToNext, normaliseSupersets, pairWith, restLabel, setOrdinals, totalRounds, trackingTypeOf,
-  type Exercise, type TrackingType,
+  addDrop, canAddDrop, formatRpe, groupColorIndex, groupOf, isLinkedToNext, normaliseSupersets, pairWith, restLabel, setInputs, setOrdinals, totalRounds, trackingTypeOf,
+  type Exercise, type FormDrop, type TrackingType,
 } from '@lyftr/shared'
 import { AppText, IconButton, Label, Menu, TOUCH_MIN, touchPad } from '../ui'
 import { SR_ONLY } from '../ui/interaction'
 import { ExerciseImage } from './ExerciseImage'
 import { RestPicker } from './RestPicker'
-import { SetOptionsButton, setOrdinalLabel } from './SetOptionsSheet'
+import { DropRows } from './DropRows'
+import { SetOptionsButton, setOrdinalInline, setOrdinalLabel } from './SetOptionsSheet'
 import { SetFields, WarmupMark, setColumnLabel, setFieldColumns, type SetField, type SetFieldsHandle } from './SetFields'
 import { equipmentLabel, muscleLabel, useTranslation } from '@lyftr/shared'
 import { useTheme } from '../../theme/useTheme'
@@ -25,6 +26,7 @@ interface SetData {
   distance?: number
   rpe?: number
   is_warmup?: boolean
+  drops?: FormDrop[]
 }
 
 // Which field a SetFields change belongs to, as the owning screen's updater names it.
@@ -45,9 +47,10 @@ interface Props {
   onNotesChange: (index: number, text: string) => void
   onAddSet: (index: number) => void
   onRemoveSet: (index: number, setIdx: number) => void
-  /** Both together turn each row's X into the set options menu (warm-up, RPE, Remove). Absent, the row keeps a plain X: the program editors have neither. */
+  /** The set options menu's warm-up and RPE. Absent in the program editors, whose menu has neither. */
   onSetWarmup?: (index: number, setIdx: number, on: boolean) => void
   onSetRpe?: (index: number, setIdx: number, rpe: number | undefined) => void
+  onSetDrops: (index: number, setIdx: number, drops: FormDrop[]) => void
   /** Method syntax on purpose: an owner that only knows reps and weight (the program editor) still fits. */
   onUpdateSet(index: number, setIdx: number, field: SetEdit, value: string): void
   onRestChange: (index: number, secs: number) => void
@@ -81,7 +84,7 @@ const COL_DELETE = 'w-9'
 // presentational — all state stays in the owning screen.
 function ExerciseFormCardBase({
   index, exercise, notes, sets, restSeconds, unit,
-  onRemove, onNotesChange, onAddSet, onRemoveSet, onSetWarmup, onSetRpe, onUpdateSet, onRestChange,
+  onRemove, onNotesChange, onAddSet, onRemoveSet, onSetWarmup, onSetRpe, onSetDrops, onUpdateSet, onRestChange,
   inputAccessoryViewID, supersetLetter, supersetPosition, supersetTotal, supersetColor = 0, onSuperset, typedSets = false,
 }: Props) {
   const { t } = useTranslation()
@@ -186,22 +189,30 @@ function ExerciseFormCardBase({
               onNext={setIdx < sets.length - 1 ? () => rowRefs.current[setIdx + 1]?.focus() : undefined}
             />
             <View className={`${COL_DELETE} items-center`}>
-              {onSetWarmup && onSetRpe ? (
-                <SetOptionsButton
-                  variant="icon"
-                  setLabel={setOrdinalLabel(t, ord)}
-                  exerciseName={exercise?.name ?? t('workouts.form.exerciseFallback')}
-                  isWarmup={!!set.is_warmup}
-                  rpe={set.rpe}
-                  onWarmupChange={(on) => onSetWarmup(index, setIdx, on)}
-                  onRpeChange={(v) => onSetRpe(index, setIdx, v)}
-                  onRemove={() => onRemoveSet(index, setIdx)}
-                />
-              ) : (
-                <IconButton icon={X} label={t('workouts.form.removeSet')} variant="ghost" size="sm" onPress={() => onRemoveSet(index, setIdx)} />
-              )}
+              <SetOptionsButton
+                variant="icon"
+                setLabel={setOrdinalLabel(t, ord)}
+                exerciseName={exercise?.name ?? t('workouts.form.exerciseFallback')}
+                isWarmup={!!set.is_warmup}
+                rpe={set.rpe}
+                onWarmupChange={onSetWarmup ? (on) => onSetWarmup(index, setIdx, on) : undefined}
+                onRpeChange={onSetRpe ? (v) => onSetRpe(index, setIdx, v) : undefined}
+                onAddDrop={setInputs(type).reps && canAddDrop(set.drops) ? () => onSetDrops(index, setIdx, addDrop(set.drops)) : undefined}
+                onRemove={() => onRemoveSet(index, setIdx)}
+              />
             </View>
           </View>
+          <DropRows
+            drops={set.drops}
+            type={type}
+            unit={unit}
+            setName={setOrdinalInline(t, ord)}
+            onChange={(drops) => onSetDrops(index, setIdx, drops)}
+            compact
+            lead={COL_SET}
+            trail={COL_DELETE}
+            inputAccessoryViewID={inputAccessoryViewID}
+          />
           {set.rpe ? (
             <AppText variant="caption" color="muted" className="pl-1" style={{ fontVariant: ['tabular-nums'] }}>{t('workouts.set.rpeValue', { value: formatRpe(set.rpe) })}</AppText>
           ) : null}
@@ -288,7 +299,7 @@ function ExerciseFormCardBase({
 export const ExerciseFormCard = memo(ExerciseFormCardBase)
 
 type CardHandlers = Pick<Props,
-  'onRemove' | 'onNotesChange' | 'onAddSet' | 'onRemoveSet' | 'onSetWarmup' | 'onSetRpe' | 'onUpdateSet' | 'onRestChange'>
+  'onRemove' | 'onNotesChange' | 'onAddSet' | 'onRemoveSet' | 'onSetWarmup' | 'onSetRpe' | 'onSetDrops' | 'onUpdateSet' | 'onRestChange'>
 
 export interface FormRow {
   exercise_id: number

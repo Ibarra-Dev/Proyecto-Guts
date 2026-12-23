@@ -160,7 +160,7 @@ func (s *WorkoutStore) YearReview(uid int64, year int, locale string) (YearRevie
 
 	// One row per exercise per workout, in the order the workouts happened.
 	rows, err = s.db.Query(
-		`SELECT w.id, e.id, e.muscle_group, COUNT(*), SUM(st.reps), SUM(st.weight * st.reps),
+		`SELECT w.id, e.id, e.muscle_group, COUNT(*), SUM(`+setRepsSQL("st")+`), SUM(`+setVolumeSQL("st")+`),
 		        MAX(CASE WHEN st.weight > 0 THEN st.weight ELSE 0 END)
 		 FROM workouts w
 		 JOIN workout_exercises we ON we.workout_id = w.id

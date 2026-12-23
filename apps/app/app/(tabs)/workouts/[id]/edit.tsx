@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import {
   AlertCircle, CalendarDays, Clock, Dumbbell, FileText, Plus, Zap,
 } from '../../../../src/components/ui/icons'
-import { useAsyncAction, formatNumber, moveItem, normaliseSupersets, occurrenceKeys, dayToInstant, weightShort, apiSetToForm, formSetToReq, convertFormExercises, formSummary, newFormSet, removeFormSet, setFormSetRpe, setFormSetWarmup, type FormSet, type Exercise, workoutDay, uiMessage, useTranslation, type UiMessage } from '@lyftr/shared'
+import { useAsyncAction, formatNumber, moveItem, normaliseSupersets, occurrenceKeys, dayToInstant, weightShort, apiSetToForm, formSetToReq, convertFormExercises, formSummary, newFormSet, removeFormSet, setFormSetDrops, setFormSetRpe, setFormSetWarmup, type FormDrop, type FormSet, type Exercise, workoutDay, uiMessage, useTranslation, type UiMessage } from '@lyftr/shared'
 import { AppText, Button, DateInput, EmptyState, ErrorState, Field, Loading, PageHeader, Screen, scrollBleed } from '../../../../src/components/ui'
 import { FieldHeader, FieldTitle, RequiredLegend } from '../../../../src/components/ui/FieldHeader'
 import { interactive } from '../../../../src/components/ui/interaction'
@@ -182,6 +182,13 @@ export default function EditWorkout() {
     setFormData((prev) => ({
       ...prev,
       exercises: prev.exercises.map((ex, i) => (i !== exIdx ? ex : { ...ex, sets: setFormSetRpe(ex.sets, setIdx, rpe) })),
+    }))
+  }, [])
+
+  const setSetDrops = useCallback((exIdx: number, setIdx: number, drops: FormDrop[]) => {
+    setFormData((prev) => ({
+      ...prev,
+      exercises: prev.exercises.map((ex, i) => (i !== exIdx ? ex : { ...ex, sets: setFormSetDrops(ex.sets, setIdx, drops) })),
     }))
   }, [])
 
@@ -391,6 +398,7 @@ export default function EditWorkout() {
                 onRemoveSet={removeSet}
                 onSetWarmup={setSetWarmup}
                 onSetRpe={setSetRpe}
+                onSetDrops={setSetDrops}
                 onUpdateSet={updateSet}
                 onRestChange={setExRest}
                 inputAccessoryViewID={KEYPAD_DONE_ID}

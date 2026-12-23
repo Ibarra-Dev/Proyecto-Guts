@@ -435,6 +435,9 @@ func (s *ProgramStore) Update(uid, id int64, req models.CreateProgramRequest, lo
 					return err
 				}
 			}
+			if exercises, err = carryProgramDrops(tx, dayID, exercises); err != nil {
+				return err
+			}
 			if _, err := tx.Exec(`DELETE FROM program_exercises WHERE program_day_id = ?`, dayID); err != nil {
 				return err
 			}
@@ -724,6 +727,31 @@ func carryProgramSupersets(tx *sql.Tx, dayID int64, exercises []models.CreatePro
 	return out, nil
 }
 
+// carryProgramDrops is carryWorkoutDrops for a kept day of a program.
+func carryProgramDrops(tx *sql.Tx, dayID int64, exercises []models.CreateProgramExerciseReq) ([]models.CreateProgramExerciseReq, error) {
+	held, err := storedDrops(tx, `SELECT pe.id, pe.exercise_id, ps.drops FROM program_exercises pe
+		JOIN program_sets ps ON ps.program_exercise_id = pe.id WHERE pe.program_day_id = ? ORDER BY pe.order_index, pe.id, ps.set_number, ps.id`, dayID)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]models.CreateProgramExerciseReq, len(exercises))
+	seen := map[int64]int{}
+	for i, ex := range exercises {
+		sent := make([]models.Drops, len(ex.Sets))
+		for j, st := range ex.Sets {
+			sent[j] = st.Drops
+		}
+		sets := append([]models.CreateProgramSetReq(nil), ex.Sets...)
+		for j, d := range held.carry(ex.ExerciseID, seen[ex.ExerciseID], sent) {
+			sets[j].Drops = d
+		}
+		seen[ex.ExerciseID]++
+		ex.Sets = sets
+		out[i] = ex
+	}
+	return out, nil
+}
+
 func insertProgramExercises(tx *sql.Tx, programID, dayID int64, exercises []models.CreateProgramExerciseReq) error {
 	groups := make([]*int, len(exercises))
 	for i, ex := range exercises {
@@ -748,8 +776,8 @@ func insertProgramExercises(tx *sql.Tx, programID, dayID int64, exercises []mode
 				sn = j + 1
 			}
 			if _, err := tx.Exec(
-				`INSERT INTO program_sets (program_exercise_id, set_number, target_reps, target_weight, target_duration, target_distance) VALUES (?, ?, ?, ?, ?, ?)`,
-				peid, sn, st.TargetReps, st.TargetWeight, st.TargetDuration, st.TargetDistance,
+				`INSERT INTO program_sets (program_exercise_id, set_number, target_reps, target_weight, target_duration, target_distance, drops) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+				peid, sn, st.TargetReps, st.TargetWeight, st.TargetDuration, st.TargetDistance, st.Drops,
 			); err != nil {
 				return err
 			}
@@ -856,7 +884,7 @@ func (s *ProgramStore) loadExercises(dayID int64, locale string, instructions bo
 func (s *ProgramStore) loadSets(programExerciseID int64) ([]models.ProgramSet, error) {
 	rows, err := s.db.Query(
 		`SELECT id, program_exercise_id, set_number, target_reps, target_weight, target_duration, target_distance,
-		        suggested_weight, suggested_reps, suggested_is_pr
+		        suggested_weight, suggested_reps, suggested_is_pr, drops
 		 FROM program_sets WHERE program_exercise_id = ? ORDER BY set_number`,
 		programExerciseID,
 	)
@@ -870,7 +898,7 @@ func (s *ProgramStore) loadSets(programExerciseID int64) ([]models.ProgramSet, e
 		var sw sql.NullFloat64
 		var sr sql.NullInt64
 		if err := rows.Scan(&st.ID, &st.ProgramExerciseID, &st.SetNumber, &st.TargetReps, &st.TargetWeight, &st.TargetDuration, &st.TargetDistance,
-			&sw, &sr, &st.SuggestedIsPR); err != nil {
+			&sw, &sr, &st.SuggestedIsPR, &st.Drops); err != nil {
 			return nil, err
 		}
 		if sw.Valid {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Platform, ScrollView, View, type ScrollViewInstance } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { AlertCircle, BookOpen, CalendarDays, FileText } from '../../../../src/components/ui/icons'
-import { useAsyncAction, formSetLbs, hasWorkoutExercises, lbsToDisplay, weightShort, uiMessage, useTranslation, type Exercise, type UiMessage } from '@lyftr/shared'
+import { useAsyncAction, apiDropsToForm, formDropsToReq, formSetLbs, hasWorkoutExercises, lbsToDisplay, weightShort, uiMessage, useTranslation, type Exercise, type UiMessage } from '@lyftr/shared'
 import { AppText, Button, ErrorState, Field, PageHeader, Loading, Screen, scrollBleed } from '../../../../src/components/ui'
 import { KeyboardDoneAccessory } from '../../../../src/components/ui/KeyboardDoneAccessory'
 import { ProgramDaysEditor } from '../../../../src/components/programs/ProgramDaysEditor'
@@ -89,6 +89,7 @@ export default function EditProgram() {
                 weight: lbsToDisplay(s.target_weight, settings.weight_unit),
                 duration: s.target_duration,
                 distance: s.target_distance,
+                drops: apiDropsToForm(s.drops, settings.weight_unit),
               })),
             })),
           })),
@@ -129,6 +130,7 @@ export default function EditProgram() {
     target_weight: formSetLbs(s, formData.unit),
     target_duration: s.duration ?? 0,
     target_distance: s.distance ?? 0,
+    drops: formDropsToReq(s.drops, formData.unit),
     })),
     })),
     })),

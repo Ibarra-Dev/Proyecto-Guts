@@ -21,7 +21,7 @@ export function finishSummary(exercises: ActiveSessionExercise[], unit: string, 
     (total, ex) =>
       total +
       exerciseVolume(
-        ex.sets.filter((s) => s.completed).map((s) => ({ reps: s.actual_reps, weight: s.actual_weight, is_warmup: s.is_warmup }) as never),
+        ex.sets.filter((s) => s.completed).map((s) => ({ reps: s.actual_reps, weight: s.actual_weight, is_warmup: s.is_warmup, drops: s.drops }) as never),
       ),
     0,
   )

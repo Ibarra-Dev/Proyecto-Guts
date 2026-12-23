@@ -39,13 +39,14 @@ type ExportExerciseRef struct {
 }
 
 type ExportSet struct {
-	SetNumber int     `json:"set_number"`
-	Reps      int     `json:"reps"`
-	Weight    float64 `json:"weight"`
-	Duration  int     `json:"duration"`
-	Distance  float64 `json:"distance"`
-	RPE       float64 `json:"rpe"`
-	IsWarmup  bool    `json:"is_warmup"`
+	SetNumber int          `json:"set_number"`
+	Reps      int          `json:"reps"`
+	Weight    float64      `json:"weight"`
+	Duration  int          `json:"duration"`
+	Distance  float64      `json:"distance"`
+	RPE       float64      `json:"rpe"`
+	IsWarmup  bool         `json:"is_warmup"`
+	Drops     models.Drops `json:"drops,omitempty"`
 }
 
 type ExportWorkoutExercise struct {
@@ -75,14 +76,15 @@ type ExportWorkout struct {
 }
 
 type ExportProgramSet struct {
-	SetNumber       int      `json:"set_number"`
-	TargetReps      int      `json:"target_reps"`
-	TargetWeight    float64  `json:"target_weight"`
-	SuggestedWeight *float64 `json:"suggested_weight"`
-	SuggestedReps   *int     `json:"suggested_reps"`
-	SuggestedIsPR   bool     `json:"suggested_is_pr"`
-	TargetDuration  int      `json:"target_duration"`
-	TargetDistance  float64  `json:"target_distance"`
+	SetNumber       int          `json:"set_number"`
+	TargetReps      int          `json:"target_reps"`
+	TargetWeight    float64      `json:"target_weight"`
+	SuggestedWeight *float64     `json:"suggested_weight"`
+	SuggestedReps   *int         `json:"suggested_reps"`
+	SuggestedIsPR   bool         `json:"suggested_is_pr"`
+	TargetDuration  int          `json:"target_duration"`
+	TargetDistance  float64      `json:"target_distance"`
+	Drops           models.Drops `json:"drops,omitempty"`
 }
 
 type ExportProgramExercise struct {
@@ -550,7 +552,7 @@ func (s *ExportStore) loadWorkouts(uid int64, ids []int64) (map[int64]*ExportWor
 			w.program_id, w.program_day_id,
 			we.id, we.order_index, we.notes, we.rest_seconds, we.superset_group,
 			e.id, e.name, e.oedb_id, e.slug, e.custom_uuid, `+trackCols+`,
-			st.set_number, st.reps, st.weight, st.duration, st.distance, st.rpe, st.is_warmup
+			st.set_number, st.reps, st.weight, st.duration, st.distance, st.rpe, st.is_warmup, st.drops
 		FROM workouts w
 		LEFT JOIN workout_exercises we ON we.workout_id = w.id
 		LEFT JOIN exercises e ON e.id = we.exercise_id`+trackJoin+`
@@ -572,9 +574,10 @@ func (s *ExportStore) loadWorkouts(uid int64, ids []int64) (map[int64]*ExportWor
 		var overridden sql.NullBool
 		var setNum, reps, dur, warm sql.NullInt64
 		var weight, dist, rpe sql.NullFloat64
+		var drops models.Drops
 		if err := rows.Scan(&w.ID, &w.Name, &w.Notes, &w.Duration, &w.StartedAt, &tz, &w.CreatedAt, &progID, &dayID,
 			&weID, &weOrder, &weNotes, &weRest, &weSuper, &exID, &exName, &oedb, &slug, &uuid, &tracking, &overridden,
-			&setNum, &reps, &weight, &dur, &dist, &rpe, &warm); err != nil {
+			&setNum, &reps, &weight, &dur, &dist, &rpe, &warm, &drops); err != nil {
 			return nil, err
 		}
 		if cur == nil || cur.ID != w.ID {
@@ -604,7 +607,7 @@ func (s *ExportStore) loadWorkouts(uid int64, ids []int64) (map[int64]*ExportWor
 			ex := &cur.Exercises[len(cur.Exercises)-1]
 			ex.Sets = append(ex.Sets, ExportSet{
 				SetNumber: int(setNum.Int64), Reps: int(reps.Int64), Weight: weight.Float64,
-				Duration: int(dur.Int64), Distance: dist.Float64, RPE: rpe.Float64, IsWarmup: warm.Int64 != 0,
+				Duration: int(dur.Int64), Distance: dist.Float64, RPE: rpe.Float64, IsWarmup: warm.Int64 != 0, Drops: drops,
 			})
 		}
 	}
@@ -667,7 +670,7 @@ func (s *ExportStore) loadProgram(p *ExportProgram) error {
 	rows, err := s.db.Query(`SELECT pe.id, pe.program_day_id, pe.order_index, pe.notes, pe.rest_seconds, pe.superset_group,
 			e.id, e.name, e.oedb_id, e.slug, e.custom_uuid,
 			ps.set_number, ps.target_reps, ps.target_weight, ps.suggested_weight, ps.suggested_reps, ps.suggested_is_pr,
-			ps.target_duration, ps.target_distance
+			ps.target_duration, ps.target_distance, ps.drops
 		FROM program_exercises pe
 		JOIN exercises e ON e.id = pe.exercise_id
 		LEFT JOIN program_sets ps ON ps.program_exercise_id = pe.id
@@ -686,9 +689,10 @@ func (s *ExportStore) loadProgram(p *ExportProgram) error {
 		var ref ExportExerciseRef
 		var weight, sugWeight, targetDist sql.NullFloat64
 		var targetDur sql.NullInt64
+		var drops models.Drops
 		if err := rows.Scan(&peID, &dayID, &order, &notes, &rest, &superset,
 			&ref.ID, &ref.Name, &oedb, &slug, &uuid,
-			&setNum, &reps, &weight, &sugWeight, &sugReps, &sugPR, &targetDur, &targetDist); err != nil {
+			&setNum, &reps, &weight, &sugWeight, &sugReps, &sugPR, &targetDur, &targetDist, &drops); err != nil {
 			return err
 		}
 		ref.OedbID, ref.Slug, ref.CustomUUID = oedb.String, slug.String, uuid.String
@@ -708,7 +712,7 @@ func (s *ExportStore) loadProgram(p *ExportProgram) error {
 		if setNum.Valid {
 			ex := &(*list)[len(*list)-1]
 			set := ExportProgramSet{SetNumber: int(setNum.Int64), TargetReps: int(reps.Int64), TargetWeight: weight.Float64, SuggestedIsPR: sugPR.Int64 != 0,
-				TargetDuration: int(targetDur.Int64), TargetDistance: targetDist.Float64}
+				TargetDuration: int(targetDur.Int64), TargetDistance: targetDist.Float64, Drops: drops}
 			if sugWeight.Valid {
 				v := sugWeight.Float64
 				set.SuggestedWeight = &v
@@ -825,9 +829,11 @@ func (s *ExportStore) WriteWorkoutsCSV(w io.Writer, uid int64) error {
 					working++
 					order = strconv.Itoa(working)
 				}
-				weight := st.Weight
-				if kg {
-					weight = st.Weight / models.LbsPerKg
+				inUnit := func(lbs float64) string {
+					if kg {
+						lbs /= models.LbsPerKg
+					}
+					return csvNumber(lbs, 2)
 				}
 				rpe := ""
 				if st.RPE > 0 {
@@ -835,10 +841,19 @@ func (s *ExportStore) WriteWorkoutsCSV(w io.Writer, uid int64) error {
 				}
 				if err := cw.Write([]string{
 					date, title, duration, name, order,
-					csvNumber(weight, 2), strconv.Itoa(st.Reps), csvNumber(st.Distance, 2), strconv.Itoa(st.Duration),
+					inUnit(st.Weight), strconv.Itoa(st.Reps), csvNumber(st.Distance, 2), strconv.Itoa(st.Duration),
 					notes, wnotes, rpe, group, ex.TrackingType, exactDuration, offset,
 				}); err != nil {
 					return err
+				}
+				// A drop is a row of its own under its set, marked "D".
+				for _, d := range st.Drops {
+					if err := cw.Write([]string{
+						date, title, duration, name, "D", inUnit(d.Weight), strconv.Itoa(d.Reps), "0", "0",
+						notes, wnotes, "", group, ex.TrackingType, exactDuration, offset,
+					}); err != nil {
+						return err
+					}
 				}
 			}
 		}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Platform, ScrollView, View, type ScrollViewInstance } from 'react-native'
 import { router } from 'expo-router'
 import { AlertCircle, BookOpen, CalendarDays, FileText } from '../../../src/components/ui/icons'
-import { useAsyncAction, formSetLbs, hasWorkoutExercises, weightShort, uiMessage, useTranslation, type Exercise, type UiMessage } from '@lyftr/shared'
+import { useAsyncAction, formDropsToReq, formSetLbs, hasWorkoutExercises, weightShort, uiMessage, useTranslation, type Exercise, type UiMessage } from '@lyftr/shared'
 import { AppText, Button, Field, PageHeader, Screen, scrollBleed } from '../../../src/components/ui'
 import { KeyboardDoneAccessory } from '../../../src/components/ui/KeyboardDoneAccessory'
 import { ProgramDaysEditor } from '../../../src/components/programs/ProgramDaysEditor'
@@ -80,6 +80,7 @@ export default function AddProgram() {
     target_weight: formSetLbs(s, formData.unit),
     target_duration: s.duration ?? 0,
     target_distance: s.distance ?? 0,
+    drops: formDropsToReq(s.drops, formData.unit),
     })),
     })),
     })),

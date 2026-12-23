@@ -1,13 +1,21 @@
 import { i18n } from '../i18n'
-import type { Set as WorkoutSet } from '../types'
+import type { Set as WorkoutSet, SetDrop } from '../types'
 import type { Workout } from '../types'
 import { calcVolume, countWorkingSets } from './workout'
+import { filledDrops } from './drops'
 import { formatNumber } from './number'
 import { displayToLbs, displayVolume, displayWeight, resolveWeightLbs } from './weight'
 
 // A set as the workout forms edit it: weight in DISPLAY units. Duration and distance ride along
 // untouched so editing a workout never erases what an import or the API wrote; the warm-up flag
 // and RPE have their own menu (SetOptionsSheet). Absent stays absent — never 0.
+export interface FormDrop {
+  reps: number
+  weight: number
+  /** As FormSet.origLbs. */
+  origLbs?: number
+}
+
 export interface FormSet {
   set_number: number
   reps: number
@@ -16,6 +24,7 @@ export interface FormSet {
   distance?: number
   rpe?: number
   is_warmup?: boolean
+  drops?: FormDrop[]
   // The stored lbs this set was seeded from. Weights are shown rounded, so converting the shown
   // value back drifts; while `weight` still equals the rounded display of this, the original wins.
   origLbs?: number
@@ -47,27 +56,36 @@ export const apiSetToForm = (s: WorkoutSet, unit: string): FormSet => ({
   weight: displayWeight(s.weight, unit),
   origLbs: s.weight,
   ...pickExtras(s),
+  ...(s.drops?.length ? { drops: apiDropsToForm(s.drops, unit) } : {}),
 })
 
+export const apiDropsToForm = (drops: SetDrop[] | undefined, unit: string): FormDrop[] =>
+  (drops ?? []).map((d) => ({ reps: d.reps, weight: displayWeight(d.weight, unit), origLbs: d.weight }))
+
+// Always an array: a field left out tells the server this client knows nothing of drops, and it keeps the old ones.
+export const formDropsToReq = (drops: FormDrop[] | undefined, unit: string): SetDrop[] =>
+  filledDrops(drops).map((d) => ({ reps: d.reps, weight: formSetLbs(d, unit) }))
+
 // The lbs a form set saves as: its exact stored value while the weight is untouched.
-export const formSetLbs = (s: FormSet, unit: string): number =>
+export const formSetLbs = (s: { weight: number; origLbs?: number }, unit: string): number =>
   s.origLbs != null ? resolveWeightLbs(String(s.weight), s.origLbs, unit) : displayToLbs(s.weight, unit)
 
 // A set being typed, moved to another unit without changing what it weighs: it keeps the exact
 // lbs and shows them the new way.
-export const convertFormSet = <T extends { weight: number; origLbs?: number }>(s: T, from: string, to: string): T => {
-  if (!(s.weight > 0)) return s
-  const origLbs = formSetLbs(s as unknown as FormSet, from)
-  return { ...s, weight: displayWeight(origLbs, to), origLbs }
+export const convertFormSet = <T extends { weight: number; origLbs?: number; drops?: FormDrop[] }>(s: T, from: string, to: string): T => {
+  const out = s.drops?.length ? { ...s, drops: s.drops.map((d) => convertFormSet(d, from, to)) } : s
+  if (!(s.weight > 0)) return out
+  const origLbs = formSetLbs(s, from)
+  return { ...out, weight: displayWeight(origLbs, to), origLbs }
 }
 
-export const convertFormExercises = <T extends { sets: { weight: number; origLbs?: number }[] }>(exercises: T[], from: string, to: string): T[] =>
+export const convertFormExercises = <T extends { sets: { weight: number; origLbs?: number; drops?: FormDrop[] }[] }>(exercises: T[], from: string, to: string): T[] =>
   exercises.map((ex) => ({ ...ex, sets: ex.sets.map((s) => convertFormSet(s, from, to)) }))
 
 // Form set -> CreateSetReq body (weight back to lbs). Spreading keeps every extra field.
-export const formSetToReq = (s: FormSet, unit: string): FormSet => {
+export const formSetToReq = (s: FormSet, unit: string): Omit<FormSet, 'drops'> & { drops: SetDrop[] } => {
   const { origLbs: _origLbs, ...rest } = s
-  return { ...rest, weight: formSetLbs(s, unit) }
+  return { ...rest, weight: formSetLbs(s, unit), drops: formDropsToReq(s.drops, unit) }
 }
 
 // Drop one set and renumber the rest 1..n (warm-ups are numbered like any other set), so the
@@ -78,6 +96,9 @@ export const removeFormSet = <T extends { set_number: number }>(sets: T[], index
 // Set the warm-up flag of one set; numbering and order do not change.
 export const setFormSetWarmup = <T extends { is_warmup?: boolean }>(sets: T[], index: number, on: boolean): T[] =>
   sets.map((s, i) => (i === index ? { ...s, is_warmup: on } : s))
+
+export const setFormSetDrops = <T extends { drops?: FormDrop[] }>(sets: T[], index: number, drops: FormDrop[]): T[] =>
+  sets.map((s, i) => (i === index ? { ...s, drops } : s))
 
 // Set (or clear, with undefined) the RPE of one set; a cleared one has no key, never 0.
 export const setFormSetRpe = <T extends { rpe?: number }>(sets: T[], index: number, rpe: number | undefined): T[] =>
@@ -93,7 +114,7 @@ export const setFormSetRpe = <T extends { rpe?: number }>(sets: T[], index: numb
 export function formSummary(exercises: { sets: FormSet[] }[], unit: string) {
   const asWorkout = {
     exercises: exercises.map((ex) => ({
-      sets: ex.sets.map((s) => ({ ...s, weight: formSetLbs(s, unit) })),
+      sets: ex.sets.map((s) => ({ ...s, weight: formSetLbs(s, unit), drops: formDropsToReq(s.drops, unit) })),
     })),
   } as unknown as Pick<Workout, 'exercises'>
   return {

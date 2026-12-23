@@ -7,6 +7,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/Cawlumm/lyftr-backend/models"
 )
 
 // Exercise history v2: summary, progress and a workout list for one exercise. One query loads
@@ -27,8 +29,9 @@ var recordReps = [...]int{1, 3, 5, 8, 10, 12}
 var bodyweightEquipment = map[string]bool{"body-only": true, "none": true, "body only": true, "bodyweight": true}
 
 type HistorySet struct {
-	Weight float64 `json:"weight"`
-	Reps   int     `json:"reps"`
+	Weight float64      `json:"weight"`
+	Reps   int          `json:"reps"`
+	Drops  models.Drops `json:"drops,omitempty"`
 }
 
 type ExerciseWorkoutEntry struct {
@@ -186,7 +189,7 @@ func (s *WorkoutStore) loadExerciseWorkouts(uid, exerciseID int64) ([]*hxWorkout
 		return nil, "", err
 	}
 	rows, err := s.db.Query(`
-		SELECT w.id, w.name, w.started_at, w.tz_offset_minutes, s.weight, s.reps
+		SELECT w.id, w.name, w.started_at, w.tz_offset_minutes, s.weight, s.reps, s.drops
 		FROM sets s
 		JOIN workout_exercises we ON we.id = s.workout_exercise_id
 		JOIN workouts w ON w.id = we.workout_id
@@ -205,7 +208,7 @@ func (s *WorkoutStore) loadExerciseWorkouts(uid, exerciseID int64) ([]*hxWorkout
 		var st storedTime
 		var off sql.NullInt64
 		var set HistorySet
-		if err := rows.Scan(&id, &name, &st, &off, &set.Weight, &set.Reps); err != nil {
+		if err := rows.Scan(&id, &name, &st, &off, &set.Weight, &set.Reps, &set.Drops); err != nil {
 			return nil, "", err
 		}
 		w := byID[id]
@@ -253,8 +256,9 @@ func isBodyweight(ws []*hxWorkout, equipment string) bool {
 func metricsOf(w *hxWorkout, bodyweight bool) hxMetrics {
 	var m hxMetrics
 	for _, s := range w.sets {
-		m.volume += s.Weight * float64(s.Reps)
-		m.totalReps += s.Reps
+		dropReps, dropVolume := dropTotals(s.Drops)
+		m.volume += s.Weight*float64(s.Reps) + dropVolume
+		m.totalReps += s.Reps + dropReps
 		m.maxWeight = math.Max(m.maxWeight, s.Weight)
 		m.maxAdded = math.Max(m.maxAdded, s.Weight)
 		if s.Reps > m.bestReps {
@@ -306,7 +310,8 @@ func rollups(ws []*hxWorkout, bodyweight bool) hxRecords {
 		for _, w := range ws {
 			total := 0
 			for _, s := range w.sets {
-				total += s.Reps
+				dropReps, _ := dropTotals(s.Drops)
+				total += s.Reps + dropReps
 				if bs == nil || s.Reps > bs.Reps || (s.Reps == bs.Reps && s.Weight > bs.Weight) {
 					bs = &ExerciseBestSet{Weight: s.Weight, Reps: s.Reps}
 					bsW = w

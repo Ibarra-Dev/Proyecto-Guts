@@ -6,6 +6,7 @@ import { linkWithNext, normaliseSupersets, unlinkFromNext } from '../utils/super
 import { isSetLogged, setInputs, trackingTypeOf, type TrackingType } from '../utils/trackingType'
 import { MAX_DURATION_SECONDS } from '../utils/duration'
 import { normaliseRpe } from '../utils/workoutSets'
+import { filledDrops } from '../utils/drops'
 import { uuidV4 } from '../utils/uuid'
 import { utcOffsetMinutes } from '../utils/dateUtils'
 
@@ -156,6 +157,8 @@ export interface WorkoutSessionStore {
   setWarmup: (exIdx: number, setIdx: number, on: boolean) => void
   // undefined clears; the value is clamped to 0..10 and rounded to a half step.
   setRpe: (exIdx: number, setIdx: number, rpe: number | undefined) => void
+  // The set's drops, weights in lbs. Emptied rows stay until the workout is saved.
+  setDrops: (exIdx: number, setIdx: number, drops: types.SetDrop[]) => void
   // Set stopwatch (gym mode): one set at a time carries timer_started_at; elapsed is
   // always derived from that stamp, so it survives minimize and relaunch.
   startSetTimer: (exIdx: number, setIdx: number) => void
@@ -395,6 +398,17 @@ export function createWorkoutSession(storage: StorageAdapter, deps: WorkoutSessi
       if (!session) return
       const exercises = session.exercises.map((ex, i) =>
         i !== exIdx ? ex : { ...ex, sets: ex.sets.map((s, j) => (j === setIdx ? { ...s, is_warmup: on } : s)) },
+      )
+      const updated = { ...session, exercises }
+      saveLocal(updated)
+      set({ session: updated })
+    },
+
+    setDrops: (exIdx, setIdx, drops) => {
+      const session = get().session
+      if (!session) return
+      const exercises = session.exercises.map((ex, i) =>
+        i !== exIdx ? ex : { ...ex, sets: ex.sets.map((s, j) => (j === setIdx ? { ...s, drops } : s)) },
       )
       const updated = { ...session, exercises }
       saveLocal(updated)
@@ -665,6 +679,7 @@ export function createWorkoutSession(storage: StorageAdapter, deps: WorkoutSessi
               ...(inputs.weight && { weight: s.actual_weight || s.target_weight }),
               ...(s.is_warmup != null && { is_warmup: s.is_warmup }),
               ...(s.rpe && { rpe: s.rpe }),
+              ...(inputs.reps && filledDrops(s.drops).length > 0 && { drops: filledDrops(s.drops) }),
               ...sessionSetEffort(s, trackingTypeOf(ex.exercise)),
               program_set_id: s.program_set_id ?? null, // which routine target this set can progress (#40)
             })),

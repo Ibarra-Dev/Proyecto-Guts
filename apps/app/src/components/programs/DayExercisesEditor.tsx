@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { Dumbbell, Plus } from '../ui/icons'
 import {
-  moveItem, normaliseSupersets, occurrenceKeys, useTranslation, type Exercise,
+  moveItem, normaliseSupersets, occurrenceKeys, setFormSetDrops, useTranslation, type Exercise, type FormDrop,
 } from '@lyftr/shared'
 import { Button, EmptyState } from '../ui'
 import { ExerciseFormList } from '../workouts/ExerciseFormCard'
@@ -57,13 +57,18 @@ export function DayExercisesEditor({
   const addSet = useStableCallback((exIdx: number) => {
     onChange(exercises.map((ex, i) => {
       if (i !== exIdx) return ex
-      const last = ex.sets[ex.sets.length - 1]
-      return { ...ex, sets: [...ex.sets, { ...(last ?? { reps: 0, weight: 0 }), set_number: ex.sets.length + 1 }] }
+      // The last set's numbers carry over, its drops do not: a drop set is asked for set by set.
+      const { drops: _drops, ...last } = ex.sets[ex.sets.length - 1] ?? { reps: 0, weight: 0, drops: undefined }
+      return { ...ex, sets: [...ex.sets, { ...last, set_number: ex.sets.length + 1 }] }
     }))
   })
 
   const removeSet = useStableCallback((exIdx: number, setIdx: number) => {
     onChange(exercises.map((ex, i) => (i !== exIdx ? ex : { ...ex, sets: ex.sets.filter((_, j) => j !== setIdx) })))
+  })
+
+  const setDrops = useStableCallback((exIdx: number, setIdx: number, drops: FormDrop[]) => {
+    onChange(exercises.map((ex, i) => (i !== exIdx ? ex : { ...ex, sets: setFormSetDrops(ex.sets, setIdx, drops) })))
   })
 
   const updateSet = useStableCallback((exIdx: number, setIdx: number, field: 'reps' | 'weight', value: string) => {
@@ -110,6 +115,7 @@ export function DayExercisesEditor({
             onNotesChange={updateExNotes}
             onAddSet={addSet}
             onRemoveSet={removeSet}
+            onSetDrops={setDrops}
             onUpdateSet={updateSet}
             onRestChange={setExRest}
             inputAccessoryViewID={inputAccessoryViewID}

@@ -699,6 +699,7 @@
         "dismiss": "Dismiss",
         "display_name": "Display name",
         "distance": "Distance",
+        "drops": "Drops",
         "duration": "Duration",
         "email": "Email",
         "equipment": "Equipment",
@@ -1523,7 +1524,13 @@
       "rpe": "RPE",
       "rpeValue": "RPE {{value}}",
       "rpeHint": "How hard it felt, 10 = max",
-      "rpeClear": "Clear"
+      "rpeClear": "Clear",
+      "addDrop": "Add drop set",
+      "addDropHint": "Lower the weight and keep going without rest",
+      "dropNumbered": "Drop {{number}}",
+      "removeDrop": "Remove drop {{number}}, {{set}}",
+      "dropRepsLabel": "Drop {{number}} reps, {{set}}",
+      "dropWeightLabel": "Drop {{number}} weight, {{set}}"
     },
     "finished": {
       "mascot": "The {{app}} mascot lifting a barbell",
