@@ -93,7 +93,7 @@ new fields and keep logging weight and reps.
 ## Data export: `GET /export` (additive)
 
 New, protected: `GET /api/v1/export?format=json|csv` (`json` when omitted), the caller's own data as a download
-(`Content-Disposition: attachment; filename="lyftr-export-YYYY-MM-DD.<ext>"`, the day being the account's today).
+(`Content-Disposition: attachment; filename="forja-export-YYYY-MM-DD.<ext>"`, the day being the account's today).
 It streams, so it is exempt from the server's write deadline. If it fails after the first byte the connection is dropped
 rather than ended cleanly, so a client sees a failed request, never a truncated file. Any other `format` is `400 INVALID_EXPORT_FORMAT`.
 

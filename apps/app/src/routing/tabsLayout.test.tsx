@@ -1,5 +1,6 @@
 import { Platform, Text } from 'react-native'
 import { renderRouter, screen } from 'expo-router/testing-library'
+import { APP_NAME } from '@lyftr/shared'
 import TabsLayout from '../../app/(tabs)/_layout'
 
 // The sidebar is web-only. A native tablet is as wide as a desktop window, so this renders the
@@ -38,7 +39,7 @@ it('keeps the bottom tabs on native at a desktop width', async () => {
   for (const label of ['Home', 'Workouts', 'Programs', 'Nutrition', 'Weight']) {
     expect(screen.getByLabelText(new RegExp(`^${label}, tab`))).toBeTruthy()
   }
-  expect(screen.queryByText('lyftr')).toBeNull()
+  expect(screen.queryByText(APP_NAME)).toBeNull()
   expect(screen.queryByText('Skip to content')).toBeNull()
   expect(screen.queryByLabelText(/user menu/)).toBeNull()
 })

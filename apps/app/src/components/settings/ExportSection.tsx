@@ -30,7 +30,7 @@ export function ExportSection() {
     setSaved(null)
     try {
       const text = await client.exportAPI.download(format)
-      const fileName = `lyftr-export-${todayStr()}.${format}`
+      const fileName = `forja-export-${todayStr()}.${format}`
       await saveExport(
         { text, fileName, mimeType: FORMATS[format].mimeType },
         { dialogTitle: t('settings.data.export.shareTitle') },

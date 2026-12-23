@@ -29,7 +29,7 @@ func (h *Handler) ServerInfo(c *gin.Context) {
 		log.Printf("server info: could not determine registration state, reporting closed: %v", err)
 	}
 	info := gin.H{
-		"name":                   "lyftr",
+		"name":                   "Forja",
 		"version":                config.C.Version,
 		"registration_open":      open,
 		"demo_mode":              config.C.DemoMode,

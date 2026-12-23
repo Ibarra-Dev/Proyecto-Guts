@@ -29,7 +29,7 @@ func (h *Handler) ExportData(c *gin.Context) {
 	// needs the account's zone.
 	today, _ := h.resolveQueryDay(uid, "")
 
-	c.Header("Content-Disposition", `attachment; filename="lyftr-export-`+today+`.`+format+`"`)
+	c.Header("Content-Disposition", `attachment; filename="forja-export-`+today+`.`+format+`"`)
 	c.Header("Cache-Control", "no-store")
 	var err error
 	if format == "csv" {

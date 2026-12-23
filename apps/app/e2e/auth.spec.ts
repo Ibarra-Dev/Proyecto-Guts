@@ -8,7 +8,7 @@ import { skipOnboarding, finishOnboarding, register, submitRegister } from './on
 //  - fields are found by their label (the stack keeps /login mounted, hidden, under
 //    /register, so a label alone would match both screens: `field` keeps the visible one);
 //  - the error box is role=alert rather than the `.alert-error` class;
-//  - the server-settings result reads "Connected to lyftr v..." (Vite said "Connected · lyftr");
+//  - the server-settings result reads "Connected to Forja v..." (Vite said "Connected · lyftr");
 //  - the field placeholder is the example URL, not "Leave blank to use this site";
 //  - Settings rows are buttons that navigate, not links, so "Change" / "Change email" are
 //    the Password and Email rows;
@@ -78,7 +78,7 @@ test('server settings tests and connects to the default (reverse proxy)', async 
   await page.goto('/login')
   await page.getByRole('button', { name: /server settings/i }).click()
   await page.getByRole('button', { name: /test & save/i }).click()
-  await expect(page.getByText(/connected to lyftr/i)).toBeVisible()
+  await expect(page.getByText(/connected to forja/i)).toBeVisible()
 })
 
 test('server settings Save stays enabled when the field equals the current server (regression #18)', async ({ page }) => {

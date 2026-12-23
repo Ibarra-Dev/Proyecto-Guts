@@ -32,7 +32,7 @@ describe('Import & export screen, export half', () => {
     await waitFor(() => expect(save).toHaveBeenCalled())
     expect(download).toHaveBeenCalledWith('json')
     expect(save).toHaveBeenCalledWith(
-      { text: '{"schema_version":1}', fileName: expect.stringMatching(/^lyftr-export-\d{4}-\d{2}-\d{2}\.json$/), mimeType: 'application/json' },
+      { text: '{"schema_version":1}', fileName: expect.stringMatching(/^forja-export-\d{4}-\d{2}-\d{2}\.json$/), mimeType: 'application/json' },
       expect.objectContaining({ dialogTitle: expect.any(String) }),
     )
   })
