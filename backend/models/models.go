@@ -202,6 +202,7 @@ type Set struct {
 	Distance          float64 `json:"distance,omitempty" db:"distance"` // meters
 	RPE               float64 `json:"rpe,omitempty" db:"rpe"`
 	IsWarmup          bool    `json:"is_warmup" db:"is_warmup"`
+	Drops             Drops   `json:"drops,omitempty" db:"drops"`
 }
 
 type WeightLog struct {
@@ -429,6 +430,8 @@ type CreateSetReq struct {
 	Distance  float64 `json:"distance" validate:"gte=0,lte=1000000"` // meters
 	RPE       float64 `json:"rpe" validate:"gte=0,lte=10"`
 	IsWarmup  bool    `json:"is_warmup"`
+	// Omitted by clients older than drops: a create stores none, an update keeps what was stored.
+	Drops Drops `json:"drops" validate:"max=20,dive"`
 	// ProgramSetID links this logged set back to the routine set it came from, so
 	// auto-progression (issue #40) can bump exactly that target. nil for sets not
 	// sourced from a routine (freestyle, or ad-hoc sets added mid-workout).
@@ -608,6 +611,8 @@ type ProgramSet struct {
 	SuggestedWeight *float64 `json:"suggested_weight,omitempty"`
 	SuggestedReps   *int     `json:"suggested_reps,omitempty"`
 	SuggestedIsPR   bool     `json:"suggested_is_pr,omitempty"`
+	// Planned drops; progression never changes them.
+	Drops Drops `json:"drops,omitempty"`
 }
 
 // MaxProgramRows bounds the TOTAL number of rows (days + exercises + sets combined)
@@ -670,6 +675,8 @@ type CreateProgramSetReq struct {
 	// Cardio and timed sets: seconds and meters. Omitted by older clients, which read as 0.
 	TargetDuration int     `json:"target_duration" validate:"gte=0,lte=86400"`
 	TargetDistance float64 `json:"target_distance" validate:"gte=0,lte=1000000"`
+	// As CreateSetReq.Drops.
+	Drops Drops `json:"drops" validate:"max=20,dive"`
 }
 
 type DailyStats struct {

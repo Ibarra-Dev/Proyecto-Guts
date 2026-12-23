@@ -2,6 +2,8 @@ import type { TFunction } from 'i18next'
 import trackingTypes from './trackingTypes.json'
 import { formatNumber } from './number'
 import { displayWeight } from './weight'
+import { DROP_ARROW } from './drops'
+import type { SetDrop } from '../types'
 import { metersToDisplay, distanceUnitLabel } from './distance'
 import { fmtClock } from './workoutSets'
 import { formatDuration } from './duration'
@@ -50,6 +52,7 @@ export interface SetValues {
   duration?: number | null
   distance?: number | null
   is_warmup?: boolean
+  drops?: SetDrop[]
 }
 
 // Does this set count for weight stats (volume, PRs, 1RM). SQL twin: `s.is_warmup = 0 AND
@@ -85,9 +88,13 @@ export function paceLabel(distanceM: number, durationS: number, weightUnit: stri
 // A logged set by the fields it holds, first match. Never by the exercise's type. markWarmup
 // prefixes "W · " for text-only places (labels, history lines); chips draw their own badge.
 export function formatSet(set: SetValues, opts: { unit: string; t: Translate; markWarmup?: boolean }): string {
-  const text = formatSetFields(set, opts)
+  const text = withDrops(formatSetFields(set, opts), set.drops, opts)
   return opts.markWarmup && set.is_warmup ? `${opts.t('workouts.set.warmupShort')} · ${text}` : text
 }
+
+// A set reads whole: its drops follow it, "100 kg × 12 → 80 kg × 10".
+const withDrops = (text: string, drops: SetDrop[] | undefined, opts: { unit: string; t: Translate }): string =>
+  [text, ...(drops ?? []).map((d) => formatSetFields(d, opts))].join(DROP_ARROW)
 
 function formatSetFields(set: SetValues, opts: { unit: string; t: Translate }): string {
   const { unit, t } = opts
@@ -111,11 +118,16 @@ export interface TargetValues {
   target_weight?: number
   target_duration?: number
   target_distance?: number
+  drops?: SetDrop[]
 }
 
 // A planned set, by the same rules as a logged one. A hold is asked for in seconds ("20s"), as a
 // person would say it, not as a clock.
 export function formatTarget(set: TargetValues, opts: { unit: string; t: Translate }): string {
+  return withDrops(formatTargetFields(set, opts), set.drops, opts)
+}
+
+function formatTargetFields(set: TargetValues, opts: { unit: string; t: Translate }): string {
   const { target_reps: reps, target_weight: weight, target_duration: duration, target_distance: distance } = set
   const load = weight ? `${formatNumber(displayWeight(weight, opts.unit))} ${opts.unit}`.trim() : ''
   if (duration && !distance && duration < 120) {
@@ -182,6 +194,7 @@ export function summarizeSets(sets: SetValues[] | null | undefined, type: Tracki
     return formatSet({ distance, duration }, opts)
   }
   const best = bestSet(group.sets, type)!
-  const text = formatSet(best, opts)
+  // One line has no room for a drop set's drops.
+  const text = formatSet({ ...best, drops: undefined }, opts)
   return group.sets.length > 1 ? opts.t('home.lastWorkout.setsBest', { count: group.sets.length, best: text }) as string : text
 }

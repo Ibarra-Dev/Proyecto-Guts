@@ -209,6 +209,10 @@ func (s *WorkoutStore) Update(uid, id int64, req models.CreateWorkoutRequest, lo
 				return err
 			}
 		}
+		exercises, err := carryWorkoutDrops(tx, id, exercises)
+		if err != nil {
+			return err
+		}
 		// Children replaced wholesale; sets cascade-delete with their workout_exercise.
 		if _, err := tx.Exec(`DELETE FROM workout_exercises WHERE workout_id = ?`, id); err != nil {
 			return err
@@ -259,6 +263,32 @@ func carryWorkoutSupersets(tx *sql.Tx, wid int64, exercises []models.CreateWorko
 	return out, nil
 }
 
+// carryWorkoutDrops returns a copy of exercises whose sets keep their stored drops where the client
+// did not send any (heldDrops.carry).
+func carryWorkoutDrops(tx *sql.Tx, wid int64, exercises []models.CreateWorkoutExerciseReq) ([]models.CreateWorkoutExerciseReq, error) {
+	held, err := storedDrops(tx, `SELECT we.id, we.exercise_id, s.drops FROM workout_exercises we
+		JOIN sets s ON s.workout_exercise_id = we.id WHERE we.workout_id = ? ORDER BY we.order_index, we.id, s.set_number, s.id`, wid)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]models.CreateWorkoutExerciseReq, len(exercises))
+	seen := map[int64]int{}
+	for i, ex := range exercises {
+		sent := make([]models.Drops, len(ex.Sets))
+		for j, st := range ex.Sets {
+			sent[j] = st.Drops
+		}
+		sets := append([]models.CreateSetReq(nil), ex.Sets...)
+		for j, d := range held.carry(ex.ExerciseID, seen[ex.ExerciseID], sent) {
+			sets[j].Drops = d
+		}
+		seen[ex.ExerciseID]++
+		ex.Sets = sets
+		out[i] = ex
+	}
+	return out, nil
+}
+
 // insertWorkoutExercises writes the exercises + their sets for a workout within tx.
 func insertWorkoutExercises(tx *sql.Tx, wid int64, exercises []models.CreateWorkoutExerciseReq) error {
 	groups := make([]*int, len(exercises))
@@ -280,9 +310,9 @@ func insertWorkoutExercises(tx *sql.Tx, wid int64, exercises []models.CreateWork
 		}
 		for j, st := range ex.Sets {
 			if _, err := tx.Exec(
-				`INSERT INTO sets (workout_exercise_id, set_number, reps, weight, duration, distance, rpe, is_warmup)
-				 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-				weid, j+1, st.Reps, st.Weight, st.Duration, st.Distance, st.RPE, st.IsWarmup,
+				`INSERT INTO sets (workout_exercise_id, set_number, reps, weight, duration, distance, rpe, is_warmup, drops)
+				 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				weid, j+1, st.Reps, st.Weight, st.Duration, st.Distance, st.RPE, st.IsWarmup, st.Drops,
 			); err != nil {
 				return err
 			}
@@ -349,7 +379,7 @@ func (s *WorkoutStore) loadExercises(workoutID int64, locale string, instruction
 
 func (s *WorkoutStore) loadSets(workoutExerciseID int64) ([]models.Set, error) {
 	rows, err := s.db.Query(
-		`SELECT id, workout_exercise_id, set_number, reps, weight, duration, distance, rpe, is_warmup
+		`SELECT id, workout_exercise_id, set_number, reps, weight, duration, distance, rpe, is_warmup, drops
 		 FROM sets WHERE workout_exercise_id = ? ORDER BY set_number`,
 		workoutExerciseID,
 	)
@@ -360,7 +390,7 @@ func (s *WorkoutStore) loadSets(workoutExerciseID int64) ([]models.Set, error) {
 	var sets []models.Set
 	for rows.Next() {
 		var st models.Set
-		if err := rows.Scan(&st.ID, &st.WorkoutExerciseID, &st.SetNumber, &st.Reps, &st.Weight, &st.Duration, &st.Distance, &st.RPE, &st.IsWarmup); err != nil {
+		if err := rows.Scan(&st.ID, &st.WorkoutExerciseID, &st.SetNumber, &st.Reps, &st.Weight, &st.Duration, &st.Distance, &st.RPE, &st.IsWarmup, &st.Drops); err != nil {
 			return nil, err
 		}
 		sets = append(sets, st)
@@ -435,7 +465,7 @@ func prForExerciseTx(q interface {
 
 func (s *WorkoutStore) HistoryForExercise(uid, exerciseID int64, limit int) ([]ExerciseHistoryPoint, error) {
 	rows, err := s.db.Query(`
-		SELECT w.started_at, MAX(s.weight), SUM(s.reps * s.weight), COUNT(s.id)
+		SELECT w.started_at, MAX(s.weight), SUM(`+setVolumeSQL("s")+`), COUNT(s.id)
 		FROM sets s
 		JOIN workout_exercises we ON we.id = s.workout_exercise_id
 		JOIN workouts w ON w.id = we.workout_id

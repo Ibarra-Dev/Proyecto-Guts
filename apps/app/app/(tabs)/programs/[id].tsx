@@ -239,7 +239,7 @@ export default function ProgramDetail() {
         const repsChanged = sr !== s.target_reps
         let oldLabel: string, newLabel: string
         if (weightChanged && repsChanged) {
-          oldLabel = formatTarget(s, { unit: wUnit, t })
+          oldLabel = formatTarget({ ...s, drops: undefined }, { unit: wUnit, t })
           newLabel = formatSet({ reps: sr, weight: sw }, { unit: wUnit, t })
         } else if (weightChanged) {
           oldLabel = targetWeightLabel(s.target_weight, wUnit)

@@ -2,7 +2,7 @@ import { memo, useRef, useState, type ComponentRef, type RefObject } from 'react
 import { Platform, Pressable, Text, TextInput, View, type LayoutChangeEvent } from 'react-native'
 import { router, type Href } from 'expo-router'
 import { CheckCircle2, ChevronLeft, ChevronRight, Flag, Link2, Plus, Sparkles, Trash2, Unlink2, X } from '../ui/icons'
-import { displayToLbs, displayWeight, exerciseDone, exerciseSteps, formatDuration, formatRpe, metersToDisplay, needsWeight, paceLabel, setOrdinals, setProgress, trackingTypeOf, useTranslation, type ActiveSessionExercise, type SetUpdateField } from '@lyftr/shared'
+import { addDrop, canAddDrop, displayToLbs, displayWeight, exerciseDone, exerciseSteps, formatDuration, formatRpe, metersToDisplay, needsWeight, paceLabel, setInputs, setOrdinals, setProgress, trackingTypeOf, useTranslation, type ActiveSessionExercise, type SetDrop, type SetUpdateField } from '@lyftr/shared'
 import { AppText, Menu, KEYBOARD_DONE_ID, type MenuItem } from '../ui'
 import { Icon } from '../ui/Icon'
 import { TOUCH_MIN, WEB_BUTTON, interactive, touchTarget } from '../ui/interaction'
@@ -15,6 +15,7 @@ import { SetCheck } from './SetCheck'
 import { FinishHop } from './setMotion'
 import { MuscleBadge } from './MuscleBadge'
 import { ExerciseThumb, UpNextPill } from './superset'
+import { DropRows } from './DropRows'
 import { SetOptionsButton, setOrdinalInline, setOrdinalLabel } from './SetOptionsSheet'
 
 const exerciseHref = (id: number) => `/workouts/exercise/${id}` as unknown as Href
@@ -38,6 +39,7 @@ interface Props {
   onRemoveSet: (index: number, setIdx: number) => void
   onSetWarmup: (index: number, setIdx: number, on: boolean) => void
   onSetRpe: (index: number, setIdx: number, rpe: number | undefined) => void
+  onSetDrops: (index: number, setIdx: number, drops: SetDrop[]) => void
   onUpdateSet: (index: number, setIdx: number, field: SetUpdateField, value: number) => void
   onCompleteSet: (index: number, setIdx: number) => void
   onJumpToExercise: (index: number) => void
@@ -94,7 +96,7 @@ export function SupersetStatusToast({ message }: { message: string | null }) {
 // into every exercise's ~2 TextInputs-per-set (same fix as ExerciseFormCard).
 function ActiveExerciseCardBase({
   index, ex, isActive, isLast, wUnit, weightUnit,
-  onCardLayout, onRemoveExercise, onNotesChange, onAddSet, onRemoveSet, onSetWarmup, onSetRpe, onUpdateSet, onCompleteSet,
+  onCardLayout, onRemoveExercise, onNotesChange, onAddSet, onRemoveSet, onSetWarmup, onSetRpe, onSetDrops, onUpdateSet, onCompleteSet,
   onJumpToExercise, onRequestFinish, supersetLetter, supersetPosition, supersetTotal,
   supersetColorIndex = 0, upNext = false, onPairWith, onRemoveFromSuperset, guided = false, howToOpen = false, weightTip = false, nextRef,
 }: Props) {
@@ -269,10 +271,29 @@ function ActiveExerciseCardBase({
                 rpe={set.rpe}
                 onWarmupChange={(on) => onSetWarmup(index, setIdx, on)}
                 onRpeChange={(v) => onSetRpe(index, setIdx, v)}
+                onAddDrop={setInputs(type).reps && !set.completed && canAddDrop(set.drops) ? () => onSetDrops(index, setIdx, addDrop(set.drops)) : undefined}
                 onRemove={() => onRemoveSet(index, setIdx)}
               />
               </View>
             </View>
+            {set.drops?.length ? (
+              <View className="pb-1.5">
+                <DropRows
+                  drops={set.drops}
+                  type={type}
+                  unit={wUnit}
+                  setName={setOrdinalInline(t, ord)}
+                  onChange={(drops) => onSetDrops(index, setIdx, drops)}
+                  toDisplay={(w) => displayWeight(w, wUnit)}
+                  fromDisplay={(w) => displayToLbs(w, weightUnit)}
+                  disabled={set.completed}
+                  lead={narrow ? 'w-7' : 'w-8'}
+                  trail={narrow ? 'w-[88px]' : 'w-24'}
+                  gap={narrow ? 'gap-1' : 'gap-2'}
+                  inputAccessoryViewID={KEYBOARD_DONE_ID}
+                />
+              </View>
+            ) : null}
             {caption || type === 'distance_time' ? (
               // Pace appears as soon as distance and time are both typed; its line is held from the
               // start so the row does not grow under the finger mid-entry.

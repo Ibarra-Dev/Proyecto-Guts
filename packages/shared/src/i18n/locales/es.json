@@ -731,6 +731,7 @@
         "dismiss": "Descartadas",
         "display_name": "Nombre para mostrar",
         "distance": "Distancia",
+        "drops": "Dropsets",
         "duration": "Duración",
         "email": "Correo electrónico",
         "equipment": "Equipo",
@@ -1568,7 +1569,13 @@
       "rpe": "RPE",
       "rpeValue": "RPE {{value}}",
       "rpeHint": "Qué tan dura se sintió, 10 = máximo",
-      "rpeClear": "Quitar"
+      "rpeClear": "Quitar",
+      "addDrop": "Agregar dropset",
+      "addDropHint": "Baja el peso y sigue sin descansar",
+      "dropNumbered": "Dropset {{number}}",
+      "removeDrop": "Quitar dropset {{number}}, {{set}}",
+      "dropRepsLabel": "Repeticiones del dropset {{number}}, {{set}}",
+      "dropWeightLabel": "Peso del dropset {{number}}, {{set}}"
     },
     "finished": {
       "mascot": "La mascota de {{app}} levantando una barra",

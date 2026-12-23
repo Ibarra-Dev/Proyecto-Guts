@@ -86,6 +86,7 @@ export function activeSessionExercisesForDay(day: ProgramDay): ActiveSessionExer
       ...(s.target_distance ? { target_distance: s.target_distance } : {}),
       actual_reps: s.target_reps,
       actual_weight: s.target_weight,
+      ...(s.drops?.length ? { drops: s.drops } : {}),
       completed: false,
       program_set_id: s.id,
     })),

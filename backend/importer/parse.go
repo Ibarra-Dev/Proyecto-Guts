@@ -90,6 +90,14 @@ type Set struct {
 	Seconds  int
 	RPE      float64
 	Warmup   bool
+	Drops    []Drop
+}
+
+// Drop is a weight reduction done straight after its set. Only Lyftr's own file says which set a
+// drop belongs to; a drop set in another app's file stays a set, with a warning.
+type Drop struct {
+	Weight float64 // in the file's unit
+	Reps   int
 }
 
 type Exercise struct {
@@ -724,6 +732,10 @@ func ParseWithOrderAt(data []byte, order string, now time.Time) (*File, error) {
 			bad("rpe")
 		} else {
 			set.RPE = v
+		}
+		if n := len(b.ex.Sets); cols.lyftr && setOrder == "d" && n > 0 && len(b.ex.Sets[n-1].Drops) < models.MaxSetDrops {
+			b.ex.Sets[n-1].Drops = append(b.ex.Sets[n-1].Drops, Drop{Weight: set.Weight, Reps: set.Reps})
+			continue
 		}
 		switch {
 		case setOrder == "w" || strings.EqualFold(cell(row, cols.setType), "warmup"):

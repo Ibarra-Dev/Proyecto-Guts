@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/Cawlumm/lyftr-backend/db"
+	"github.com/Cawlumm/lyftr-backend/models"
 	"github.com/Cawlumm/lyftr-backend/stores"
 )
 
@@ -26,7 +27,7 @@ func workoutDump(t *testing.T, uid int64) []string {
 	t.Helper()
 	rows, err := db.DB.Query(`SELECT w.name, w.notes, w.duration, replace(substr(w.started_at, 1, 19), 'T', ' '), COALESCE(w.tz_offset_minutes, -1),
 			COALESCE(e.name, ''), COALESCE(we.order_index, -1), COALESCE(we.notes, ''), COALESCE(we.superset_group, 0), COALESCE(e.tracking_type, ''),
-			COALESCE(s.set_number, 0), COALESCE(s.reps, 0), COALESCE(s.weight, 0), COALESCE(s.duration, 0), COALESCE(s.distance, 0), COALESCE(s.rpe, 0), COALESCE(s.is_warmup, 0)
+			COALESCE(s.set_number, 0), COALESCE(s.reps, 0), COALESCE(s.weight, 0), COALESCE(s.duration, 0), COALESCE(s.distance, 0), COALESCE(s.rpe, 0), COALESCE(s.is_warmup, 0), COALESCE(s.drops, '[]')
 		FROM workouts w
 		LEFT JOIN workout_exercises we ON we.workout_id = w.id
 		LEFT JOIN exercises e ON e.id = we.exercise_id
@@ -41,11 +42,16 @@ func workoutDump(t *testing.T, uid int64) []string {
 		var wName, wNotes, started, eName, eNotes, tracking string
 		var dur, tz, order, group, setNum, reps, sDur, warm int
 		var weight, dist, rpe float64
-		if err := rows.Scan(&wName, &wNotes, &dur, &started, &tz, &eName, &order, &eNotes, &group, &tracking, &setNum, &reps, &weight, &sDur, &dist, &rpe, &warm); err != nil {
+		var drops models.Drops
+		if err := rows.Scan(&wName, &wNotes, &dur, &started, &tz, &eName, &order, &eNotes, &group, &tracking, &setNum, &reps, &weight, &sDur, &dist, &rpe, &warm, &drops); err != nil {
 			t.Fatal(err)
 		}
-		out = append(out, fmt.Sprintf("%q %q %d %s tz%d | %q #%d %q ss%d %s | set%d reps%d w%.2f s%d d%.2f rpe%.1f warm%d",
-			wName, wNotes, dur, started, tz, eName, order, eNotes, group, tracking, setNum, reps, weight, sDur, dist, rpe, warm))
+		dropText := ""
+		for _, d := range drops {
+			dropText += fmt.Sprintf(" %dx%.2f", d.Reps, d.Weight)
+		}
+		out = append(out, fmt.Sprintf("%q %q %d %s tz%d | %q #%d %q ss%d %s | set%d reps%d w%.2f s%d d%.2f rpe%.1f warm%d drops[%s]",
+			wName, wNotes, dur, started, tz, eName, order, eNotes, group, tracking, setNum, reps, weight, sDur, dist, rpe, warm, dropText))
 	}
 	return out
 }
@@ -74,6 +80,7 @@ func TestExportCSVRoundTripsThroughImport(t *testing.T) {
 	addSet(we0, 1, 10, 20*2.20462, 0, 0, 0, 1)
 	addSet(we0, 2, 5, 60*2.20462, 0, 0, 8.5, 0)
 	addSet(we0, 3, 5, 62.5*2.20462, 0, 0, 9, 0)
+	rtExec(t, `UPDATE sets SET drops = '[{"reps":8,"weight":88.1848},{"reps":6,"weight":44.0924}]' WHERE workout_exercise_id = ? AND set_number = 2`, we0)
 	we1 := addEx(w1, row, 1, "", 1)
 	addSet(we1, 1, 12, 40*2.20462, 0, 0, 0, 0)
 	we2 := addEx(w1, hold, 2, "", 2)

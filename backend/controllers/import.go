@@ -515,13 +515,19 @@ func (h *Handler) workoutRequest(uid int64, w importer.Workout, unit, tz string,
 			ex.SupersetGroup = &g
 		}
 		for i, s := range e.Sets {
-			weight := s.Weight
-			if unit == "kg" {
-				weight = math.Round(weight*models.LbsPerKg*10000) / 10000
+			lbs := func(v float64) float64 {
+				if unit == "kg" {
+					return math.Round(v*models.LbsPerKg*10000) / 10000
+				}
+				return v
+			}
+			var drops models.Drops
+			for _, d := range s.Drops {
+				drops = append(drops, models.Drop{Reps: d.Reps, Weight: lbs(d.Weight)})
 			}
 			ex.Sets = append(ex.Sets, models.CreateSetReq{
-				SetNumber: i + 1, Reps: s.Reps, Weight: weight, Duration: s.Seconds,
-				Distance: s.Distance, RPE: s.RPE, IsWarmup: s.Warmup,
+				SetNumber: i + 1, Reps: s.Reps, Weight: lbs(s.Weight), Duration: s.Seconds,
+				Distance: s.Distance, RPE: s.RPE, IsWarmup: s.Warmup, Drops: drops,
 			})
 		}
 		req.Exercises = append(req.Exercises, ex)

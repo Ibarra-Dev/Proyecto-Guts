@@ -16,6 +16,7 @@ import {
 import { SHEET_ANIM_MS } from '../ui/Sheet'
 import { AppText, CollapsibleChips, ConfirmSheet, Menu, KeyboardDoneAccessory, KEYBOARD_DONE_ID, type MenuItem } from '../ui'
 import { SetFields, useNarrow, type SetField } from './SetFields'
+import { DropRows } from './DropRows'
 import { SetOptionsButton, setOrdinalInline, setOrdinalLabel } from './SetOptionsSheet'
 import { RestPicker } from './RestPicker'
 import { UnitAsk } from '../settings/UnitQuestion'
@@ -40,7 +41,7 @@ import { sessionFinishLine } from './finishSummaryLine'
 import { newSessionExercise } from '../../lib/sessionExercise'
 import { useWorkoutOutcome } from '../../lib/workoutOutcome'
 import { useTheme } from '../../theme/useTheme'
-import { groupOf, nextIncompleteSet, nextSupersetTarget, numericRange } from '@lyftr/shared'
+import { addDrop, canAddDrop, groupOf, nextIncompleteSet, nextSupersetTarget, numericRange } from '@lyftr/shared'
 import { muscleLabel, equipmentLabel, categoryLabel } from '../../utils/exerciseUtils'
 import { MuscleBadge } from './MuscleBadge'
 import { SupersetMarker } from './SupersetMarker'
@@ -299,6 +300,7 @@ export function GymModeWorkout() {
   const removeSet = useWorkoutSession((s) => s.removeSet)
   const setWarmup = useWorkoutSession((s) => s.setWarmup)
   const setRpe = useWorkoutSession((s) => s.setRpe)
+  const setDrops = useWorkoutSession((s) => s.setDrops)
   const removeExercise = useWorkoutSession((s) => s.removeExercise)
   const addExercise = useWorkoutSession((s) => s.addExercise)
   const moveExercise = useWorkoutSession((s) => s.moveExercise)
@@ -965,6 +967,25 @@ export function GymModeWorkout() {
             )}
           />
 
+          {set.drops?.length ? (
+            <View className="w-full">
+              <DropRows
+                key={`${activeIdx}-${clampedSetIdx}`}
+                drops={set.drops}
+                type={type}
+                unit={wUnit}
+                setName={setOrdinalInline(t, ords[clampedSetIdx])}
+                onChange={(drops) => setDrops(activeIdx, clampedSetIdx, drops)}
+                toDisplay={(w) => displayWeight(w, wUnit)}
+                fromDisplay={(w) => displayToLbs(w, settings.weight_unit)}
+                disabled={set.completed}
+                lead="w-9"
+                trail="w-9"
+                inputAccessoryViewID={KEYBOARD_DONE_ID}
+              />
+            </View>
+          ) : null}
+
           <View className="w-full items-center gap-3">
             <Pressable onPress={() => handleCompleteSetGym(clampedSetIdx)} accessibilityRole={WEB_BUTTON} className={`w-full flex-row items-center justify-center gap-3 rounded-2xl py-5 active:scale-95 ${set.completed ? 'border-2 border-brand-500/40 bg-brand-500/15' : 'bg-primary'} ${interactive(set.completed ? 'hover:bg-brand-500/25' : 'hover:bg-primary-hover')}`}>
               <Animated.View style={plate.style}><CheckCircle2 size={24} color={set.completed ? accent : '#ffffff'} /></Animated.View>
@@ -979,6 +1000,7 @@ export function GymModeWorkout() {
               rpe={set.rpe}
               onWarmupChange={(on) => setWarmup(activeIdx, clampedSetIdx, on)}
               onRpeChange={(v) => setRpe(activeIdx, clampedSetIdx, v)}
+              onAddDrop={inputs.reps && !set.completed && canAddDrop(set.drops) ? () => setDrops(activeIdx, clampedSetIdx, addDrop(set.drops)) : undefined}
               onRemove={ex.sets.length > 1 && !set.completed ? () => handleRemoveSet(clampedSetIdx) : undefined}
             />
           </View>

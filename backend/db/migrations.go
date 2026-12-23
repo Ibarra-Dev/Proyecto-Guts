@@ -265,6 +265,7 @@ func alterMigrations() {
 	userConsentMigration()
 	onboardingMigration()
 	characterAnimalMigration()
+	setDropsMigration()
 	programClientIDMigration()
 }
 
@@ -1371,6 +1372,13 @@ func userConsentMigration() {
 // onboardingMigration, which gives an older account its settings row.
 func characterAnimalMigration() {
 	ensureColumn("user_settings", "animal", `ALTER TABLE user_settings ADD COLUMN animal TEXT NOT NULL DEFAULT ''`)
+}
+
+// setDropsMigration adds the drops of a drop set to a logged and a planned set, as a JSON array
+// (models.Drops). Every existing set has none.
+func setDropsMigration() {
+	ensureColumn("sets", "drops", `ALTER TABLE sets ADD COLUMN drops TEXT NOT NULL DEFAULT '[]'`)
+	ensureColumn("program_sets", "drops", `ALTER TABLE program_sets ADD COLUMN drops TEXT NOT NULL DEFAULT '[]'`)
 }
 
 // onboardingMigration adds what the first-run flow asks and when it was finished. onboarded_at

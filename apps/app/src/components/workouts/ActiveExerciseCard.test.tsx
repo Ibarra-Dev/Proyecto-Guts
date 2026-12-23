@@ -72,7 +72,7 @@ describe('ActiveExerciseCard copy', () => {
     const view = await render(
       <ActiveExerciseCard
         index={0} ex={exercise} isActive isLast wUnit="kg" weightUnit="kg"
-        onCardLayout={noop} onRemoveExercise={noop} onNotesChange={noop} onAddSet={noop} onRemoveSet={noop} onSetWarmup={noop} onSetRpe={noop}
+        onCardLayout={noop} onRemoveExercise={noop} onNotesChange={noop} onAddSet={noop} onRemoveSet={noop} onSetWarmup={noop} onSetRpe={noop} onSetDrops={noop}
         onUpdateSet={noop} onCompleteSet={noop} onJumpToExercise={noop} onRequestFinish={noop}
       />,
     )
@@ -94,7 +94,7 @@ describe('ActiveExerciseCard superset member', () => {
   const card = (extra: object) => (
     <ActiveExerciseCard
       index={0} ex={exercise} isActive isLast wUnit="kg" weightUnit="kg"
-      onCardLayout={noop} onRemoveExercise={noop} onNotesChange={noop} onAddSet={noop} onRemoveSet={noop} onSetWarmup={noop} onSetRpe={noop}
+      onCardLayout={noop} onRemoveExercise={noop} onNotesChange={noop} onAddSet={noop} onRemoveSet={noop} onSetWarmup={noop} onSetRpe={noop} onSetDrops={noop}
       onUpdateSet={noop} onCompleteSet={noop} onJumpToExercise={noop} onRequestFinish={noop}
       {...extra}
     />
@@ -145,7 +145,7 @@ describe('ActiveExerciseCard help', () => {
   const card = (ex: ActiveSessionExercise, extra: object = {}) => (
     <ActiveExerciseCard
       index={0} ex={ex} isActive isLast wUnit="lb" weightUnit="lbs"
-      onCardLayout={noop} onRemoveExercise={noop} onNotesChange={noop} onAddSet={noop} onRemoveSet={noop} onSetWarmup={noop} onSetRpe={noop}
+      onCardLayout={noop} onRemoveExercise={noop} onNotesChange={noop} onAddSet={noop} onRemoveSet={noop} onSetWarmup={noop} onSetRpe={noop} onSetDrops={noop}
       onUpdateSet={noop} onCompleteSet={noop} onJumpToExercise={noop} onRequestFinish={noop} {...extra}
     />
   )
@@ -260,7 +260,7 @@ const mk = (trackingType: string, sets: object[]) => ({
 const typedCard = (ex: ActiveSessionExercise, wUnit = 'kg') => (
   <ActiveExerciseCard
     index={0} ex={ex} isActive isLast wUnit={wUnit} weightUnit={wUnit as 'kg'}
-    onCardLayout={noopFn} onRemoveExercise={noopFn} onNotesChange={noopFn} onAddSet={noopFn} onRemoveSet={noopFn} onSetWarmup={noopFn} onSetRpe={noopFn}
+    onCardLayout={noopFn} onRemoveExercise={noopFn} onNotesChange={noopFn} onAddSet={noopFn} onRemoveSet={noopFn} onSetWarmup={noopFn} onSetRpe={noopFn} onSetDrops={noopFn}
     onUpdateSet={noopFn} onCompleteSet={noopFn} onJumpToExercise={noopFn} onRequestFinish={noopFn}
   />
 )
@@ -286,6 +286,17 @@ describe('ActiveExerciseCard tracking types', () => {
     await render(typedCard(mk('', [{ actual_reps: 5 }])))
     expect(screen.getByText('Reps')).toBeTruthy()
     expect(screen.getByLabelText('Reps, set 1, Running').props.value).toBe('5')
+  })
+
+  it('shows a drop in the reader\'s unit, and locks it once the set is ticked', async () => {
+    const drops = [{ reps: 10, weight: 176.3696 }]
+    const view = await render(typedCard(mk('weight_reps', [{ actual_reps: 12, drops }])))
+    expect(screen.getByLabelText('Drop 1 weight, set 1').props.value).toBe('80')
+    expect(screen.getByLabelText('Remove drop 1, set 1')).toBeTruthy()
+    await view.unmount()
+    await render(typedCard(mk('weight_reps', [{ actual_reps: 12, completed: true, drops }])))
+    expect(screen.getByLabelText('Drop 1 weight, set 1').props.editable).toBe(false)
+    expect(screen.queryByLabelText('Remove drop 1, set 1')).toBeNull()
   })
 
   it('ActiveExerciseCard marks a warm-up set', async () => {
@@ -344,7 +355,7 @@ describe('ActiveExerciseCard set options', () => {
     <ActiveExerciseCard
       index={0} ex={ex} isActive isLast wUnit="kg" weightUnit="kg"
       onCardLayout={noop} onRemoveExercise={noop} onNotesChange={noop} onAddSet={noop} onRemoveSet={noop}
-      onSetWarmup={noop} onSetRpe={noop} onUpdateSet={noop} onCompleteSet={noop} onJumpToExercise={noop} onRequestFinish={noop}
+      onSetWarmup={noop} onSetRpe={noop} onSetDrops={noop} onUpdateSet={noop} onCompleteSet={noop} onJumpToExercise={noop} onRequestFinish={noop}
       {...extra}
     />
   )

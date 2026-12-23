@@ -45,9 +45,9 @@ const renderEditor = async (exercises: DayExerciseDraft[], onChange = jest.fn())
 }
 
 
-const pickMenu = async (idx: number, item: string) => {
+const pickMenu = async (idx: number, item: string, menu: string | RegExp = 'More options') => {
   jest.useFakeTimers()
-  await fireEvent.press(screen.getAllByLabelText('More options')[idx])
+  await fireEvent.press(screen.getAllByLabelText(menu)[idx])
   await fireEvent.press(await screen.findByText(item))
   await act(async () => { jest.advanceTimersByTime(SHEET_CLOSE_MAX_MS + 50) })
   jest.useRealTimers()
@@ -106,7 +106,7 @@ describe('DayExercisesEditor', () => {
         { set_number: 2, reps: 5, weight: 145 },
       ],
     })])
-    await fireEvent.press(screen.getAllByLabelText('Remove set')[0])
+    await pickMenu(0, 'Remove set', /^Set \d options,/)
     const next: DayExerciseDraft[] = onChange.mock.calls[0][0]
     expect(next[0].sets).toHaveLength(1)
     expect(next[0].sets[0].weight).toBe(145)

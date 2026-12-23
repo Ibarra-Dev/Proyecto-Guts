@@ -1,4 +1,5 @@
 import type { Set, Workout, WorkoutExercise } from '../types'
+import { dropsVolume } from './drops'
 import { countsForWeightStats, trackingTypeOf } from './trackingType'
 
 // Training volume = Σ reps × weight, in lbs.
@@ -17,7 +18,7 @@ import { countsForWeightStats, trackingTypeOf } from './trackingType'
 //    a hard react-native-svg crash. Mobile had this guard, web did not.
 // Only sets that count for weight stats carry volume: a timed set with a weight on it is not reps x weight.
 const setVolume = (s: Set): number =>
-  countsForWeightStats(s) ? (Number(s.reps) || 0) * (Number(s.weight) || 0) : 0
+  countsForWeightStats(s) ? (Number(s.reps) || 0) * (Number(s.weight) || 0) + dropsVolume(s.drops) : 0
 
 export const exerciseVolume = (sets: Set[] | undefined | null): number =>
   (sets ?? []).reduce((total, s) => total + setVolume(s), 0)

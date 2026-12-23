@@ -64,6 +64,7 @@ export default function ActiveWorkout() {
   const removeSet = useWorkoutSession((s) => s.removeSet)
   const setWarmup = useWorkoutSession((s) => s.setWarmup)
   const setRpe = useWorkoutSession((s) => s.setRpe)
+  const setDrops = useWorkoutSession((s) => s.setDrops)
   const removeExercise = useWorkoutSession((s) => s.removeExercise)
   const addExercise = useWorkoutSession((s) => s.addExercise)
   const moveExercise = useWorkoutSession((s) => s.moveExercise)
@@ -404,6 +405,7 @@ export default function ActiveWorkout() {
                 onRemoveSet={removeSet}
                 onSetWarmup={setWarmup}
                 onSetRpe={setRpe}
+                onSetDrops={setDrops}
                 onUpdateSet={updateSet}
                 onCompleteSet={handleCompleteSet}
                 onJumpToExercise={jumpToExercise}

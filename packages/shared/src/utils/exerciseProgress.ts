@@ -1,5 +1,6 @@
 import type { ExerciseProgressPoint, ExerciseSummary, HistorySet } from '../types'
 import { i18n } from '../i18n'
+import { DROP_ARROW } from './drops'
 import { displayWeight } from './weight'
 import { formatNumber } from './number'
 
@@ -67,16 +68,13 @@ export const SET_SEPARATOR = ' · '
 export function formatSets(sets: HistorySet[] | null | undefined, unit: string, bodyweight: boolean): string {
   const list = sets ?? []
   if (list.length === 0) return ''
-  if (!bodyweight) {
-    return list
-      .map((s) => i18n.t('exercises.history.units.set', { weight: formatNumber(displayWeight(s.weight, unit)), reps: formatNumber(s.reps, { decimals: 0 }) }))
-      .join(SET_SEPARATOR)
+  const one = (s: { weight: number; reps: number }): string => {
+    const reps = formatNumber(s.reps, { decimals: 0 })
+    if (bodyweight && !(s.weight > 0)) return reps
+    return i18n.t(bodyweight ? 'exercises.history.units.addedSet' : 'exercises.history.units.set', { weight: formatNumber(displayWeight(s.weight, unit)), reps })
   }
-  const parts = list.map((s) =>
-    s.weight > 0
-      ? i18n.t('exercises.history.units.addedSet', { weight: formatNumber(displayWeight(s.weight, unit)), reps: formatNumber(s.reps, { decimals: 0 }) })
-      : formatNumber(s.reps, { decimals: 0 }),
-  )
+  const parts = list.map((s) => [s, ...(s.drops ?? [])].map(one).join(DROP_ARROW))
+  if (!bodyweight) return parts.join(SET_SEPARATOR)
   const last = list[list.length - 1].reps
   return i18n.t('exercises.history.units.repsList', { count: last, list: parts.join(SET_SEPARATOR) })
 }

@@ -104,6 +104,12 @@ export interface ExerciseMergeResult {
   into: Exercise
 }
 
+// One weight reduction inside a set, done without rest. Weight in lbs. See utils/drops.ts.
+export interface SetDrop {
+  reps: number
+  weight: number
+}
+
 export interface Set {
   id?: number
   set_number: number
@@ -113,6 +119,7 @@ export interface Set {
   distance?: number
   rpe?: number
   is_warmup?: boolean
+  drops?: SetDrop[]
 }
 
 export interface WorkoutExercise {
@@ -290,6 +297,7 @@ export interface ProgramSet {
   suggested_reps?: number
   suggested_weight?: number
   suggested_is_pr?: boolean
+  drops?: SetDrop[]
 }
 
 export interface ProgramExercise {
@@ -352,6 +360,8 @@ export interface ActiveSessionSet {
   // Edited from the set options menu; absent rpe is unset, never 0.
   is_warmup?: boolean
   rpe?: number
+  // Logged like actual_reps and actual_weight; a planned set brings its own.
+  drops?: SetDrop[]
   // Carried so a set keeps them into the saved workout.
   duration?: number
   distance?: number
@@ -474,7 +484,7 @@ export interface ExerciseHistoryPoint {
   sets_count: number
 }
 
-export interface HistorySet { weight: number; reps: number }
+export interface HistorySet { weight: number; reps: number; drops?: SetDrop[] }
 
 export interface ExerciseWorkoutEntry {
   workout_id: number

@@ -45,6 +45,21 @@ it('edit keeps duration and distance through a save', async () => {
   expect(sets[1]).toMatchObject({ duration: 30, is_warmup: true, reps: 5 })
 })
 
+it('edit keeps the exact weight of an untouched drop, saves a changed one and leaves out an empty one', async () => {
+  jest.spyOn(client.workoutAPI, 'get').mockResolvedValue(workout([
+    { set_number: 1, reps: 12, weight: 100, drops: [{ reps: 10, weight: 80.123 }, { reps: 8, weight: 60 }] },
+    { set_number: 2, reps: 5, weight: 50, drops: [{ reps: 0, weight: 0 }] },
+  ], 'weight_reps') as never)
+  const update = jest.spyOn(client.workoutAPI, 'update').mockResolvedValue({} as never)
+  await render(<EditWorkout />)
+  await screen.findByText('Running')
+  await fireEvent.changeText(screen.getByLabelText('Drop 2 reps, set 1'), '7')
+  await fireEvent.press(screen.getByText('Save changes'))
+  await waitFor(() => expect(update).toHaveBeenCalled())
+  const sets = (update.mock.calls[0][1] as { exercises: { sets: { drops: unknown }[] }[] }).exercises[0].sets
+  expect(sets.map((s) => s.drops)).toEqual([[{ reps: 10, weight: 80.123 }, { reps: 7, weight: 60 }], []])
+})
+
 it('edit shows a changed time and saves it as seconds', async () => {
   jest.spyOn(client.workoutAPI, 'get').mockResolvedValue(workout([{ set_number: 1, reps: 0, weight: 0, duration: 60 }], 'time') as never)
   const update = jest.spyOn(client.workoutAPI, 'update').mockResolvedValue({} as never)

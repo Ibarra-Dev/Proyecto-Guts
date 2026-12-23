@@ -3,7 +3,7 @@ import { useId, useRef, useState } from 'react'
 import { Platform, Pressable, TextInput, View } from 'react-native'
 import { formatRpe, useTranslation } from '@lyftr/shared'
 import { AppText, Sheet, SheetButton, Toggle } from '../ui'
-import { MoreVertical, Trash2 } from '../ui/icons'
+import { CornerDownRight, MoreVertical, Trash2 } from '../ui/icons'
 import { Icon } from '../ui/Icon'
 import { TOUCH_MIN, interactive, touchTarget } from '../ui/interaction'
 import { useTheme } from '../../theme/useTheme'
@@ -17,16 +17,20 @@ interface SheetProps {
   exerciseName: string
   isWarmup: boolean
   rpe: number | undefined
-  onWarmupChange: (on: boolean) => void
-  onRpeChange: (rpe: number | undefined) => void
+  /** Absent, the sheet has no warm-up switch: a planned set has none. */
+  onWarmupChange?: (on: boolean) => void
+  /** Absent, the sheet has no RPE. */
+  onRpeChange?: (rpe: number | undefined) => void
+  /** Absent, there is no drop set button: the set is not counted in reps, is done, or is full. */
+  onAddDrop?: () => void
   /** Without it there is no Remove row. It runs once the sheet has fully gone. */
   onRemove?: () => void
 }
 
-// The per-set menu: warm-up on/off, RPE, and Remove. Changes apply as they are made; Done only
-// closes. One Sheet so a phone gets a bottom sheet and a wide web screen a dialog.
+// The per-set menu: warm-up on/off, RPE, drop set and Remove. Changes apply as they are made; Done
+// only closes, and adding a drop closes too, back to its new row. One Sheet so a phone gets a bottom sheet and a wide web screen a dialog.
 export function SetOptionsSheet({
-  open, onClose, setLabel, exerciseName, isWarmup, rpe, onWarmupChange, onRpeChange, onRemove,
+  open, onClose, setLabel, exerciseName, isWarmup, rpe, onWarmupChange, onRpeChange, onAddDrop, onRemove,
 }: SheetProps) {
   const { t } = useTranslation()
   const headingId = useId()
@@ -45,6 +49,7 @@ export function SetOptionsSheet({
           <AppText variant="heading" className="mt-0.5 text-center">{setLabel}</AppText>
         </View>
 
+        {onWarmupChange ? (
         <View className="min-h-11 flex-row items-center gap-3">
           {/* The label is a convenience tap target; the switch beside it is the one control assistive tech and the keyboard reach. */}
           <Pressable
@@ -59,7 +64,16 @@ export function SetOptionsSheet({
           </Pressable>
           <Toggle value={isWarmup} onValueChange={onWarmupChange} accessibilityLabel={t('workouts.set.warmupToggle')} />
         </View>
+        ) : null}
 
+        {onAddDrop ? (
+          <View className="gap-1.5">
+            <SheetButton label={t('workouts.set.addDrop')} icon={CornerDownRight} variant="neutral" onPress={() => { onAddDrop(); onClose() }} />
+            <AppText variant="caption" color="muted" className="text-center">{t('workouts.set.addDropHint')}</AppText>
+          </View>
+        ) : null}
+
+        {onRpeChange ? (
         <View className="gap-2">
           <View className="min-h-11 flex-row items-center justify-between gap-3">
             <View className="min-w-0 flex-1">
@@ -79,6 +93,7 @@ export function SetOptionsSheet({
           </View>
           <RpeChips value={set} onChange={onRpeChange} />
         </View>
+        ) : null}
 
         <View className="gap-3">
           {onRemove ? (
