@@ -2517,11 +2517,23 @@
     },
     "animal": {
       "pollito": "chick",
-      "lobito": "wolf pup"
+      "lobito": "wolf pup",
+      "leoncito": "lion cub",
+      "gatito": "kitten",
+      "toro": "bull",
+      "pitbull": "pit bull",
+      "doberman": "Doberman",
+      "pececito": "fish"
     },
     "born": {
       "pollito": "Fresh out of the shell",
-      "lobito": "Pup"
+      "lobito": "Pup",
+      "leoncito": "Cub",
+      "gatito": "Newborn",
+      "toro": "Calf",
+      "pitbull": "Pup",
+      "doberman": "Pup",
+      "pececito": "Fresh out of the egg"
     },
     "choose": {
       "open": "Change character",

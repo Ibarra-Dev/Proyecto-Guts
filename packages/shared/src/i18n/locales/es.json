@@ -2612,11 +2612,23 @@
     },
     "animal": {
       "pollito": "pollito",
-      "lobito": "lobito"
+      "lobito": "lobito",
+      "leoncito": "leoncito",
+      "gatito": "gatito",
+      "toro": "torito",
+      "pitbull": "pitbull",
+      "doberman": "dóberman",
+      "pececito": "pececito"
     },
     "born": {
       "pollito": "Recién salido del cascarón",
-      "lobito": "Cachorro"
+      "lobito": "Cachorro",
+      "leoncito": "Cachorro",
+      "gatito": "Recién nacido",
+      "toro": "Becerrito",
+      "pitbull": "Cachorro",
+      "doberman": "Cachorro",
+      "pececito": "Recién salido del huevo"
     },
     "choose": {
       "open": "Cambiar personaje",
