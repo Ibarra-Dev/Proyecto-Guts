@@ -88,6 +88,8 @@ function RootStack({ isAuthed, needsOnboarding, workoutRunning }: { isAuthed: bo
       <Stack.Protected guard={!isAuthed} redirectTo={needsOnboarding ? '/onboarding' : '/'}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
+      {/* Behind no guard: read before signing up as well as from Settings. */}
+      <Stack.Screen name="privacy" />
     </Stack>
   )
 }

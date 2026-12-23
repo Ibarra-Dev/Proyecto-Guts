@@ -2547,5 +2547,46 @@
       "hint": "You keep your level and your streak.",
       "failed": "Could not change the character"
     }
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "subtitle": "In effect since December 23, 2026",
+    "summary": "{{app}} runs on a home server. Your data is kept there, is not sold and is not used for advertising.",
+    "keep": {
+      "title": "What the server keeps",
+      "account": "Your email, your name if you add one, and a hash of your password. Nobody can read your original password.",
+      "logs": "What you log: workouts, routines, notes, body weight, food, and the exercises and photos you add.",
+      "settings": "Your settings, your targets, your answers when you created the account, and your character.",
+      "technical": "A technical log with your IP address, the time and what the app asked for, including the foods you search. It is used to find faults."
+    },
+    "access": {
+      "title": "Who can see it",
+      "users": "Other users cannot see your logs.",
+      "owner": "Whoever runs the server has access to the database and could see what you log, except your password."
+    },
+    "device": {
+      "title": "What stays on your phone or browser",
+      "session": "Your session, your preferences and any entries waiting for a connection to upload.",
+      "offline": "Where possible, a copy of your routines, history and exercises, so {{app}} opens without internet."
+    },
+    "others": {
+      "title": "Which outside services are involved",
+      "tailscale": "Tailscale carries the connection to the server. It passes through encrypted, so Tailscale sees your IP address but not the content.",
+      "food": "Open Food Facts receives the food you search or the barcode you scan from the server, without your name or email. If a food has a photo, your device downloads it from there and that service sees your IP address.",
+      "exercises": "GitHub serves the exercise pictures and sees your IP address and the picture you ask for.",
+      "scanner": "In some browsers the barcode scanner downloads a component from jsDelivr, which sees your IP address. The camera image does not leave your device.",
+      "none": "{{app}} uses no analytics, ads or tracking."
+    },
+    "remove": {
+      "title": "How to delete or take your data",
+      "export": "In Settings you can export your data.",
+      "account": "In Settings, Delete account removes your account and your logs from the server straight away. It cannot be undone.",
+      "backups": "Whoever runs the server may keep backups away from it, for example in Google Drive. What you delete can remain in those copies until they are replaced."
+    },
+    "contact": {
+      "title": "Changes and questions",
+      "changes": "If this policy changes, the new version will appear here with a new date.",
+      "ask": "If you have questions or cannot get into your account, talk to the person who invited you to {{app}}."
+    }
   }
 }
