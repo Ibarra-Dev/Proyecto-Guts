@@ -2502,6 +2502,18 @@
     },
     "path": "Your path",
     "unlocksAt": "Level {{level}}",
-    "loadFailed": "Couldn't load your character"
+    "loadFailed": "Couldn't load your character",
+    "pet": "Say hi to your chick",
+    "leveledUp": "You leveled up!",
+    "news": {
+      "level": "Leveled up! Tap to see",
+      "stage": "About to evolve! Tap to see"
+    },
+    "evolve": {
+      "changing": "Your chick is changing…",
+      "done": "Your chick evolved!",
+      "watch": "Watch evolution",
+      "continue": "Continue"
+    }
   }
 }

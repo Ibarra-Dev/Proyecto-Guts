@@ -1,21 +1,47 @@
-import { Image, ScrollView, View } from 'react-native'
+import { useEffect, useState } from 'react'
+import { Image, Pressable, ScrollView, View } from 'react-native'
 import { router } from 'expo-router'
 import { uiMessage, useTranslation, type CharacterMissionId } from '@lyftr/shared'
 import { AppText, Card, ErrorState, Muted, PageHeader, Screen, scrollBleed } from '../src/components/ui'
 import { Check, Dumbbell, Flame, Lock, Trophy, type LucideIcon } from '../src/components/ui/icons'
 import { ART_RATIO, POLLITO, STAGE_KEYS, stageIndex } from '../src/components/character/art'
+import { CharacterFigure } from '../src/components/character/CharacterFigure'
+import { EvolutionScene } from '../src/components/character/EvolutionScene'
 import { LevelBar } from '../src/components/character/LevelBar'
 import { useCharacter } from '../src/components/character/useCharacter'
+import { useGrowth } from '../src/components/character/useGrowth'
+import { haptic } from '../src/lib/haptics'
 import { useTheme } from '../src/theme/useTheme'
 
-const HERO_H = 260
-const STEP_H = 72
+const HERO_H = 290
+const STEP_H = 84
 const MISSION_ICON: Record<CharacterMissionId, LucideIcon> = { days: Flame, record: Trophy, sets: Dumbbell }
 
 export default function CharacterScreen() {
   const { t } = useTranslation()
   const { colors, accent } = useTheme()
   const { character, error, reload } = useCharacter()
+  const { growth, seen, markSeen } = useGrowth(character)
+  const [cheer, setCheer] = useState(0)
+  const [leveled, setLeveled] = useState(false)
+  // The two forms of the evolution on show: a new one, or one he already had and is watched again.
+  const [scene, setScene] = useState<{ from: number; to: number } | null>(null)
+
+  const now = character ? stageIndex(character.stage) : 0
+  useEffect(() => {
+    if (growth === 'stage' && seen) setScene({ from: stageIndex(seen.stage), to: now })
+    if (growth !== 'level') return
+    setLeveled(true)
+    setCheer((n) => n + 1)
+    haptic.success()
+    markSeen()
+  }, [growth, seen, now, markSeen])
+  const closeScene = () => {
+    // Kept only once it was watched to the end, so an app closed halfway plays it again.
+    if (growth === 'stage') markSeen()
+    setScene(null)
+    setCheer((n) => n + 1)
+  }
 
   const back = { onPress: () => (router.canGoBack() ? router.back() : router.navigate('/')), label: t('common.goBack') }
   if (!character) {
@@ -36,15 +62,18 @@ export default function CharacterScreen() {
           <PageHeader back={back} title={t('character.title')} subtitle={t('character.subtitle')} />
 
           <Card className="gap-4">
-            <Image
-              source={POLLITO[at]}
-              style={{ height: HERO_H, width: HERO_H * ART_RATIO, alignSelf: 'center' }}
-              resizeMode="contain"
-              accessible
-              accessibilityRole="image"
-              accessibilityLabel={t(STAGE_KEYS[at])}
-            />
+            <Pressable
+              testID="character-figure"
+              accessibilityRole="button"
+              accessibilityLabel={t('character.pet')}
+              onPress={() => { haptic.tap(); setCheer((n) => n + 1) }}
+              style={{ alignSelf: 'center' }}
+            >
+              {/* While he evolves he is on the scene, not here too with the ending already given away. */}
+              <View style={{ opacity: scene ? 0 : 1 }}><CharacterFigure form={at} height={HERO_H} cheer={cheer} sparks={leveled} /></View>
+            </Pressable>
             <View className="items-center">
+              {leveled && <AppText testID="leveled-up" variant="bodySemibold" color="brand">{t('character.leveledUp')}</AppText>}
               <AppText variant="title">{t('character.level', { level: character.level })}</AppText>
               <AppText color="secondary">{t(STAGE_KEYS[at])}</AppText>
               <Muted className="text-xs">{t('character.stageLabel', { stage: at + 1, total: POLLITO.length })}</Muted>
@@ -89,21 +118,30 @@ export default function CharacterScreen() {
             <AppText variant="heading">{t('character.path')}</AppText>
             {POLLITO.map((art, i) => {
               const locked = i > at
-              return (
-                <View key={STAGE_KEYS[i]} className="flex-row items-center gap-4">
+              const row = (
+                <>
                   {/* A form not reached yet is only its outline: the surprise is part of the reward. */}
-                  <Image source={art} style={{ height: STEP_H, width: STEP_H * ART_RATIO, ...(locked ? { tintColor: colors.border } : {}) }} resizeMode="contain" />
+                  <Image source={art.rest} style={{ height: STEP_H, width: STEP_H * ART_RATIO, ...(locked ? { tintColor: colors.border } : {}) }} resizeMode="contain" />
                   <View className="min-w-0 flex-1">
                     <AppText variant="bodySemibold" color={locked ? 'muted' : undefined}>{t(STAGE_KEYS[i])}</AppText>
                     <Muted className="text-xs">{t('character.unlocksAt', { level: character.stages[i] ?? 1 })}</Muted>
+                    {!locked && i > 0 && <AppText variant="caption" color="brand">{t('character.evolve.watch')}</AppText>}
                   </View>
                   {locked ? <Lock size={16} color={colors.txMuted} /> : <Check size={18} color={accent} />}
-                </View>
+                </>
+              )
+              return locked || i === 0 ? (
+                <View key={STAGE_KEYS[i]} className="flex-row items-center gap-4">{row}</View>
+              ) : (
+                <Pressable key={STAGE_KEYS[i]} testID={`evolution-${i}`} accessibilityRole="button" onPress={() => { haptic.select(); setScene({ from: i - 1, to: i }) }} className="flex-row items-center gap-4 active:opacity-70">
+                  {row}
+                </Pressable>
               )
             })}
           </Card>
         </View>
       </ScrollView>
+      {scene && <EvolutionScene key={`${scene.from}-${scene.to}`} from={scene.from} to={scene.to} onDone={closeScene} />}
     </Screen>
   )
 }

@@ -2597,6 +2597,18 @@
     },
     "path": "Tu camino",
     "unlocksAt": "Nivel {{level}}",
-    "loadFailed": "No se pudo cargar tu personaje"
+    "loadFailed": "No se pudo cargar tu personaje",
+    "pet": "Saludar a tu pollito",
+    "leveledUp": "¡Subiste de nivel!",
+    "news": {
+      "level": "¡Subió de nivel! Tócalo",
+      "stage": "¡Está por evolucionar! Tócalo"
+    },
+    "evolve": {
+      "changing": "Tu pollito está cambiando…",
+      "done": "¡Tu pollito evolucionó!",
+      "watch": "Ver evolución",
+      "continue": "Continuar"
+    }
   }
 }
