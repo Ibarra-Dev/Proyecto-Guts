@@ -23,6 +23,8 @@ import {
   type SessionOwner,
 } from '@lyftr/shared'
 import { storage } from './storage'
+import { CATALOG_KEY, keptReads } from './keptReads'
+import { useShowingKept } from './offlineState'
 import { useWorkoutOutcome } from './workoutOutcome'
 
 // Web's own origin is its server, so it never offers the cloud. Unset on every build until the
@@ -47,6 +49,8 @@ export const client = createClient(storage, {
   getLocale: () => i18n.resolvedLanguage,
   // Any answer from the server is the cue that queued workouts can try again.
   onReachable: () => { void flushOutbox() },
+  keptReads,
+  onKept: (kept) => useShowingKept.getState().set(kept),
 })
 
 export const useAuthStore = createAuthStore(client, storage)
@@ -72,6 +76,12 @@ useAuthStore.subscribe((now, before) => {
   const left = before.isAuthenticated && !now.isAuthenticated
   const switched = !!before.user && !!now.user && before.user.id !== now.user.id
   if (left || switched) useSettingsStore.getState().reset()
+  // The next person on this phone finds nothing of this one's.
+  if (left) {
+    useShowingKept.getState().set(false)
+    void keptReads?.clear().catch(() => {})
+    void storage.remove(CATALOG_KEY).catch(() => {})
+  }
 })
 // The session outlives a change of server address (the same instance by another name, or one that
 // is briefly unreachable), but what was read from the last address does not come along. A server

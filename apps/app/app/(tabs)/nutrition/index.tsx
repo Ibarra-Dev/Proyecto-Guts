@@ -282,8 +282,7 @@ export default function Nutrition() {
 
   // Rings at 0 kcal and four empty meal sections say "you have eaten nothing today",
   // which is a different sentence from "we could not ask" — and only one of them is
-  // true. Title stays; the Log Food action does not, since the save it leads to cannot
-  // reach the server either and would outrank the retry.
+  // true. Logging stays possible, below the retry: a save with no answer waits on the phone.
   if (error) {
     return (
       <Screen>
@@ -300,6 +299,7 @@ export default function Nutrition() {
             title={t('food.diary.loadFailed')}
             message={uiMessage(error)}
             onRetry={() => { void loadDay(selectedDate) }}
+            secondary={<Button title={t('food.diary.logFood')} variant="secondary" onPress={() => openLog(mealForNow())} />}
           />
         </View>
         {toastView}

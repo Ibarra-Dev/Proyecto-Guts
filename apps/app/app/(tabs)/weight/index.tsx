@@ -7,7 +7,7 @@ import {
   Activity, ArrowDown, ArrowUp, Calendar, CloudOff, Minus, Scale, Sunrise,
   TrendingDown, TrendingUp, X,
 } from '../../../src/components/ui/icons'
-import { uiMessage, useAsyncAction, mergePendingWeights, daysAgoStr, displayWeight, todayStr, weightError, weightShort, type WeightLog, type WeightOutboxEntry, type WeightStats, entryDay, dayToLocalDate, shownWeight, formatDay, formatDate, formatNumber, useTranslation, type UiMessage } from '@lyftr/shared'
+import { WHOLE_WEIGHT, uiMessage, useAsyncAction, mergePendingWeights, daysAgoStr, displayWeight, todayStr, weightError, weightShort, type WeightLog, type WeightOutboxEntry, type WeightStats, entryDay, dayToLocalDate, shownWeight, formatDay, formatDate, formatNumber, useTranslation, type UiMessage } from '@lyftr/shared'
 import { Alert,
   AppText, BarbellBroken, Button, Card, DateInput, EmptyState, ErrorState, Field, Label, NumberField, KeyboardDoneAccessory, RequiredLegend,
   KEYBOARD_DONE_ID, PageHeader, Screen, scrollBleed, SegmentedControl, Skeleton, StatFailure, StepperTile, Toast,
@@ -129,7 +129,7 @@ export default function Weight() {
     setChartLoading(true)
     const days = PERIOD_DAYS[period]
     const from = days != null ? daysAgoStr(days) : undefined
-    return client.weightAPI.list({ limit: 1000, from })
+    return client.weightAPI.list({ limit: WHOLE_WEIGHT, from })
       .then((data) => {
         if (id !== chartRequest.current) return
         setChartLogs(data || [])

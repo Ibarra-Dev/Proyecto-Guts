@@ -5,6 +5,7 @@ import { normalizeServerUrl } from './utils/serverUrl'
 import { networkFailureMessage, type MessageDetail } from './utils/networkError'
 import { withLoggedOn, utcOffsetMinutes } from './utils/dateUtils'
 import { i18n } from './i18n'
+import { keepReads, WHOLE_CATALOG, type KeptReadsStore } from './keptReads'
 import type { ParseKeys } from 'i18next'
 
 // Every API call lives under this versioned path. `origin` is an absolute server
@@ -286,6 +287,10 @@ export function createClient(
     // Only the calls that answer with localized text carry it (LOCALIZED_PATH); every
     // other URL stays exactly as its API method wrote it.
     getLocale?: () => string | null | undefined | Promise<string | null | undefined>
+    // Where the last answers are kept for a phone with no signal (keptReads.ts), and who hears
+    // that a screen was given one (true) or that the server answered again (false).
+    keptReads?: KeptReadsStore
+    onKept?: (kept: boolean) => void
   } = {},
 ) {
   // Resolved per-request so a "Server settings" change takes effect immediately.
@@ -422,6 +427,19 @@ export function createClient(
       return Promise.reject(error)
     },
   )
+
+  if (opts.keptReads) {
+    keepReads(api, {
+      store: opts.keptReads,
+      owner: async () => {
+        const user = await storage.get(STORAGE_KEYS.user)
+        const id = user ? (JSON.parse(user) as types.User).id : null
+        return id == null ? null : `${id}@${await resolveAPIBase()}`
+      },
+      locale: async () => opts.getLocale?.(),
+      onKept: opts.onKept,
+    })
+  }
 
   const authAPI = {
     login:    (data: types.LoginRequest)    => api.post<{ data: types.AuthResponse }>('/auth/login', data).then(unwrap),
@@ -600,6 +618,11 @@ export function createClient(
         params: { limit: DEFAULT_EXERCISE_PAGE_SIZE, ...rest, ...(mine ? { mine: 'true' } : {}) },
         ...listTimeout(params?.limit),
       }).then(unwrap)
+    },
+    // Everything in one answer, only so that it is kept: the picker searches it when there is no signal.
+    keepAll: async () => {
+      await api.get('/exercises', { params: { limit: WHOLE_CATALOG }, timeout: BULK_TIMEOUT })
+      await api.get('/exercises', { params: { limit: WHOLE_CATALOG, mine: 'true' }, timeout: BULK_TIMEOUT })
     },
     get: (id: number) => api.get<{ data: types.Exercise }>(`/exercises/${id}`).then(unwrap),
     create: (input: types.CustomExerciseInput) => api.post<{ data: types.Exercise }>('/exercises', input).then(unwrap),

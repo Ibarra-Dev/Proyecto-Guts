@@ -2282,6 +2282,9 @@
     "documentTitle": "{{app}} — Workout & Nutrition Tracker",
     "pageTitle": "{{page}} · {{app}}"
   },
+  "shell": {
+    "offline": "No connection. Showing what this phone last saved."
+  },
   "outbox": {
     "queuedTitle": "Saved on this phone",
     "queuedDescription": "It will upload when your server is reachable.",

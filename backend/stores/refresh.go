@@ -7,7 +7,7 @@ import (
 
 // RefreshStore records every refresh token the server has issued, by its jti, so a token
 // can be revoked (logout) and a replayed one can be told from a fresh one. Without it a
-// refresh token is a bearer secret good for 30 days that nothing can take back, and a thief
+// refresh token is a bearer secret good for a year (utils.RefreshLife) that nothing can take back, and a thief
 // who copies it keeps a session alive alongside its owner for ever, since each refresh
 // just hands over the next one.
 //
@@ -39,7 +39,7 @@ const (
 )
 
 // Issue records a freshly minted refresh token and drops rows whose tokens have expired
-// anyway, which keeps the table to about a month of one person's refreshes.
+// anyway, which keeps the table to about a year of one person's refreshes.
 func (s *RefreshStore) Issue(jti string, uid int64, now, expires time.Time) error {
 	return inTxDo(s.db, func(tx *sql.Tx) error {
 		if _, err := tx.Exec(`DELETE FROM refresh_tokens WHERE expires_at < ?`, now.Unix()); err != nil {
