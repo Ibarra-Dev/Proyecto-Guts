@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import { router } from 'expo-router'
 import { i18n } from '@lyftr/shared'
+import * as features from './features'
 import PrivacyScreen from '../../app/privacy'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -17,6 +18,17 @@ it('says in each language where the data is, under the name of this app', async 
   await act(async () => { await i18n.changeLanguage('es') })
   expect(screen.getByText(/^Forja corre en un servidor casero/)).toBeTruthy()
   expect(screen.queryByText(/lyftr/i)).toBeNull()
+})
+
+it('names the food service only while nutrition is on', async () => {
+  const off = await render(<PrivacyScreen />)
+  expect(screen.queryByText(/Open Food Facts|jsDelivr/)).toBeNull()
+  await off.unmount()
+  const flag = jest.replaceProperty(features, 'NUTRITION', true)
+  await render(<PrivacyScreen />)
+  expect(screen.getByText(/Open Food Facts/)).toBeTruthy()
+  expect(screen.getByText(/jsDelivr/)).toBeTruthy()
+  flag.restore()
 })
 
 it('goes back, or home when it was opened from a link', async () => {

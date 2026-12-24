@@ -2,6 +2,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { API_BASE as API } from './config'
 import { blackholeUntilSignal, lostResponse } from './faults'
+import { NUTRITION } from '../src/lib/features'
 
 // Weigh-ins and food logs saved with no answer from the server (the sibling of outbox.spec.ts,
 // which does the same for a finished workout): kept on the phone, shown in their list with the
@@ -78,6 +79,7 @@ test.describe('Saving food and weight without signal', () => {
   test.afterEach(async ({ request }) => { await clean(request) })
 
   test('a food log in a black hole shows in the diary, counts in the day, survives reload and uploads once', async ({ page, request }) => {
+    test.skip(!NUTRITION, 'nutrition is switched off (src/lib/features.ts)')
     const before = await kcalToday(request)
     const signal = await blackholeUntilSignal(page, '**/api/v1/food')
     await logFood(page)
@@ -104,6 +106,7 @@ test.describe('Saving food and weight without signal', () => {
   })
 
   test('a lost response does not double a food log', async ({ page, request }) => {
+    test.skip(!NUTRITION, 'nutrition is switched off (src/lib/features.ts)')
     lostResponse(page, '**/api/v1/food**')
     await logFood(page)
 
@@ -142,6 +145,7 @@ test.describe('Saving food and weight without signal', () => {
   })
 
   test('a food log deleted while its retry waits is not brought back', async ({ page, request }) => {
+    test.skip(!NUTRITION, 'nutrition is switched off (src/lib/features.ts)')
     lostResponse(page, '**/api/v1/food**')
     await logFood(page)
 

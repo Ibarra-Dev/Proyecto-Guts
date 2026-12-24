@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures'
+import { NUTRITION } from '../src/lib/features'
 
 // The root layout hydrates the stores from AsyncStorage (localStorage on web) and holds the
 // app on its loader until auth has settled. If it routed first, the signed-out guard would
@@ -9,7 +10,7 @@ import { test, expect } from './fixtures'
 // These assert the user-visible OUTCOME: the URL survives a cold reload, and the screen
 // behind it is the app rather than a login form at the right address.
 
-const deepLinks = ['/settings', '/weight', '/nutrition', '/programs']
+const deepLinks = ['/settings', '/weight', ...(NUTRITION ? ['/nutrition'] : []), '/programs']
 
 for (const path of deepLinks) {
   test(`deep link ${path} survives a hard reload (auth hydration gate)`, async ({ page }) => {

@@ -3,6 +3,7 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { test, expect } from './fixtures'
 import { API_BASE } from './config'
 import { trainedBefore } from './seedHelpers'
+import { NUTRITION } from '../src/lib/features'
 
 // C22: the react-native-svg charts read on web through ChartTooltip. The pointer selects the
 // nearest point, the chart takes focus and arrow keys step through its points, Escape dismisses
@@ -183,6 +184,7 @@ for (const width of WIDTHS) {
   })
 
   test(`the nutrition macro history stays inside its card at ${width}px`, async ({ page }) => {
+    test.skip(!NUTRITION, 'nutrition is switched off (src/lib/features.ts)')
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/nutrition')
     await page.getByRole('button', { name: 'Trends', exact: true }).click()
