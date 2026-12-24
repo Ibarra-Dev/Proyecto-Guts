@@ -50,6 +50,8 @@ export const client = createClient(storage, {
   // Any answer from the server is the cue that queued workouts can try again.
   onReachable: () => { void flushOutbox() },
   keptReads,
+  // Set by public/sw.js.
+  startSilent: typeof document !== 'undefined' && !!document.querySelector('meta[name="opened-from-kept"]'),
   onKept: (kept) => useShowingKept.getState().set(kept),
 })
 
