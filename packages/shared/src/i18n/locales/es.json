@@ -98,7 +98,7 @@
       "save": "Guardar objetivos",
       "saveFailed": "No se pudieron guardar los objetivos",
       "title": "Unidades y objetivos",
-      "footnote": "La unidad de peso se aplica al instante en toda la app. Los objetivos de nutrición determinan los anillos del panel.",
+      "footnote": "La unidad de peso se aplica al instante en toda la app.",
       "loadFailedHint": "Son tus objetivos y unidades guardados, así que no los adivinaremos. Todo lo demás aquí sigue funcionando.",
       "saved": "Objetivos guardados",
       "loadFailed": "No se pudieron cargar tus objetivos",
@@ -162,14 +162,14 @@
       "subtitle": "Tus datos son tuyos",
       "row": {
         "label": "Importar y exportar",
-        "description": "Descarga tus entrenos, peso y comidas"
+        "description": "Descarga todo lo que has registrado"
       },
       "export": {
         "title": "Exportar",
         "footnote": "El JSON es la copia exacta de tus datos. El CSV solo incluye entrenos, y {{app}} puede volver a importarlo. Las fotos de ejercicios no se incluyen.",
         "json": {
           "label": "Exportar todo (JSON)",
-          "description": "Entrenos, rutinas, peso, comidas y ajustes"
+          "description": "Entrenos, rutinas, peso, ajustes y todo lo demás que registraste"
         },
         "csv": {
           "label": "Exportar entrenos (CSV)",
@@ -874,7 +874,7 @@
     "hero": {
       "headline": "Registra. Levanta.",
       "headlineAccent": "Progresa.",
-      "description": "Tu app de fitness autoalojada. Registra entrenamientos, comidas y peso — todo bajo tu control, en tu propio servidor.",
+      "description": "Tu app de fitness autoalojada. Registra entrenamientos y peso — todo bajo tu control, en tu propio servidor.",
       "features": {
         "workouts": "Registra entrenamientos",
         "food": "Registra comidas + macros",
@@ -904,7 +904,7 @@
       "haveAccountShort": "¿Ya tienes cuenta?",
       "termsLink": "Términos",
       "privacyLink": "Política de privacidad",
-      "consent": "Acepto los {{terms}} y la {{privacy}}, y que {{app}} almacene los datos de entrenamiento, comida y peso corporal que registro.",
+      "consent": "Acepto los {{terms}} y la {{privacy}}, y que {{app}} almacene los datos de entrenamiento y peso corporal que registro.",
       "signInLink": "Inicia sesión"
     },
     "welcome": {
@@ -2376,7 +2376,7 @@
     }
   },
   "app": {
-    "documentTitle": "{{app}} — Registro de entrenamiento y nutrición",
+    "documentTitle": "{{app}} — Registro de entrenamiento",
     "pageTitle": "{{page}} · {{app}}"
   },
   "shell": {
@@ -2662,9 +2662,9 @@
     "keep": {
       "title": "Qué guarda el servidor",
       "account": "Tu correo, tu nombre si lo pones y un hash de tu contraseña. Nadie puede leer tu contraseña original.",
-      "logs": "Lo que registras: entrenos, rutinas, notas, peso corporal, comidas, y los ejercicios y fotos que agregas.",
+      "logs": "Lo que registras: entrenos, rutinas, notas, peso corporal, y los ejercicios y fotos que agregas. Si antes registraste comidas, siguen guardadas.",
       "settings": "Tus ajustes, tus metas, lo que respondes al crear la cuenta, y tu personaje.",
-      "technical": "Un registro técnico con tu dirección IP, la hora y lo que pidió la app, incluidas las comidas que buscas. Sirve para encontrar fallas."
+      "technical": "Un registro técnico con tu dirección IP, la hora y lo que pidió la app. Sirve para encontrar fallas."
     },
     "access": {
       "title": "Quién puede verlos",

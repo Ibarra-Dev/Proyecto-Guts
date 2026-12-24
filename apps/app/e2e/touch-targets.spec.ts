@@ -3,6 +3,7 @@ import { test, expect } from './fixtures'
 import { API_BASE as API } from './config'
 import { cleanupSeed } from './seedHelpers'
 import { registerFreshUser, signInAs, startNewLifter } from './onboardingHelpers'
+import { NUTRITION } from '../src/lib/features'
 
 // Touch targets: on a phone every control a thumb can land on has a hit box of at least
 // 44x44 (Apple HIG 44pt, WCAG 2.2 SC 2.5.5 AAA 44px; Material asks 48dp). The box is the
@@ -189,17 +190,19 @@ test.describe('Touch targets are at least 44x44 @mobile', () => {
   test('program detail', async ({ page }) => { await check(page, `/programs/${programId}`) })
   test('program edit', async ({ page }) => { await check(page, `/programs/${programId}/edit`) })
   test('exercise new', async ({ page }) => { await check(page, '/workouts/exercise/new') })
-  test('nutrition', async ({ page }) => { await check(page, '/nutrition') })
+  if (NUTRITION) test('nutrition', async ({ page }) => { await check(page, '/nutrition') })
   test('progress', async ({ page }) => { await check(page, '/progress') })
   test('weight', async ({ page }) => { await check(page, '/weight') })
   test('settings', async ({ page }) => { await check(page, '/settings') })
   test('year in review', async ({ page }) => { await check(page, '/year-review') })
+  test('friends', async ({ page }) => { await check(page, '/friends') })
+  test('add a friend', async ({ page }) => { await check(page, '/friends/add') })
   test('log workout', async ({ page }) => { await check(page, '/workouts/new') })
   test('edit workout', async ({ page }) => { await check(page, `/workouts/${workoutId}/edit`) })
   test('exercise detail', async ({ page }) => { await check(page, `/workouts/exercise/${exerciseId}`) })
   test('exercise workouts', async ({ page }) => { await check(page, `/workouts/exercise/${exerciseId}/workouts`) })
-  test('food entry', async ({ page }) => { await check(page, `/nutrition/${foodId}`) })
-  test('log food', async ({ page }) => { await check(page, '/nutrition/log') })
+  if (NUTRITION) test('food entry', async ({ page }) => { await check(page, `/nutrition/${foodId}`) })
+  if (NUTRITION) test('log food', async ({ page }) => { await check(page, '/nutrition/log') })
   test('weight entry', async ({ page }) => { await check(page, `/weight/${weightId}`) })
 
   // The signed-out screens, the welcome screen's two buttons and the folded server row included.

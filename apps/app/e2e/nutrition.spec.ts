@@ -4,11 +4,14 @@ import { test, expect } from './fixtures'
 import { API_BASE } from './config'
 import { blackhole } from './faults'
 import { WIDTH_GROUPS, sweepWidths } from './widths'
+import { NUTRITION } from '../src/lib/features'
 
 // The nutrition diary and log flow on wide web (C25). From lg the day's food is on the left
 // and its totals stick in a column on the right, with the Diary/Trends switch and the date
 // navigator in one toolbar; below lg it is the phone's single column. The log flow keeps a
 // centred narrow column. The barcode scanner (expo-camera) loads only when Scan is pressed.
+test.skip(!NUTRITION, 'nutrition is switched off (src/lib/features.ts)')
+
 const PREFIX = 'E2E Nutrition'
 const COUNT = 14
 const WIDTHS = [320, 390, 768, 1024, 1280, 1920]

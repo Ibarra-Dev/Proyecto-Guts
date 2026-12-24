@@ -1,6 +1,7 @@
 import { Platform, Text } from 'react-native'
 import { renderRouter, screen } from 'expo-router/testing-library'
 import { APP_NAME } from '@lyftr/shared'
+import * as features from '../lib/features'
 import TabsLayout from '../../app/(tabs)/_layout'
 
 // The sidebar is web-only. A native tablet is as wide as a desktop window, so this renders the
@@ -32,15 +33,31 @@ const routes = {
   '(tabs)/settings/index': () => <Text>SETTINGS</Text>,
 }
 
+afterEach(() => { jest.restoreAllMocks() })
+
 it('keeps the bottom tabs on native at a desktop width', async () => {
   expect(Platform.OS).toBe('ios')
   await renderRouter(routes, { initialUrl: '/' })
 
   expect(screen.getByText('HOME')).toBeTruthy()
-  for (const label of ['Home', 'Workouts', 'Programs', 'Nutrition', 'Weight', 'Progress']) {
+  for (const label of ['Home', 'Workouts', 'Programs', 'Weight', 'Progress']) {
     expect(screen.getByLabelText(new RegExp(`^${label}, tab`))).toBeTruthy()
   }
+  expect(screen.queryByLabelText(/^Nutrition/)).toBeNull()
   expect(screen.queryByText(APP_NAME)).toBeNull()
   expect(screen.queryByText('Skip to content')).toBeNull()
   expect(screen.queryByLabelText(/user menu/)).toBeNull()
+})
+
+it('an old nutrition address opens Home, not the diary', async () => {
+  await renderRouter(routes, { initialUrl: '/nutrition' })
+  expect(screen.queryByText('NUTRITION')).toBeNull()
+  expect(screen.getByText('HOME')).toBeTruthy()
+})
+
+it('switched back on, nutrition has its tab and its address', async () => {
+  jest.replaceProperty(features, 'NUTRITION', true)
+  await renderRouter(routes, { initialUrl: '/nutrition' })
+  expect(screen.getByText('NUTRITION')).toBeTruthy()
+  expect(screen.getByLabelText(/^Nutrition, tab/)).toBeTruthy()
 })

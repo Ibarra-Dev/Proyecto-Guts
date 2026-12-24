@@ -4,6 +4,7 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { API_BASE } from './config'
 import { registerFreshUser, signInAs, startNewLifter } from './onboardingHelpers'
 import { trainedBefore } from './seedHelpers'
+import { NUTRITION } from '../src/lib/features'
 
 // Ports web/e2e/a11y.spec.ts test for test. Icon-only controls had no accessible name: a
 // screen reader announced "button", and nothing else. The fix is one attribute per control,
@@ -19,7 +20,7 @@ import { trainedBefore } from './seedHelpers'
 // The paths are the Expo app's own: /workout/start and /food/log are the old URLs, which
 // redirect to /workouts/start and /nutrition/log, so those are asserted directly.
 test.describe('Icon-only controls have accessible names', () => {
-  const BACK_ON = ['/workouts/new', '/programs/new', '/nutrition/log', '/workouts/start']
+  const BACK_ON = ['/workouts/new', '/programs/new', ...(NUTRITION ? ['/nutrition/log'] : []), '/workouts/start']
 
   for (const path of BACK_ON) {
     test(`${path} names its back button`, async ({ page }) => {
@@ -232,6 +233,7 @@ test.describe('axe: colour contrast meets WCAG AA', () => {
       })
 
       for (const [name, screen] of Object.entries(screens)) {
+        if (!NUTRITION && name.startsWith('/nutrition')) continue
         test(name, async ({ page }) => {
           await page.goto(screen.path())
           await screen.ready(page)
