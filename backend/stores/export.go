@@ -172,6 +172,8 @@ var ExportTableKeys = map[string]string{
 	"program_exercises": "programs[].days[].exercises",
 	"program_sets":      "programs[].days[].exercises[].sets",
 	"weight_logs":       "weight_logs",
+	"body_profiles":     "body_profile",
+	"body_measurements": "body_measurements",
 	"food_logs":         "food_logs",
 	"saved_foods":       "saved_foods",
 	"exercises":         "custom_exercises",
@@ -195,7 +197,7 @@ var ExportOmitted = map[string]string{
 }
 
 func exportUnits() map[string]string {
-	return map[string]string{"weight": "lb", "distance": "m", "duration": "s"}
+	return map[string]string{"weight": "lb", "distance": "m", "duration": "s", "body_measurements": "cm"}
 }
 
 type jsonDoc struct {
@@ -276,6 +278,15 @@ func (s *ExportStore) WriteJSON(w io.Writer, uid int64, meta ExportMeta) error {
 	if err != nil {
 		return fmt.Errorf("export settings: %w", err)
 	}
+	body, err := NewBodyStore(s.db).Profile(uid)
+	if err != nil {
+		return fmt.Errorf("export body profile: %w", err)
+	}
+	// null when it was never filled in, rather than a height of 0.
+	var profile *models.BodyProfile
+	if body.HeightCm > 0 {
+		profile = &body
+	}
 	d := newJSONDoc(w)
 	steps := []func() error{
 		d.open,
@@ -306,6 +317,10 @@ func (s *ExportStore) WriteJSON(w io.Writer, uid int64, meta ExportMeta) error {
 		},
 		func() error {
 			return d.array("weight_logs", s.flatRows("weight_logs", uid))
+		},
+		func() error { return d.value("body_profile", profile) },
+		func() error {
+			return d.array("body_measurements", s.flatRows("body_measurements", uid))
 		},
 		func() error {
 			return d.array("food_logs", s.flatRows("food_logs", uid))

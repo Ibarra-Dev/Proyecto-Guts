@@ -635,6 +635,7 @@
         "CUSTOM_EXERCISE_LIMIT": "You can have up to {{limit}} custom exercises. Archive one to make room.",
         "INVALID_MERGE_TARGET": "Choose a different exercise to merge into.",
         "INVALID_EXPORT_FORMAT": "Format must be json or csv.",
+        "NO_MEASUREMENTS": "Enter at least one measurement.",
         "INVALID_DATE": "Date must be in YYYY-MM-DD format.",
         "INVALID_LOGGED_ON": "Logged on must be in YYYY-MM-DD format.",
         "INVALID_FROM_DATE": "From must be in YYYY-MM-DD format.",
@@ -687,14 +688,18 @@
       },
       "fields": {
         "accept": "Accept",
+        "activity": "Activity",
         "animal": "Animal",
+        "arm_cm": "Arm cm",
         "barcode": "Barcode",
+        "birth_year": "Birth year",
         "brand": "Brand",
         "calorie_target": "Calorie target",
         "calories": "Calories",
         "carb_target": "Carb target",
         "carbs": "Carbs",
         "category": "Category",
+        "chest_cm": "Chest cm",
         "client_id": "Client id",
         "consent": "Consent",
         "current_password": "Current password",
@@ -716,7 +721,11 @@
         "fat": "Fat",
         "fat_target": "Fat target",
         "fiber": "Fiber",
+        "friend_code": "Friend code",
+        "friend_id": "Friend id",
         "goal": "Goal",
+        "height_cm": "Height cm",
+        "hip_cm": "Hip cm",
         "id": "Id",
         "image_url": "Image url",
         "instructions": "Instructions",
@@ -729,11 +738,14 @@
         "meal": "Meal",
         "muscle_group": "Muscle group",
         "name": "Name",
+        "neck_cm": "Neck cm",
         "new_password": "New password",
         "notes": "Notes",
         "onboarding_done": "Onboarding done",
         "order_index": "Order index",
         "password": "Password",
+        "phase": "Phase",
+        "phase_since": "Phase since",
         "program_day_id": "Program day id",
         "program_id": "Program id",
         "program_set_id": "Program set id",
@@ -750,19 +762,20 @@
         "servings": "Servings",
         "set_number": "Set number",
         "sets": "Sets",
+        "sex": "Sex",
         "started_at": "Started at",
         "superset_group": "Superset group",
         "target_distance": "Target distance",
         "target_duration": "Target duration",
         "target_reps": "Target reps",
         "target_weight": "Target weight",
+        "thigh_cm": "Thigh cm",
         "timezone": "Timezone",
         "tracking_type": "Tracking type",
         "tz_offset_minutes": "Tz offset minutes",
+        "waist_cm": "Waist cm",
         "weight": "Weight",
-        "weight_unit": "Weight unit",
-        "friend_code": "Friend code",
-        "friend_id": "Friend id"
+        "weight_unit": "Weight unit"
       }
     },
     "network": {
@@ -2576,15 +2589,15 @@
     "keep": {
       "title": "What the server keeps",
       "account": "Your email, your name if you add one, and a hash of your password. Nobody can read your original password.",
-      "logs": "What you log: workouts, routines, notes, body weight, and the exercises and photos you add. If you logged food before, it is still stored.",
-      "settings": "Your settings, your targets, your answers when you created the account, your character, your friend code, your friends and requests, and the programs you are sent.",
+      "logs": "What you log: workouts, routines, notes, body weight, body measurements, and the exercises and photos you add. If you logged food before, it is still stored.",
+      "settings": "Your settings, your targets, your height, sex, year of birth and phase, your answers when you created the account, your character, your friend code, your friends and requests, and the programs you are sent.",
       "technical": "A technical log with your IP address, the time and what the app asked for. It is used to find faults."
     },
     "access": {
       "title": "Who can see it",
       "users": "Other users cannot see your logs. Only the friends you have accepted, or who accepted you, see the part listed here.",
       "friends": "A friend sees your name, your character with its level, XP and streak, the days you trained this week, your days, sets and volume over the last 30 days, and your heaviest set on the catalog exercises you both do.",
-      "friendsNever": "A friend never sees your email, body weight, food, notes, photos, or your workouts one by one.",
+      "friendsNever": "A friend never sees your email, body weight, measurements, food, notes, photos, or your workouts one by one.",
       "programs": "If you share a program, your friend gets a copy with its name, days, exercises, sets and rest, without your notes or weights. If they save it, that copy is theirs.",
       "requests": "Nobody can search for you. Whoever has your code can send you a request; they then see your name and you see theirs, and nothing else until you accept. You can change your code at any time.",
       "owner": "Whoever runs the server has access to the database and could see what you log, except your password."
@@ -2789,6 +2802,186 @@
       "sendLabel": "Send to {{name}}",
       "sent": "Sent",
       "failed": "Couldn't share the program"
+    }
+  },
+  "body": {
+    "title": "Body analysis",
+    "subtitle": "Calories, body fat and how your phase is going",
+    "loadFailed": "Couldn't load your body analysis",
+    "setup": {
+      "title": "Get more out of your weight",
+      "body": "Add your height and a few measurements. You'll see your calories, an estimate of your body fat and whether your bulk or cut is on track.",
+      "action": "Add my details"
+    },
+    "view": "See analysis",
+    "addSizes": "Add measurements",
+    "editProfile": "Edit my details",
+    "phase": {
+      "cut": "Cut",
+      "maintain": "Maintenance",
+      "bulk": "Bulk"
+    },
+    "phaseLine": "{{phase}} since {{date}}",
+    "calories": {
+      "title": "Your calories a day",
+      "cut": "Cut",
+      "maintain": "Maintain",
+      "bulk": "Bulk",
+      "unit": "kcal",
+      "basis": "Estimated from {{weight}} {{unit}}, {{height}} cm, {{age}} years and your activity. If your weight doesn't move as expected for 2 or 3 weeks, trust the scale over the formula.",
+      "protein": "Protein for your phase: about {{grams}} g a day.",
+      "needWeight": "Log your weight to see your calories.",
+      "outOfRange": "These figures can't be estimated for your age or weight.",
+      "noCut": "Your weight is already low for your height, so we don't suggest calories for a cut."
+    },
+    "fat": {
+      "title": "Estimated body fat",
+      "short": "About {{percent}}% body fat",
+      "value": "{{percent}}%",
+      "range": "Most likely between {{low}}% and {{high}}%",
+      "navy": "From your waist, neck and height (and hips for women), with the US Navy equation.",
+      "waistMale": "From your waist and height only. Add your neck for a better estimate.",
+      "waistFemale": "From your waist and height only. Add your neck and hips for a better estimate.",
+      "empty": "Measure your waist and neck to estimate it.",
+      "emptyFemale": "Measure your waist, neck and hips to estimate it.",
+      "note": "Treat it as a guide. What matters is how your measurements change, always taken the same way."
+    },
+    "review": {
+      "title": "How it's going",
+      "pace": "Per week",
+      "waist": "Waist",
+      "arm": "Arm",
+      "target": "Target: {{min}} to {{max}} {{unit}} a week",
+      "targetMaintain": "Target: no more than {{max}} {{unit}} a week up or down",
+      "addWaist": "Measure your waist every 2 weeks to know whether the change is fat or muscle.",
+      "more": "Eat about {{kcal}} kcal more a day and check again in 2 weeks.",
+      "less": "Eat about {{kcal}} kcal less a day and check again in 2 weeks.",
+      "floor": "Don't go under {{kcal}} kcal a day, about what your body spends at rest.",
+      "waiting": {
+        "title": "Still getting to know you",
+        "body": "To judge your phase we need at least {{weighIns}} weigh-ins across {{days}} days. Weigh yourself 2 or 3 times a week, in the morning."
+      },
+      "disclaimer": "These are estimates for healthy adults, not medical advice. If you're pregnant, have a health condition or have had an eating disorder, check with a professional first."
+    },
+    "verdict": {
+      "bulkGood": {
+        "title": "Your bulk is going well",
+        "body": "You're gaining at a pace that favors muscle over fat. Keep it up."
+      },
+      "bulkFast": {
+        "title": "You're gaining too fast",
+        "body": "Above this pace, most of the extra weight is usually fat, not more muscle."
+      },
+      "bulkFat": {
+        "title": "You're probably gaining more fat than muscle",
+        "body": "Your waist is growing about as much as it would if the weight were almost all fat. Slow the bulk down and train hard."
+      },
+      "bulkSlow": {
+        "title": "Your bulk isn't moving",
+        "body": "Your weight is barely going up, so you may be leaving muscle on the table."
+      },
+      "bulkLosing": {
+        "title": "You're losing weight on a bulk",
+        "body": "You're eating less than you spend."
+      },
+      "cutGood": {
+        "title": "Your cut is going well",
+        "body": "You're losing at a pace that helps you keep your muscle. Keep it up."
+      },
+      "cutFast": {
+        "title": "You're losing too fast",
+        "body": "At this pace you risk losing muscle along with the fat."
+      },
+      "cutMuscle": {
+        "title": "You may be losing muscle",
+        "body": "Your weight is dropping but your waist isn't. Keep lifting heavy, reach your protein and check that you measure the same way each time."
+      },
+      "cutRecomp": {
+        "title": "You're losing fat, even if the scale hides it",
+        "body": "Your weight has barely changed but your waist is smaller. Keep it up."
+      },
+      "cutSlow": {
+        "title": "Your cut has stalled",
+        "body": "Your weight is barely going down."
+      },
+      "cutGaining": {
+        "title": "You're gaining weight on a cut",
+        "body": "You're eating more than you spend."
+      },
+      "cutUnderweight": {
+        "title": "A cut isn't a good idea right now",
+        "body": "Your weight is low for your height. Move to maintenance or a bulk, and talk to a health professional if you're losing weight without meaning to."
+      },
+      "maintainGood": {
+        "title": "You're holding steady",
+        "body": "Your weight and waist are stable."
+      },
+      "maintainRecomp": {
+        "title": "You're getting leaner at the same weight",
+        "body": "Your waist is smaller and your weight is the same, a sign of less fat and more muscle."
+      },
+      "maintainFat": {
+        "title": "Your waist is growing",
+        "body": "Your weight is the same but your waist is up. Check your training and protein, and measure again in 2 weeks."
+      },
+      "maintainUp": {
+        "title": "Your weight is going up",
+        "body": "You're eating a little more than you spend."
+      },
+      "maintainDown": {
+        "title": "Your weight is going down",
+        "body": "You're eating a little less than you spend."
+      }
+    },
+    "history": {
+      "title": "Measurements",
+      "empty": "No measurements yet",
+      "item": "{{name}} {{value}} cm"
+    },
+    "size": {
+      "waist_cm": "Waist",
+      "neck_cm": "Neck",
+      "hip_cm": "Hips",
+      "arm_cm": "Arm",
+      "chest_cm": "Chest",
+      "thigh_cm": "Thigh"
+    },
+    "how": {
+      "waistMale": "At the navel, relaxed, after breathing out.",
+      "waistFemale": "At the narrowest part, relaxed, after breathing out.",
+      "neck_cm": "Just below the Adam's apple, without tightening the tape.",
+      "hip_cm": "Around the widest part of your glutes.",
+      "arm_cm": "Flexed, at the thickest point, always the same arm.",
+      "chest_cm": "At nipple height, after breathing out.",
+      "thigh_cm": "At the thickest point, always the same leg."
+    },
+    "form": {
+      "title": "Add measurements",
+      "editTitle": "Edit measurements",
+      "subtitle": "Fill in the ones you have. In the morning, every 2 weeks, is enough.",
+      "forFat": "For your body fat",
+      "forProgress": "For your progress",
+      "date": "Date",
+      "sameDay": "You already measured that day. What you enter here is added to it.",
+      "save": "Save measurements",
+      "saveFailed": "Couldn't save your measurements",
+      "range": "Enter a number from {{min}} to {{max}}",
+      "loadFailed": "Couldn't load those measurements",
+      "delete": "Delete measurements",
+      "deleteTitle": "Delete these measurements?",
+      "deleteMessage": "The ones from {{date}} will be deleted. This can't be undone.",
+      "deleteConfirm": "Delete",
+      "deleteFailed": "Couldn't delete the measurements"
+    },
+    "profile": {
+      "title": "My details",
+      "subtitle": "Used to estimate your calories and body fat. Your friends can't see them.",
+      "phase": "What are you doing now?",
+      "since": "Since when?",
+      "sinceHint": "If you started a while ago, pick that day so your progress counts from there.",
+      "save": "Save my details",
+      "saveFailed": "Couldn't save your details",
+      "sexHint": "The body-fat equations are different for men and women."
     }
   }
 }

@@ -38,6 +38,8 @@ func seedExportAccount(t *testing.T, conn *sql.DB, email, tag, unit string, tzOf
 	mustExec(t, conn, `INSERT INTO program_sets (program_exercise_id, set_number, target_reps, target_weight, suggested_weight, suggested_reps) VALUES (?, 1, 5, 135, 140, 5)`, pe)
 
 	mustExec(t, conn, `INSERT INTO weight_logs (user_id, weight, notes, logged_on) VALUES (?, 180.5, ?, '2026-03-01')`, uid, "wl-"+tag)
+	mustExec(t, conn, `INSERT INTO body_profiles VALUES (?, 180, 'male', 1990, 'light', 'cut', '2026-01-01')`, uid)
+	mustExec(t, conn, `INSERT INTO body_measurements (user_id, waist_cm, logged_at, logged_on) VALUES (?, 80.5, '2026-03-01', '2026-03-01')`, uid)
 	mustExec(t, conn, `INSERT INTO food_logs (user_id, name, calories, fiber, brand, logged_on) VALUES (?, ?, 250, 3, 'br', '2026-03-01')`, uid, "food-"+tag)
 	mustExec(t, conn, `INSERT INTO saved_foods (user_id, name, brand, fiber) VALUES (?, ?, 'br', 2)`, uid, "saved-"+tag)
 	mustExec(t, conn, `INSERT INTO active_sessions (user_id, data) VALUES (?, '{}')`, uid)
@@ -202,14 +204,14 @@ func TestExportJSONContent(t *testing.T) {
 	}
 }
 
-// The three tables written by column are checked against the schema, so a new column is
+// The tables written by column are checked against the schema, so a new column is
 // exported or this fails.
 func TestExportFlatTablesCarryEveryColumn(t *testing.T) {
 	conn := testDB(t)
 	s := NewExportStore(conn)
 	uid := seedExportAccount(t, conn, "a@x.com", "A", "lbs", 0)
 	doc, _ := exportJSON(t, s, uid)
-	for _, table := range []string{"weight_logs", "food_logs", "saved_foods"} {
+	for _, table := range []string{"weight_logs", "body_measurements", "food_logs", "saved_foods"} {
 		rows, err := conn.Query(`SELECT name FROM pragma_table_info(?)`, table)
 		if err != nil {
 			t.Fatal(err)

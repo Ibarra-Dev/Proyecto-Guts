@@ -667,6 +667,7 @@
         "CUSTOM_EXERCISE_LIMIT": "Puedes tener hasta {{limit}} ejercicios personalizados. Archiva uno para hacer sitio.",
         "INVALID_MERGE_TARGET": "Elige un ejercicio distinto para combinar.",
         "INVALID_EXPORT_FORMAT": "El formato debe ser json o csv.",
+        "NO_MEASUREMENTS": "Escribe al menos una medida.",
         "INVALID_DATE": "La fecha debe tener el formato AAAA-MM-DD.",
         "INVALID_LOGGED_ON": "La fecha del registro debe tener el formato AAAA-MM-DD.",
         "INVALID_FROM_DATE": "La fecha inicial debe tener el formato AAAA-MM-DD.",
@@ -719,14 +720,18 @@
       },
       "fields": {
         "accept": "Aceptadas",
+        "activity": "Actividad",
         "animal": "Animal",
+        "arm_cm": "Brazo",
         "barcode": "Código de barras",
+        "birth_year": "Año de nacimiento",
         "brand": "Marca",
         "calorie_target": "Objetivo de calorías",
         "calories": "Calorías",
         "carb_target": "Objetivo de carbohidratos",
         "carbs": "Carbohidratos",
         "category": "Categoría",
+        "chest_cm": "Pecho",
         "client_id": "Identificador del cliente",
         "consent": "Consentimiento",
         "current_password": "Contraseña actual",
@@ -748,7 +753,11 @@
         "fat": "Grasas",
         "fat_target": "Objetivo de grasas",
         "fiber": "Fibra",
+        "friend_code": "Código de amigo",
+        "friend_id": "Identificador de amigo",
         "goal": "Objetivo",
+        "height_cm": "Altura",
+        "hip_cm": "Cadera",
         "id": "Identificador",
         "image_url": "URL de la imagen",
         "instructions": "Instrucciones",
@@ -761,11 +770,14 @@
         "meal": "Comida",
         "muscle_group": "Grupo muscular",
         "name": "Nombre",
+        "neck_cm": "Cuello",
         "new_password": "Contraseña nueva",
         "notes": "Notas",
         "onboarding_done": "Onboarding completado",
         "order_index": "Orden",
         "password": "Contraseña",
+        "phase": "Etapa",
+        "phase_since": "Inicio de la etapa",
         "program_day_id": "Día del programa",
         "program_id": "Programa",
         "program_set_id": "Serie del programa",
@@ -782,19 +794,20 @@
         "servings": "Porciones",
         "set_number": "Número de serie",
         "sets": "Series",
+        "sex": "Sexo",
         "started_at": "Inicio",
         "superset_group": "Grupo de superserie",
         "target_distance": "Distancia objetivo",
         "target_duration": "Duración objetivo",
         "target_reps": "Repeticiones objetivo",
         "target_weight": "Peso objetivo",
+        "thigh_cm": "Muslo",
         "timezone": "Zona horaria",
         "tracking_type": "Tipo de seguimiento",
         "tz_offset_minutes": "Diferencia horaria",
+        "waist_cm": "Cintura",
         "weight": "Peso",
-        "weight_unit": "Unidad de peso",
-        "friend_code": "Código de amigo",
-        "friend_id": "Identificador de amigo"
+        "weight_unit": "Unidad de peso"
       }
     },
     "network": {
@@ -2671,15 +2684,15 @@
     "keep": {
       "title": "Qué guarda el servidor",
       "account": "Tu correo, tu nombre si lo pones y un hash de tu contraseña. Nadie puede leer tu contraseña original.",
-      "logs": "Lo que registras: entrenos, rutinas, notas, peso corporal, y los ejercicios y fotos que agregas. Si antes registraste comidas, siguen guardadas.",
-      "settings": "Tus ajustes, tus metas, lo que respondes al crear la cuenta, tu personaje, tu código de amigo, tus amigos y solicitudes, y los programas que te mandan.",
+      "logs": "Lo que registras: entrenos, rutinas, notas, peso corporal, medidas corporales, y los ejercicios y fotos que agregas. Si antes registraste comidas, siguen guardadas.",
+      "settings": "Tus ajustes, tus metas, tu altura, sexo, año de nacimiento y etapa, lo que respondes al crear la cuenta, tu personaje, tu código de amigo, tus amigos y solicitudes, y los programas que te mandan.",
       "technical": "Un registro técnico con tu dirección IP, la hora y lo que pidió la app. Sirve para encontrar fallas."
     },
     "access": {
       "title": "Quién puede verlos",
       "users": "Los demás usuarios no ven tus registros. Solo los amigos que aceptaste, o que te aceptaron, ven la parte que se indica aquí.",
       "friends": "Un amigo ve tu nombre, tu personaje con su nivel, XP y racha, los días que entrenaste esta semana, tus días, series y volumen de los últimos 30 días, y tu serie más pesada en los ejercicios del catálogo que hacen los dos.",
-      "friendsNever": "Un amigo nunca ve tu correo, peso corporal, comidas, notas, fotos ni tus entrenos uno por uno.",
+      "friendsNever": "Un amigo nunca ve tu correo, peso corporal, medidas, comidas, notas, fotos ni tus entrenos uno por uno.",
       "programs": "Si compartes un programa, tu amigo recibe una copia con el nombre, los días, ejercicios, series y descansos, sin tus notas ni tus pesos. Si la guarda, esa copia es suya.",
       "requests": "Nadie puede buscarte. Quien tenga tu código puede mandarte una solicitud; entonces ve tu nombre y tú el suyo, y nada más hasta que aceptes. Puedes cambiar tu código cuando quieras.",
       "owner": "Quien administra el servidor tiene acceso a la base de datos y podría ver lo que registras, menos tu contraseña."
@@ -2893,6 +2906,186 @@
       "sendLabel": "Enviar a {{name}}",
       "sent": "Enviado",
       "failed": "No se pudo compartir el programa"
+    }
+  },
+  "body": {
+    "title": "Análisis corporal",
+    "subtitle": "Calorías, grasa y cómo va tu etapa",
+    "loadFailed": "No se pudo cargar tu análisis corporal",
+    "setup": {
+      "title": "Aprovecha más tu peso",
+      "body": "Agrega tu altura y unas medidas. Verás tus calorías, una estimación de tu grasa y si tu volumen o definición va bien.",
+      "action": "Agregar mis datos"
+    },
+    "view": "Ver análisis",
+    "addSizes": "Agregar medidas",
+    "editProfile": "Editar mis datos",
+    "phase": {
+      "cut": "Definición",
+      "maintain": "Mantenimiento",
+      "bulk": "Volumen"
+    },
+    "phaseLine": "{{phase}} desde el {{date}}",
+    "calories": {
+      "title": "Tus calorías al día",
+      "cut": "Definición",
+      "maintain": "Mantener",
+      "bulk": "Volumen",
+      "unit": "kcal",
+      "basis": "Estimadas con {{weight}} {{unit}}, {{height}} cm, {{age}} años y tu actividad. Si en 2 o 3 semanas tu peso no se mueve como esperabas, hazle más caso a la báscula que a la fórmula.",
+      "protein": "Proteína para tu etapa: unos {{grams}} g al día.",
+      "needWeight": "Registra tu peso para ver tus calorías.",
+      "outOfRange": "No se pueden estimar estas cifras para tu edad o peso.",
+      "noCut": "Tu peso ya es bajo para tu altura, así que no sugerimos calorías de definición."
+    },
+    "fat": {
+      "title": "Grasa corporal estimada",
+      "short": "Grasa: aprox. {{percent}} %",
+      "value": "{{percent}} %",
+      "range": "Lo más probable es que esté entre {{low}} % y {{high}} %",
+      "navy": "Con tu cintura, cuello y altura (y cadera en mujeres), usando la ecuación de la Marina de EE. UU.",
+      "waistMale": "Solo con tu cintura y altura. Agrega tu cuello para afinarla.",
+      "waistFemale": "Solo con tu cintura y altura. Agrega tu cuello y cadera para afinarla.",
+      "empty": "Mide tu cintura y cuello para estimarla.",
+      "emptyFemale": "Mide tu cintura, cuello y cadera para estimarla.",
+      "note": "Tómala como guía. Lo que importa es cómo cambian tus medidas, siempre tomadas igual."
+    },
+    "review": {
+      "title": "Cómo vas",
+      "pace": "Por semana",
+      "waist": "Cintura",
+      "arm": "Brazo",
+      "target": "Meta: de {{min}} a {{max}} {{unit}} por semana",
+      "targetMaintain": "Meta: no subir ni bajar más de {{max}} {{unit}} por semana",
+      "addWaist": "Mide tu cintura cada 2 semanas para saber si el cambio es grasa o músculo.",
+      "more": "Come unas {{kcal}} kcal más al día y revisa de nuevo en 2 semanas.",
+      "less": "Come unas {{kcal}} kcal menos al día y revisa de nuevo en 2 semanas.",
+      "floor": "No bajes de {{kcal}} kcal al día, más o menos lo que tu cuerpo gasta en reposo.",
+      "waiting": {
+        "title": "Aún te estamos conociendo",
+        "body": "Para evaluar tu etapa necesitamos al menos {{weighIns}} pesajes a lo largo de {{days}} días. Pésate 2 o 3 veces por semana, por la mañana."
+      },
+      "disclaimer": "Son estimaciones para adultos sanos, no consejo médico. Si estás embarazada, tienes una condición de salud o has tenido un trastorno alimentario, consulta antes a un profesional."
+    },
+    "verdict": {
+      "bulkGood": {
+        "title": "Tu volumen va bien",
+        "body": "Subes a un ritmo que favorece más músculo que grasa. Sigue así."
+      },
+      "bulkFast": {
+        "title": "Estás subiendo muy rápido",
+        "body": "A más de este ritmo, casi todo el peso extra suele ser grasa y no más músculo."
+      },
+      "bulkFat": {
+        "title": "Probablemente ganas más grasa que músculo",
+        "body": "Tu cintura crece casi lo mismo que si todo el peso fuera grasa. Baja el ritmo del volumen y entrena fuerte."
+      },
+      "bulkSlow": {
+        "title": "Tu volumen no avanza",
+        "body": "Tu peso casi no sube, así que puedes estar dejando músculo en el camino."
+      },
+      "bulkLosing": {
+        "title": "Estás bajando de peso en volumen",
+        "body": "Comes menos de lo que gastas."
+      },
+      "cutGood": {
+        "title": "Tu definición va bien",
+        "body": "Bajas a un ritmo que ayuda a conservar tu músculo. Sigue así."
+      },
+      "cutFast": {
+        "title": "Estás bajando muy rápido",
+        "body": "A este ritmo te arriesgas a perder músculo junto con la grasa."
+      },
+      "cutMuscle": {
+        "title": "Puede que estés perdiendo músculo",
+        "body": "Tu peso baja, pero tu cintura no. Sigue entrenando pesado, llega a tu proteína y revisa que te midas siempre igual."
+      },
+      "cutRecomp": {
+        "title": "Estás perdiendo grasa, aunque la báscula no lo muestre",
+        "body": "Tu peso casi no cambió, pero tu cintura bajó. Sigue así."
+      },
+      "cutSlow": {
+        "title": "Tu definición se estancó",
+        "body": "Tu peso casi no baja."
+      },
+      "cutGaining": {
+        "title": "Estás subiendo de peso en definición",
+        "body": "Comes más de lo que gastas."
+      },
+      "cutUnderweight": {
+        "title": "Ahora no te conviene una definición",
+        "body": "Tu peso es bajo para tu altura. Pasa a mantenimiento o volumen, y habla con un profesional de la salud si bajas de peso sin querer."
+      },
+      "maintainGood": {
+        "title": "Te mantienes estable",
+        "body": "Tu peso y tu cintura siguen estables."
+      },
+      "maintainRecomp": {
+        "title": "Estás más definido con el mismo peso",
+        "body": "Tu cintura bajó y tu peso sigue igual, señal de menos grasa y más músculo."
+      },
+      "maintainFat": {
+        "title": "Tu cintura está creciendo",
+        "body": "Tu peso sigue igual, pero tu cintura subió. Revisa tu entreno y tu proteína, y mídete de nuevo en 2 semanas."
+      },
+      "maintainUp": {
+        "title": "Tu peso está subiendo",
+        "body": "Comes un poco más de lo que gastas."
+      },
+      "maintainDown": {
+        "title": "Tu peso está bajando",
+        "body": "Comes un poco menos de lo que gastas."
+      }
+    },
+    "history": {
+      "title": "Medidas",
+      "empty": "Aún no hay medidas",
+      "item": "{{name}} {{value}} cm"
+    },
+    "size": {
+      "waist_cm": "Cintura",
+      "neck_cm": "Cuello",
+      "hip_cm": "Cadera",
+      "arm_cm": "Brazo",
+      "chest_cm": "Pecho",
+      "thigh_cm": "Muslo"
+    },
+    "how": {
+      "waistMale": "A la altura del ombligo, sin meter panza, después de soltar el aire.",
+      "waistFemale": "En la parte más angosta, sin meter panza, después de soltar el aire.",
+      "neck_cm": "Justo debajo de la manzana de Adán, sin apretar la cinta.",
+      "hip_cm": "En la parte más ancha de los glúteos.",
+      "arm_cm": "Flexionado, en la parte más gruesa, siempre el mismo brazo.",
+      "chest_cm": "A la altura de los pezones, después de soltar el aire.",
+      "thigh_cm": "En la parte más gruesa, siempre la misma pierna."
+    },
+    "form": {
+      "title": "Agregar medidas",
+      "editTitle": "Editar medidas",
+      "subtitle": "Llena las que tengas. Con medirte cada 2 semanas, por la mañana, basta.",
+      "forFat": "Para tu grasa corporal",
+      "forProgress": "Para tu progreso",
+      "date": "Fecha",
+      "sameDay": "Ya te mediste ese día. Lo que escribas aquí se suma a esas medidas.",
+      "save": "Guardar medidas",
+      "saveFailed": "No se pudieron guardar tus medidas",
+      "range": "Escribe un número entre {{min}} y {{max}}",
+      "loadFailed": "No se pudieron cargar esas medidas",
+      "delete": "Eliminar medidas",
+      "deleteTitle": "¿Eliminar estas medidas?",
+      "deleteMessage": "Se borrarán las del {{date}}. No se puede deshacer.",
+      "deleteConfirm": "Eliminar",
+      "deleteFailed": "No se pudieron eliminar las medidas"
+    },
+    "profile": {
+      "title": "Mis datos",
+      "subtitle": "Sirven para estimar tus calorías y tu grasa. Tus amigos no los ven.",
+      "phase": "¿Qué estás haciendo ahora?",
+      "since": "¿Desde cuándo?",
+      "sinceHint": "Si empezaste hace tiempo, elige ese día para que tu avance cuente desde ahí.",
+      "save": "Guardar mis datos",
+      "saveFailed": "No se pudieron guardar tus datos",
+      "sexHint": "Las ecuaciones de grasa son distintas para hombres y mujeres."
     }
   }
 }

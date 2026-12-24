@@ -49,7 +49,7 @@ var publicRoutes = map[string]string{
 // tenantSeed is one account's rows, by the id each route addresses.
 type tenantSeed struct {
 	token, email, marker                          string
-	workout, weight, food, saved                  int64
+	workout, weight, food, saved, measurement     int64
 	clientIDs                                     map[string]string // kind -> the client_id its row was created under
 	friendship, share                             int64             // with a third account, which sent the share
 	exercise, exerciseB, program, day, programSet int64             // exercise: custom; exerciseB: a second custom one (merge target)
@@ -72,6 +72,10 @@ type allowlisted struct {
 	skip   bool // never called: needs the network, or only touches the caller's own login
 }
 
+func bodyProfileBody(height float64) map[string]any {
+	return map[string]any{"height_cm": height, "sex": "female", "birth_year": 1990, "activity": "light", "phase": "cut", "phase_since": "2026-01-01"}
+}
+
 func tenantRoutes() map[string]tenantRoute {
 	workout := func(s *tenantSeed, cat int64) any { return workoutBody("hijack", cat) }
 	program := func(s *tenantSeed, cat int64) any { return programBody("hijack", cat) }
@@ -84,6 +88,9 @@ func tenantRoutes() map[string]tenantRoute {
 		"GET /api/v1/weight/:id":    {res: "weight", want: 404},
 		"PATCH /api/v1/weight/:id":  {res: "weight", body: func(*tenantSeed, int64) any { return map[string]any{"weight": 1.5, "notes": "hijack"} }, want: 404},
 		"DELETE /api/v1/weight/:id": {res: "weight", want: 404},
+
+		"PATCH /api/v1/body/measurements/:id":  {res: "measurement", body: func(*tenantSeed, int64) any { return map[string]any{"waist_cm": 80} }, want: 404},
+		"DELETE /api/v1/body/measurements/:id": {res: "measurement", want: 404},
 
 		"GET /api/v1/food/:id":          {res: "food", want: 404},
 		"PATCH /api/v1/food/:id":        {res: "food", body: food, want: 404},
@@ -135,6 +142,10 @@ func allowlist() map[string]allowlisted {
 		"GET /api/v1/weight":             {reason: forCaller},
 		"POST /api/v1/weight":            {reason: forCaller, body: func(int64) any { return map[string]any{"weight": 181, "notes": tenantBMarker + " extra"} }},
 		"GET /api/v1/weight/stats":       {reason: forCaller},
+		"GET /api/v1/body/profile":       {reason: forCaller},
+		"PUT /api/v1/body/profile":       {reason: forCaller, body: func(int64) any { return bodyProfileBody(180) }},
+		"GET /api/v1/body/measurements":  {reason: forCaller},
+		"POST /api/v1/body/measurements": {reason: forCaller, body: func(int64) any { return map[string]any{"waist_cm": 80} }},
 		"GET /api/v1/stats/year":         {reason: forCaller},
 		"GET /api/v1/stats/progress":     {reason: forCaller},
 		"GET /api/v1/character":          {reason: forCaller},
@@ -286,7 +297,7 @@ var (
 
 // sentinelPattern matches a sentinel as a whole number in JSON, so a digit run inside a
 // timestamp or an id does not count.
-var sentinelPattern = regexp.MustCompile(`(^|[^0-9.])(311\.7|7313|413\.1|3131|5431)([^0-9]|$)`)
+var sentinelPattern = regexp.MustCompile(`(^|[^0-9.])(311\.7|187\.3|143\.9|7313|413\.1|3131|5431)([^0-9]|$)`)
 
 func (a *api) seedTenant(email, marker string, catalog int64, n tenantNumbers) *tenantSeed {
 	a.t.Helper()
@@ -311,6 +322,17 @@ func (a *api) seedTenant(email, marker string, catalog int64, n tenantNumbers) *
 	// a second workout through the catalog exercise so the history routes have rows too
 	a.create(token, "/workouts", numberedWorkout(marker+" catalog workout", catalog, n))
 	s.weight, _ = a.create(token, "/weight", clientID("weight", map[string]any{"weight": n.weight, "notes": marker + " weight"}))
+	// A's height and waist are sentinels too (sentinelPattern).
+	a.mustOK("PUT", "/body/profile", token, bodyProfileBody(map[bool]float64{true: 187.3, false: 170}[marker == tenantAMarker]))
+	if code, raw := a.callJSON("POST", apiPrefix+"/body/measurements", token, map[string]any{"waist_cm": map[bool]float64{true: 143.9, false: 85}[marker == tenantAMarker]}); code != http.StatusOK {
+		a.t.Fatalf("seed measurements = %d %s", code, raw)
+	} else {
+		var out struct{ Data struct{ ID int64 } }
+		if err := json.Unmarshal(raw, &out); err != nil {
+			a.t.Fatal(err)
+		}
+		s.measurement = out.Data.ID
+	}
 	food := foodBody(marker + " food")
 	food["calories"] = n.calories
 	s.food, _ = a.create(token, "/food", clientID("food", food))
@@ -344,6 +366,8 @@ func (s *tenantSeed) id(res string) int64 {
 		return s.workout
 	case "weight":
 		return s.weight
+	case "measurement":
+		return s.measurement
 	case "food":
 		return s.food
 	case "saved":
@@ -369,7 +393,7 @@ func substitute(pattern string, id int64) string {
 func (a *api) snapshot(s *tenantSeed, catalog int64) map[string]string {
 	a.t.Helper()
 	paths := []string{
-		"/me", "/settings", "/workouts", "/weight", "/weight/stats", "/food", "/food/stats", "/food/history",
+		"/me", "/settings", "/workouts", "/weight", "/weight/stats", "/body/profile", "/body/measurements", "/food", "/food/stats", "/food/history",
 		"/food/saved", "/programs", "/active-session", "/exercises?mine=true", "/friends",
 		fmt.Sprintf("/exercises/%d", catalog),
 		fmt.Sprintf("/workouts/%d", s.workout), fmt.Sprintf("/weight/%d", s.weight), fmt.Sprintf("/food/%d", s.food),

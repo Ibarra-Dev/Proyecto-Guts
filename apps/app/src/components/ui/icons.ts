@@ -86,6 +86,7 @@ export { default as RefreshCw } from 'lucide-react-native/dist/esm/icons/refresh
 export { default as Route } from 'lucide-react-native/dist/esm/icons/route'
 export { default as Repeat } from 'lucide-react-native/dist/esm/icons/repeat'
 export { default as RotateCcw } from 'lucide-react-native/dist/esm/icons/rotate-ccw'
+export { default as Ruler } from 'lucide-react-native/dist/esm/icons/ruler'
 export { default as Scale } from 'lucide-react-native/dist/esm/icons/scale'
 export { default as Scan } from 'lucide-react-native/dist/esm/icons/scan'
 export { default as Search } from 'lucide-react-native/dist/esm/icons/search'

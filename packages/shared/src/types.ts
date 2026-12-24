@@ -171,6 +171,30 @@ export interface WeightLog {
   created_at?: string
 }
 
+export type BodyPhase = 'cut' | 'maintain' | 'bulk'
+
+/** What the calorie and body-fat estimates need besides weight. height_cm is 0 until it is filled in. */
+export interface BodyProfile {
+  height_cm: number
+  sex: 'male' | 'female'
+  birth_year: number
+  activity: 'sedentary' | 'light' | 'moderate' | 'high'
+  phase: BodyPhase
+  /** The day the phase began, YYYY-MM-DD. */
+  phase_since: string
+}
+
+export type BodySize = 'waist_cm' | 'neck_cm' | 'hip_cm' | 'arm_cm' | 'chest_cm' | 'thigh_cm'
+/** Tape measurements in centimetres; null or absent is one that was not taken. */
+export type BodySizes = Partial<Record<BodySize, number | null>>
+
+export interface BodyMeasurement extends BodySizes {
+  id: number
+  logged_at: string
+  /** One entry a day. */
+  logged_on: string
+}
+
 export interface FoodLog {
   id: number
   user_id?: number

@@ -76,6 +76,7 @@ func runDeleteAccount(args []string) int {
 	fmt.Printf("  %-16s %d\n", "workout sets", d.Sets)
 	fmt.Printf("  %-16s %d\n", "food logs", d.FoodLogs)
 	fmt.Printf("  %-16s %d\n", "weight logs", d.WeightLogs)
+	fmt.Printf("  %-16s %d\n", "measurements", d.Measurements)
 	fmt.Printf("  %-16s %d\n", "programs", d.Programs)
 	fmt.Printf("  %-16s %d\n", "saved foods", d.SavedFoods)
 	fmt.Printf("  %-16s %d\n", "active sessions", d.ActiveSessions)
