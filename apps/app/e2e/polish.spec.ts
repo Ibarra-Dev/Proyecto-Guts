@@ -156,6 +156,7 @@ test.describe('Route walk, signed in', () => {
     ['nutrition-log', () => '/nutrition/log'],
     ['nutrition-entry', () => `/nutrition/${ids.food}`],
     ['weight', () => '/weight'],
+    ['progress', () => '/progress'],
     ['weight-entry', () => `/weight/${ids.weight}`],
     ['settings', () => '/settings'],
     ['settings-name', () => '/settings/name'],

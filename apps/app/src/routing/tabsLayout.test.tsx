@@ -29,6 +29,7 @@ const routes = {
   '(tabs)/programs/index': () => <Text>PROGRAMS</Text>,
   '(tabs)/nutrition/index': () => <Text>NUTRITION</Text>,
   '(tabs)/weight/index': () => <Text>WEIGHT</Text>,
+  '(tabs)/progress': () => <Text>PROGRESS</Text>,
   '(tabs)/settings/index': () => <Text>SETTINGS</Text>,
 }
 
@@ -39,7 +40,7 @@ it('keeps the bottom tabs on native at a desktop width', async () => {
   await renderRouter(routes, { initialUrl: '/' })
 
   expect(screen.getByText('HOME')).toBeTruthy()
-  for (const label of ['Home', 'Workouts', 'Programs', 'Weight']) {
+  for (const label of ['Home', 'Workouts', 'Programs', 'Weight', 'Progress']) {
     expect(screen.getByLabelText(new RegExp(`^${label}, tab`))).toBeTruthy()
   }
   expect(screen.queryByLabelText(/^Nutrition/)).toBeNull()

@@ -1078,6 +1078,13 @@ describe('getLocale adds locale to the endpoints that answer in the reader langu
     expect(seen[0].params).toEqual({ year: 2026, locale: 'es' })
   })
 
+  it('sends locale on the progress history', async () => {
+    const { client, seen } = localizedClient(() => 'es')
+    await client.statsAPI.progress()
+    expect(seen[0].url).toBe('/stats/progress')
+    expect(seen[0].params).toEqual({ locale: 'es' })
+  })
+
   // A request nothing localizes keeps its URL: a proxy, a cache key or an e2e route that
   // matches on it must not start missing because a language was chosen.
   it('leaves every other endpoint alone', async () => {

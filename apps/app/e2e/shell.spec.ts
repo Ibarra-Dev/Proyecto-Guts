@@ -29,7 +29,7 @@ for (const width of [390, 768, 1024, 1280, 1920]) {
     if (wide) {
       await expect(sidebar(page)).toBeVisible()
       await expect(page.getByRole('tablist')).toHaveCount(0)
-      await expect(nav(page).getByRole('link')).toHaveCount(NUTRITION ? 5 : 4)
+      await expect(nav(page).getByRole('link')).toHaveCount(NUTRITION ? 6 : 5)
       expect(box.x).toBeLessThan(40)
       const main = (await page.getByRole('main').boundingBox())!
       expect(main.x).toBeGreaterThanOrEqual(240)
@@ -57,7 +57,7 @@ test.describe('the sidebar', () => {
   })
 
   test('items are links with an href, and the current one is marked', async ({ page }) => {
-    const expected = [['Home', '/'], ['Workouts', '/workouts'], ['Programs', '/programs'], ...(NUTRITION ? [['Nutrition', '/nutrition']] : []), ['Weight', '/weight']]
+    const expected = [['Home', '/'], ['Workouts', '/workouts'], ['Programs', '/programs'], ...(NUTRITION ? [['Nutrition', '/nutrition']] : []), ['Weight', '/weight'], ['Progress', '/progress']]
     for (const [name, href] of expected) {
       await expect(navLink(page, name)).toHaveAttribute('href', href)
     }

@@ -2362,6 +2362,7 @@
     "programs": "Programas",
     "nutrition": "Nutrición",
     "weight": "Peso",
+    "progress": "Progreso",
     "onboarding": "Bienvenida",
     "primary": "Principal",
     "skipToContent": "Saltar al contenido",
@@ -2693,6 +2694,88 @@
       "title": "Cambios y dudas",
       "changes": "Si esta política cambia, la nueva versión aparecerá aquí con otra fecha.",
       "ask": "Si tienes dudas o no puedes entrar a tu cuenta, habla con la persona que te invitó a {{app}}."
+    }
+  },
+  "progress": {
+    "title": "Progreso",
+    "subtitle": "Tu entrenamiento a lo largo del tiempo",
+    "loadFailed": "No se pudo cargar tu progreso",
+    "empty": {
+      "title": "Tu progreso empieza aquí",
+      "hint": "Termina un entrenamiento y aparecerá en esta página: cómo vas, qué entrenas más y el rango de cada músculo.",
+      "start": "Empezar un entrenamiento"
+    },
+    "rangeLabel": "Periodo",
+    "range": {
+      "4w": "4 sem",
+      "3m": "3 meses",
+      "1y": "1 año",
+      "all": "Todo"
+    },
+    "trend": {
+      "title": "Cómo vas",
+      "volume": "Volumen",
+      "sets": "Series",
+      "workouts": "Entrenos",
+      "minutes": "Tiempo",
+      "lifted": "{{unit}} levantados",
+      "setsUnit_one": "serie de trabajo",
+      "setsUnit_many": "series de trabajo",
+      "setsUnit_other": "series de trabajo",
+      "workoutsUnit_one": "entrenamiento",
+      "workoutsUnit_many": "entrenamientos",
+      "workoutsUnit_other": "entrenamientos",
+      "minutesUnit": "entrenando",
+      "before": "A estas alturas del periodo anterior: {{value}}",
+      "none": "Sin entrenamientos en este periodo",
+      "week": "Semana del {{date}}",
+      "tooltip": "{{value}} {{unit}}"
+    },
+    "hours": "{{h}} h {{m}} min",
+    "most": {
+      "title": "Lo que más entrenas",
+      "muscles": "Músculos",
+      "exercises": "Ejercicios",
+      "sets_one": "{{n}} serie · {{percent}}%",
+      "sets_many": "{{n}} de series · {{percent}}%",
+      "sets_other": "{{n}} series · {{percent}}%",
+      "hint": "Series de trabajo. Cada una cuenta para el músculo principal del ejercicio.",
+      "cardioOnly": "Solo cardio en este periodo. Míralo en Ejercicios."
+    },
+    "ranks": {
+      "title": "Tu mapa muscular",
+      "hint": "Los rangos suben con tus propias series, sumadas desde tu primer entrenamiento.",
+      "iron": "Hierro",
+      "bronze": "Bronce",
+      "silver": "Plata",
+      "gold": "Oro",
+      "platinum": "Platino",
+      "diamond": "Diamante",
+      "from": "{{rank}}, desde {{n}}",
+      "setsFrom": "Series para cada rango",
+      "sets_one": "{{n}} serie",
+      "sets_many": "{{n}} de series",
+      "sets_other": "{{n}} series",
+      "missing_one": "{{n}} serie para {{rank}}",
+      "missing_many": "{{n}} de series para {{rank}}",
+      "missing_other": "{{n}} series para {{rank}}",
+      "top": "Rango máximo",
+      "untrained": "Aún sin entrenar: {{muscles}}",
+      "showAll": "Ver todos los músculos",
+      "showLess": "Ver menos",
+      "none": "Entrena cualquier músculo y se encenderá aquí."
+    },
+    "timeline": {
+      "title": "Tu línea del tiempo",
+      "first": "Tu primer entrenamiento",
+      "milestone": "Entrenamiento número {{n}}",
+      "record": "{{name}}: {{before}} → {{best}} {{unit}}",
+      "recordLabel": "Récord, {{name}}: de {{before}} a {{best}} {{unit}}",
+      "waiting": "Sin subir todavía",
+      "more": "Ver más",
+      "moreRecords_one": "+{{count}} récord más",
+      "moreRecords_many": "+{{count}} de récords más",
+      "moreRecords_other": "+{{count}} récords más"
     }
   }
 }

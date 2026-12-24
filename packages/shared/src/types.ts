@@ -645,6 +645,34 @@ export interface YearReview {
   records: { count: number; top: YearReviewRecord[] }
 }
 
+// The whole training history, one small row per workout, oldest first (GET /stats/progress).
+export interface ProgressRecord {
+  before_lbs: number
+  best_lbs: number
+}
+
+export interface ProgressSession {
+  id: number
+  name: string
+  started_at: string
+  /** The workout's own local day, YYYY-MM-DD. */
+  day: string
+  duration_seconds: number
+  exercises: { exercise_id: number; sets: number; volume_lbs: number; record?: ProgressRecord }[]
+}
+
+export interface ProgressExercise {
+  id: number
+  name: string
+  muscle_group: string
+  tracking_type: string
+}
+
+export interface ProgressStats {
+  sessions: ProgressSession[]
+  exercises: ProgressExercise[]
+}
+
 // Workout CSV import. The server answers a preview for the file as parsed, then an import for
 // the same file with the person's choices.
 export interface ImportNewExercise {

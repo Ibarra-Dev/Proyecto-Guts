@@ -5,11 +5,11 @@ import { useCurrentServerUrl, usePendingUploads } from '../../lib/pendingUploads
 const without = (entries: OutboxEntry[], others: OutboxEntry[]) => entries.filter((e) => !others.some((o) => o.client_id === e.client_id))
 const instant = (at: unknown) => Date.parse(String(at ?? ''))
 
-// The finished workouts Home counts beside the server's list: the ones waiting to upload. One that
+// The finished workouts Home and Progress count beside the server's list: the ones waiting to upload. One that
 // leaves the queue is still counted until `reload` has brought the list it is now in; when that read
 // fails it stays counted, because the workout was done. One the server has while its answer was lost
 // is in both places and is left out here. Responses carry no client_id, so the start tells.
-export function useQueuedWorkouts(listed: Workout[], reload: () => Promise<void>): OutboxEntry[] {
+export function useQueuedWorkouts(listed: Pick<Workout, 'started_at'>[], reload: () => Promise<void>): OutboxEntry[] {
   const serverUrl = useCurrentServerUrl()
   const uploads = usePendingUploads()
   const pending = useMemo(() => uploads.filter((e) => e.server_url === serverUrl), [uploads, serverUrl])

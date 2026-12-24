@@ -30,6 +30,7 @@ async function keepEssentials(account: string, first: boolean): Promise<boolean>
   await quietly(client.weightAPI.stats())
   if (NUTRITION) await quietly(client.savedFoodsAPI.list())
   await quietly(client.characterAPI.get())
+  await quietly(client.statsAPI.progress())
 
   const mark = `${account}|${i18n.resolvedLanguage}`
   const [last, at] = (await storage.get(CATALOG_KEY))?.split('#') ?? []

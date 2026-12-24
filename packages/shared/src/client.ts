@@ -260,10 +260,10 @@ export const outboxVerdict = (err: any): OutboxVerdict => {
 // reads/writes and the base-URL resolution go through `storage`, so the same code
 // runs on web (localStorage) and mobile (SecureStore/AsyncStorage).
 // The endpoints whose answers hold text in the reader's language: exercise names, the
-// names inside workouts, programs and the year recap, and Open Food Facts product names. Listing them
+// names inside workouts, programs, the year recap and the progress history, and Open Food Facts product names. Listing them
 // here keeps `locale` off every other request, so a URL a test or proxy matches on is
 // the one the API method wrote.
-const LOCALIZED_PATH = /^\/(exercises|workouts|programs|stats\/year|food\/(search|barcode))(\/|$)/
+const LOCALIZED_PATH = /^\/(exercises|workouts|programs|stats\/(year|progress)|food\/(search|barcode))(\/|$)/
 
 export function createClient(
   storage: StorageAdapter,
@@ -711,6 +711,7 @@ export function createClient(
   const statsAPI = {
     year: (year?: number) =>
       api.get<{ data: types.YearReview }>('/stats/year', { params: year === undefined ? undefined : { year } }).then(unwrap),
+    progress: () => api.get<{ data: types.ProgressStats }>('/stats/progress').then(unwrap),
   }
 
   const characterAPI = {

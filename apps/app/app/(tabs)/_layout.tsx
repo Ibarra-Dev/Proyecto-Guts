@@ -1,7 +1,7 @@
 import { Platform, View } from 'react-native'
 import { Tabs } from 'expo-router'
 import { BottomTabBar } from 'expo-router/js-tabs'
-import { House, Dumbbell, BookOpen, Apple, Scale } from '../../src/components/ui/icons'
+import { House, Dumbbell, BookOpen, Apple, Scale, TrendingUp } from '../../src/components/ui/icons'
 import { palette, useTranslation } from '@lyftr/shared'
 import { useTheme } from '../../src/theme/useTheme'
 import { useBreakpoint } from '../../src/lib/useBreakpoint'
@@ -70,6 +70,10 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="weight"
         options={{ title: t('nav.weight'), tabBarIcon: ({ color, size }) => <Scale color={color} size={size} /> }}
+      />
+      <Tabs.Screen
+        name="progress"
+        options={{ title: t('nav.progress'), tabBarIcon: ({ color, size }) => <TrendingUp color={color} size={size} /> }}
       />
       {/* Settings lives off the footer now — reached via the avatar in the Home header.
           Not href:null: since SDK 58 that hides the tab and makes its route unreachable, so the

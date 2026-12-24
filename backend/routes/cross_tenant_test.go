@@ -128,6 +128,7 @@ func allowlist() map[string]allowlisted {
 		"POST /api/v1/weight":            {reason: forCaller, body: func(int64) any { return map[string]any{"weight": 181, "notes": tenantBMarker + " extra"} }},
 		"GET /api/v1/weight/stats":       {reason: forCaller},
 		"GET /api/v1/stats/year":         {reason: forCaller},
+		"GET /api/v1/stats/progress":     {reason: forCaller},
 		"GET /api/v1/character":          {reason: forCaller},
 		"PUT /api/v1/character":          {reason: forCaller, body: func(int64) any { return map[string]any{"animal": "lobito"} }},
 		"GET /api/v1/food":               {reason: forCaller},
@@ -396,7 +397,7 @@ func leaks(body []byte) []string {
 	return found
 }
 
-var volatileField = regexp.MustCompile(`"(id|user_id|exercise_id|created_at|updated_at|logged_at)":("[^"]*"|[0-9]+)`)
+var volatileField = regexp.MustCompile(`"(id|user_id|exercise_id|created_at|updated_at|logged_at|started_at)":("[^"]*"|[0-9]+)`)
 
 // stripVolatile blanks the fields that differ between two accounts seeded alike: ids and the
 // moments rows were written.
@@ -461,7 +462,7 @@ func TestNoRouteServesAnotherUsersRows(t *testing.T) {
 
 	t.Run("B's aggregates equal an identically seeded account's and hold none of A's numbers (before any write by B)", func(t *testing.T) {
 		C := a.seedTenant("tenant-c@example.com", tenantBMarker, catalog, ordinaryNumbers)
-		for _, p := range []string{"/weight/stats", "/food/stats", "/food/history", "/stats/year", "/weight", "/food", "/food/saved"} {
+		for _, p := range []string{"/weight/stats", "/food/stats", "/food/history", "/stats/year", "/stats/progress", "/weight", "/food", "/food/saved"} {
 			bCode, bRaw := a.callJSON("GET", apiPrefix+p, B.token, nil)
 			cCode, cRaw := a.callJSON("GET", apiPrefix+p, C.token, nil)
 			if found := leaks(bRaw); len(found) > 0 {
@@ -471,7 +472,7 @@ func TestNoRouteServesAnotherUsersRows(t *testing.T) {
 				t.Errorf("GET %s differs between B and an identically seeded account:\nB: %d %s\nC: %d %s", p, bCode, bRaw, cCode, cRaw)
 			}
 		}
-		for _, p := range []string{"/weight/stats", "/food/stats", "/food/history", "/stats/year"} {
+		for _, p := range []string{"/weight/stats", "/food/stats", "/food/history", "/stats/year", "/stats/progress"} {
 			if code, raw := a.callJSON("GET", apiPrefix+p, A.token, nil); code != http.StatusOK || !sentinelPattern.Match(raw) {
 				t.Logf("note: A's own %s holds no sentinel (%d), so only the comparison with C guards it", p, code)
 			}

@@ -2277,6 +2277,7 @@
     "programs": "Programs",
     "nutrition": "Nutrition",
     "weight": "Weight",
+    "progress": "Progress",
     "onboarding": "Welcome",
     "primary": "Primary",
     "skipToContent": "Skip to content",
@@ -2598,6 +2599,82 @@
       "title": "Changes and questions",
       "changes": "If this policy changes, the new version will appear here with a new date.",
       "ask": "If you have questions or cannot get into your account, talk to the person who invited you to {{app}}."
+    }
+  },
+  "progress": {
+    "title": "Progress",
+    "subtitle": "Your training over time",
+    "loadFailed": "Couldn't load your progress",
+    "empty": {
+      "title": "Your progress starts here",
+      "hint": "Finish a workout and it shows up on this page: how you're doing, what you train most and your muscle ranks.",
+      "start": "Start a workout"
+    },
+    "rangeLabel": "Period",
+    "range": {
+      "4w": "4 wk",
+      "3m": "3 months",
+      "1y": "1 year",
+      "all": "All"
+    },
+    "trend": {
+      "title": "How you're doing",
+      "volume": "Volume",
+      "sets": "Sets",
+      "workouts": "Workouts",
+      "minutes": "Time",
+      "lifted": "{{unit}} lifted",
+      "setsUnit_one": "working set",
+      "setsUnit_other": "working sets",
+      "workoutsUnit_one": "workout",
+      "workoutsUnit_other": "workouts",
+      "minutesUnit": "training",
+      "before": "By this point in the period before: {{value}}",
+      "none": "No workouts in this period",
+      "week": "Week of {{date}}",
+      "tooltip": "{{value}} {{unit}}"
+    },
+    "hours": "{{h}}h {{m}}m",
+    "most": {
+      "title": "What you train most",
+      "muscles": "Muscles",
+      "exercises": "Exercises",
+      "sets_one": "{{n}} set · {{percent}}%",
+      "sets_other": "{{n}} sets · {{percent}}%",
+      "hint": "Working sets. Each one counts for the exercise's main muscle.",
+      "cardioOnly": "Only cardio in this period. See it under Exercises."
+    },
+    "ranks": {
+      "title": "Your muscle map",
+      "hint": "Ranks go up with your own sets, added up since your first workout.",
+      "iron": "Iron",
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum",
+      "diamond": "Diamond",
+      "from": "{{rank}}, from {{n}}",
+      "setsFrom": "Sets for each rank",
+      "sets_one": "{{n}} set",
+      "sets_other": "{{n}} sets",
+      "missing_one": "{{n}} set to {{rank}}",
+      "missing_other": "{{n}} sets to {{rank}}",
+      "top": "Top rank",
+      "untrained": "Not trained yet: {{muscles}}",
+      "showAll": "Show all muscles",
+      "showLess": "Show fewer",
+      "none": "Train any muscle and it lights up here."
+    },
+    "timeline": {
+      "title": "Your timeline",
+      "first": "Your first workout",
+      "milestone": "Workout number {{n}}",
+      "record": "{{name}}: {{before}} → {{best}} {{unit}}",
+      "recordLabel": "Record, {{name}}: from {{before}} to {{best}} {{unit}}",
+      "waiting": "Waiting to upload",
+      "more": "Show more",
+      "moreRecords_one": "+{{count}} more record",
+      "moreRecords_other": "+{{count}} more records"
     }
   }
 }
