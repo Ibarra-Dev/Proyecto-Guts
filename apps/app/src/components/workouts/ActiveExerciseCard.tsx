@@ -2,7 +2,7 @@ import { memo, useRef, useState, type ComponentRef, type RefObject } from 'react
 import { Platform, Pressable, Text, TextInput, View, type LayoutChangeEvent } from 'react-native'
 import { router, type Href } from 'expo-router'
 import { CheckCircle2, ChevronLeft, ChevronRight, Flag, Link2, Plus, Sparkles, Trash2, Unlink2, X } from '../ui/icons'
-import { addDrop, canAddDrop, displayToLbs, displayWeight, exerciseDone, exerciseSteps, formatDuration, formatRpe, metersToDisplay, needsWeight, paceLabel, setInputs, setOrdinals, setProgress, trackingTypeOf, useTranslation, type ActiveSessionExercise, type SetDrop, type SetUpdateField } from '@lyftr/shared'
+import { addDrop, canAddDrop, displayToLbs, displayWeight, exerciseDone, exerciseSteps, formatDuration, formatRir, metersToDisplay, needsWeight, paceLabel, setInputs, setOrdinals, setProgress, trackingTypeOf, useTranslation, type ActiveSessionExercise, type SetDrop, type SetUpdateField } from '@lyftr/shared'
 import { AppText, Menu, KEYBOARD_DONE_ID, type MenuItem } from '../ui'
 import { Icon } from '../ui/Icon'
 import { TOUCH_MIN, WEB_BUTTON, interactive, touchTarget } from '../ui/interaction'
@@ -208,7 +208,7 @@ function ActiveExerciseCardBase({
           const labelArgs = { set: setOrdinalInline(t, ord), name: ex.exercise.name }
           const caption = [
             type === 'distance_time' ? paceLabel(set.distance ?? 0, set.duration ?? 0, wUnit) : '',
-            set.rpe ? t('workouts.set.rpeValue', { value: formatRpe(set.rpe) }) : '',
+            set.rpe ? t('workouts.set.rirValue', { value: formatRir(set.rpe) }) : '',
           ].filter(Boolean).join(' · ')
           return (
             <View

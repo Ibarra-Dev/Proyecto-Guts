@@ -389,9 +389,9 @@ describe('ActiveExerciseCard set options', () => {
     expect(screen.queryByLabelText('Remove set')).toBeNull()
   })
 
-  it('shows the RPE under the row only when set', async () => {
+  it('shows the RIR under the row only when set', async () => {
     await i18n.changeLanguage('en')
     await render(card())
-    expect(screen.getAllByText('RPE 8.5')).toHaveLength(1)
+    expect(screen.getAllByText('RIR 1.5')).toHaveLength(1)
   })
 })

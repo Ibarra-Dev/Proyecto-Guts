@@ -183,11 +183,15 @@ export function setOrdinals(sets: { is_warmup?: boolean }[]): { warmup: boolean;
   return sets.map((s) => (s.is_warmup ? { warmup: true, ordinal: ++warmups } : { warmup: false, ordinal: ++working }))
 }
 
-// RPE as the app offers it: 6 to 10 in half steps. A stored value outside this still shows.
-export const RPE_CHOICES: readonly number[] = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
+// Effort is stored as RPE and shown as RIR, reps in reserve (10 - RPE). An RPE of 0 is unset, but a
+// RIR of 0 is a real answer (failure), so nothing outside formatRir holds a RIR value.
+// The stored RPEs the app offers, in the order shown: RIR 0 to 4 in half steps. A stored value
+// outside this still shows.
+export const RPE_CHOICES: readonly number[] = [10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6]
 
-// An RPE in the reader's notation (8.5 / 8,5). 0 or absent is unset: empty.
-export const formatRpe = (n: number | null | undefined): string => (n ? formatNumber(n, { decimals: 1 }) : '')
+// A stored RPE as RIR in the reader's notation (8.5 -> 1.5 / 1,5). 0 or absent is unset: empty.
+export const formatRir = (rpe: number | null | undefined): string =>
+  rpe ? formatNumber(Math.max(0, 10 - rpe), { decimals: 1 }) : ''
 
 // One value per exercise, 0..1: the share of its working sets completed (all of its sets when it
 // has only warm-ups). An exercise with no sets is 0, never NaN. Gym Mode draws one progress

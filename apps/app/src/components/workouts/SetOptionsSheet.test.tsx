@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { i18n } from '@lyftr/shared'
 import { SHEET_CLOSE_MAX_MS } from '../ui/Sheet'
-import { RpeChips } from './RpeChips'
+import { RirChips } from './RirChips'
 import { SetOptionsButton, SetOptionsSheet } from './SetOptionsSheet'
 
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)
@@ -17,34 +17,34 @@ jest.mock('react-native-safe-area-context', () => ({
 
 beforeEach(async () => { await i18n.changeLanguage('en') })
 
-describe('RpeChips', () => {
-  it('offers 6 to 10 as a radio group and marks the chosen one', async () => {
-    await render(<RpeChips value={8.5} onChange={() => {}} />)
-    expect(screen.getByLabelText('RPE').props.accessibilityRole).toBe('radiogroup')
+describe('RirChips', () => {
+  it('offers RIR 0 to 4 as a radio group and marks the chosen one', async () => {
+    await render(<RirChips value={8.5} onChange={() => {}} />)
+    expect(screen.getByLabelText('RIR').props.accessibilityRole).toBe('radiogroup')
     expect(screen.getAllByRole('radio')).toHaveLength(9)
-    expect(screen.getByRole('radio', { name: 'RPE 8.5' }).props.accessibilityState).toMatchObject({ checked: true })
-    expect(screen.getByRole('radio', { name: 'RPE 8' }).props.accessibilityState).toMatchObject({ checked: false })
+    expect(screen.getByRole('radio', { name: 'RIR 1.5' }).props.accessibilityState).toMatchObject({ checked: true })
+    expect(screen.getByRole('radio', { name: 'RIR 2' }).props.accessibilityState).toMatchObject({ checked: false })
   })
 
   it('selects a chip, and tapping the chosen one clears it', async () => {
     const onChange = jest.fn()
-    await render(<RpeChips value={8} onChange={onChange} />)
-    await fireEvent.press(screen.getByRole('radio', { name: 'RPE 9' }))
+    await render(<RirChips value={8} onChange={onChange} />)
+    await fireEvent.press(screen.getByRole('radio', { name: 'RIR 1' }))
     expect(onChange).toHaveBeenLastCalledWith(9)
-    await fireEvent.press(screen.getByRole('radio', { name: 'RPE 8' }))
+    await fireEvent.press(screen.getByRole('radio', { name: 'RIR 2' }))
     expect(onChange).toHaveBeenLastCalledWith(undefined)
   })
 
-  it('shows an imported value outside 6 to 10 as one extra chosen chip in front', async () => {
-    await render(<RpeChips value={4} onChange={() => {}} />)
+  it('shows an imported value off the scale as one extra chosen chip, in order', async () => {
+    await render(<RirChips value={4} onChange={() => {}} />)
     const chips = screen.getAllByRole('radio')
     expect(chips).toHaveLength(10)
-    expect(chips[0].props.accessibilityLabel).toBe('RPE 4')
-    expect(chips[0].props.accessibilityState).toMatchObject({ checked: true })
+    expect(chips[9].props.accessibilityLabel).toBe('RIR 6')
+    expect(chips[9].props.accessibilityState).toMatchObject({ checked: true })
   })
 
   it('treats 0 as unset', async () => {
-    await render(<RpeChips value={0} onChange={() => {}} />)
+    await render(<RirChips value={0} onChange={() => {}} />)
     expect(screen.getAllByRole('radio')).toHaveLength(9)
   })
 })
@@ -61,7 +61,7 @@ describe('SetOptionsSheet', () => {
     expect(onWarmupChange).toHaveBeenCalledWith(true)
   })
 
-  it('shows Clear only once an RPE is set, and Clear unsets it', async () => {
+  it('shows Clear only once a RIR is set, and Clear unsets it', async () => {
     const onRpeChange = jest.fn()
     const view = await render(<SetOptionsSheet open onClose={() => {}} {...base} onWarmupChange={() => {}} onRpeChange={onRpeChange} />)
     expect(screen.queryByText('Clear')).toBeNull()
@@ -125,8 +125,8 @@ describe('SetOptionsButton', () => {
 
   it('the text variant echoes the set state', async () => {
     await render(<SetOptionsButton variant="text" {...props} isWarmup rpe={8} />)
-    expect(screen.getByText('Warm-up set · RPE 8')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Set 2 options, Bench Press, Warm-up set · RPE 8' })).toBeTruthy()
+    expect(screen.getByText('Warm-up set · RIR 2')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Set 2 options, Bench Press, Warm-up set · RIR 2' })).toBeTruthy()
   })
 
   it('the text variant says "Set options" for a plain set', async () => {
@@ -135,20 +135,20 @@ describe('SetOptionsButton', () => {
   })
 })
 
-describe('RpeChips on web', () => {
+describe('RirChips on web', () => {
   const os = Platform.OS
   beforeEach(() => { Platform.OS = 'web' })
   afterEach(() => { Platform.OS = os })
 
   it('is one Tab stop and the arrow keys move and choose', async () => {
     const onChange = jest.fn()
-    await render(<RpeChips value={8} onChange={onChange} />)
+    await render(<RirChips value={8} onChange={onChange} />)
     const chips = screen.getAllByRole('radio')
     expect(chips.filter((c) => c.props.tabIndex === 0)).toHaveLength(1)
-    expect(screen.getByRole('radio', { name: 'RPE 8' }).props.tabIndex).toBe(0)
-    await fireEvent(screen.getByRole('radio', { name: 'RPE 8' }), 'keyDown', { key: 'ArrowRight', preventDefault: () => {} })
-    expect(onChange).toHaveBeenLastCalledWith(8.5)
-    await fireEvent(screen.getByRole('radio', { name: 'RPE 8' }), 'keyDown', { key: 'ArrowLeft', preventDefault: () => {} })
+    expect(screen.getByRole('radio', { name: 'RIR 2' }).props.tabIndex).toBe(0)
+    await fireEvent(screen.getByRole('radio', { name: 'RIR 2' }), 'keyDown', { key: 'ArrowRight', preventDefault: () => {} })
     expect(onChange).toHaveBeenLastCalledWith(7.5)
+    await fireEvent(screen.getByRole('radio', { name: 'RIR 2' }), 'keyDown', { key: 'ArrowLeft', preventDefault: () => {} })
+    expect(onChange).toHaveBeenLastCalledWith(8.5)
   })
 })

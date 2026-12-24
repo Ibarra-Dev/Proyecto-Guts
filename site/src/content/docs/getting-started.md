@@ -33,7 +33,7 @@ up on it.
 A new account on your server answers three questions and gets a first plan to start from.
 
 - **Workouts** — an 800+ exercise library with photos and instructions, your own exercises, reusable
-  programs, and set-by-set logging with supersets, cardio and timed sets, RPE and a rest timer. A
+  programs, and set-by-set logging with supersets, cardio and timed sets, RIR and a rest timer. A
   workout finished without signal is saved on the phone and sent later.
 - **Import** — workout history from a CSV with one row per set, under **Settings → Import & export**.
 - **Gym Mode** — one exercise at a time with large controls: full screen on a phone, a focused
