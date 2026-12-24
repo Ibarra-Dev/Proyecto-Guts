@@ -149,3 +149,8 @@ export function yearReview(info: ServerInfo | null | undefined): boolean {
 export function dataImport(info: ServerInfo | null | undefined): boolean {
   return info?.data_import === true
 }
+
+// Whether accounts can be friends here. Only an explicit true, like yearReview().
+export function friendsOn(info: ServerInfo | null | undefined): boolean {
+  return info?.friends === true
+}

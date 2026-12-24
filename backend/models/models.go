@@ -544,6 +544,16 @@ type SetCharacterRequest struct {
 	Animal string `json:"animal" validate:"required,oneof=pollito lobito leoncito gatito toro pitbull doberman pececito"`
 }
 
+// FriendRequest is the body of POST /friends: the code the other person handed out.
+type FriendRequest struct {
+	FriendCode string `json:"friend_code" validate:"required,max=40"`
+}
+
+// ShareProgramRequest is the body of POST /programs/:id/share.
+type ShareProgramRequest struct {
+	FriendID int64 `json:"friend_id" validate:"required"`
+}
+
 // StarterProgramRequest is the body of POST /programs/starter: the onboarding answers a starter
 // plan is built from, and the id that makes a retry find the plan the first request made.
 type StarterProgramRequest struct {

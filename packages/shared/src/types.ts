@@ -273,6 +273,50 @@ export interface Character {
   missions: { id: CharacterMissionId; progress: number; target: number; xp: number; done: boolean }[]
 }
 
+/** What two friends see of each other. `id` is the friendship; 0 on one's own row. */
+export interface FriendPerson {
+  id: number
+  /** '' for someone who set no name: their email is never sent. */
+  name: string
+  animal: string
+  level: number
+  stage: number
+  xp: number
+  week_streak: number
+  week_days: number
+  /** This and the two below cover the last 30 days; volume is in lbs. */
+  days: number
+  sets: number
+  volume: number
+}
+
+export interface FriendTie { id: number; name: string }
+
+export interface SharedProgram {
+  id: number
+  name: string
+  from: string
+  created_at: string
+  days: { name: string; is_rest_day: boolean; exercises: string[] }[]
+}
+
+export interface Friends {
+  code: string
+  me: FriendPerson
+  friends: FriendPerson[]
+  incoming: FriendTie[]
+  outgoing: FriendTie[]
+  programs: SharedProgram[]
+}
+
+export interface FriendLift { weight: number; reps: number }
+
+export interface FriendComparison {
+  me: FriendPerson
+  friend: FriendPerson
+  records: { exercise_id: number; name: string; mine: FriendLift; theirs: FriendLift }[]
+}
+
 export interface WeightStats {
   latest: number
   starting: number
@@ -643,6 +687,34 @@ export interface YearReview {
   top_exercises: YearReviewExercise[]
   muscles: YearReviewMuscle[]
   records: { count: number; top: YearReviewRecord[] }
+}
+
+// The whole training history, one small row per workout, oldest first (GET /stats/progress).
+export interface ProgressRecord {
+  before_lbs: number
+  best_lbs: number
+}
+
+export interface ProgressSession {
+  id: number
+  name: string
+  started_at: string
+  /** The workout's own local day, YYYY-MM-DD. */
+  day: string
+  duration_seconds: number
+  exercises: { exercise_id: number; sets: number; volume_lbs: number; record?: ProgressRecord }[]
+}
+
+export interface ProgressExercise {
+  id: number
+  name: string
+  muscle_group: string
+  tracking_type: string
+}
+
+export interface ProgressStats {
+  sessions: ProgressSession[]
+  exercises: ProgressExercise[]
 }
 
 // Workout CSV import. The server answers a preview for the file as parsed, then an import for

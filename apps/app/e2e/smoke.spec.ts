@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures'
+import { NUTRITION } from '../src/lib/features'
 
 // The harness's own proof of life: the image serves the export, /api reaches the backend
 // through the nginx proxy, registration lands on Home, and nothing logs an error doing it.
@@ -35,7 +36,7 @@ test.describe('auth screens', () => {
 })
 
 // One h1 per screen: the document outline a screen reader (and axe) navigates by.
-for (const route of ['/', '/workouts', '/programs', '/nutrition', '/weight', '/settings']) {
+for (const route of ['/', '/workouts', '/programs', ...(NUTRITION ? ['/nutrition'] : []), '/weight', '/progress', '/settings']) {
   test(`${route} has a single visible h1 @mobile`, async ({ page }) => {
     await page.goto(route)
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)

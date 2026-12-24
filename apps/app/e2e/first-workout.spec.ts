@@ -1,4 +1,5 @@
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
+import { NUTRITION } from '../src/lib/features'
 import { API_BASE as API } from './config'
 import { blackholeUntilSignal } from './faults'
 import { finishOnboarding, isHome, isOnboarding, registerFreshUser, signInAs, submitRegister } from './onboardingHelpers'
@@ -176,7 +177,7 @@ test('Home builds the plan that onboarding did not', async ({ page, request }) =
   await expect(next(page).getByRole('heading', { name: 'Get a plan made for you' })).toBeVisible(SLOW)
   await expect(page.getByText('kcal', { exact: false })).toHaveCount(0)
   await expect(page.getByText('Muscle balance', { exact: true })).toHaveCount(0)
-  await expect(page.getByTestId('home-track')).toContainText('Track food or body weight')
+  await expect(page.getByTestId('home-track')).toContainText(NUTRITION ? 'Track food or body weight' : 'Track body weight')
 
   await press(page, 'Build my plan')
   await expect(next(page)).toContainText('Your first workout', SLOW)

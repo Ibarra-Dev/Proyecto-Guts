@@ -51,6 +51,7 @@ type tenantSeed struct {
 	token, email, marker                          string
 	workout, weight, food, saved                  int64
 	clientIDs                                     map[string]string // kind -> the client_id its row was created under
+	friendship, share                             int64             // with a third account, which sent the share
 	exercise, exerciseB, program, day, programSet int64             // exercise: custom; exerciseB: a second custom one (merge target)
 }
 
@@ -110,6 +111,13 @@ func tenantRoutes() map[string]tenantRoute {
 		"PUT /api/v1/programs/:id":                      {res: "program", body: program, want: 404},
 		"DELETE /api/v1/programs/:id":                   {res: "program", want: 404},
 		"POST /api/v1/programs/:id/suggestions/resolve": {res: "program", body: func(s *tenantSeed, _ int64) any { return map[string]any{"accept": []int64{}, "dismiss": []int64{}} }, want: 404},
+		"POST /api/v1/programs/:id/share":               {res: "program", body: func(s *tenantSeed, _ int64) any { return map[string]any{"friend_id": s.friendship} }, want: 404},
+
+		"GET /api/v1/friends/:id":               {res: "friendship", want: 404},
+		"POST /api/v1/friends/:id/accept":       {res: "friendship", want: 404},
+		"DELETE /api/v1/friends/:id":            {res: "friendship", want: 404},
+		"POST /api/v1/shared-programs/:id/save": {res: "share", want: 404},
+		"DELETE /api/v1/shared-programs/:id":    {res: "share", want: 404},
 	}
 }
 
@@ -128,6 +136,7 @@ func allowlist() map[string]allowlisted {
 		"POST /api/v1/weight":            {reason: forCaller, body: func(int64) any { return map[string]any{"weight": 181, "notes": tenantBMarker + " extra"} }},
 		"GET /api/v1/weight/stats":       {reason: forCaller},
 		"GET /api/v1/stats/year":         {reason: forCaller},
+		"GET /api/v1/stats/progress":     {reason: forCaller},
 		"GET /api/v1/character":          {reason: forCaller},
 		"PUT /api/v1/character":          {reason: forCaller, body: func(int64) any { return map[string]any{"animal": "lobito"} }},
 		"GET /api/v1/food":               {reason: forCaller},
@@ -148,6 +157,9 @@ func allowlist() map[string]allowlisted {
 		"GET /api/v1/programs":           {reason: forCaller},
 		"POST /api/v1/programs":          {reason: forCaller, body: func(c int64) any { return programBody(tenantBMarker+" extra program", c) }},
 		"POST /api/v1/programs/starter":  {reason: "builds from catalog rows and the caller's own answers; a replayed client_id is looked up per user (programs_starter_test.go)", skip: true},
+		"GET /api/v1/friends":            {reason: "only accounts tied to the caller; B is tied to nobody"},
+		"POST /api/v1/friends":           {reason: "takes a code its owner handed out; what it opens is in friends_test.go", body: func(int64) any { return map[string]any{"friend_code": "ZZZZZZZZ"} }},
+		"POST /api/v1/friends/code":      {reason: forCaller, body: func(int64) any { return nil }},
 		"GET /api/v1/export":             {reason: "streams the caller's whole account; scanned for A's data"},
 	}
 }
@@ -340,6 +352,10 @@ func (s *tenantSeed) id(res string) int64 {
 		return s.exercise
 	case "program":
 		return s.program
+	case "friendship":
+		return s.friendship
+	case "share":
+		return s.share
 	}
 	panic("unknown resource " + res)
 }
@@ -354,7 +370,7 @@ func (a *api) snapshot(s *tenantSeed, catalog int64) map[string]string {
 	a.t.Helper()
 	paths := []string{
 		"/me", "/settings", "/workouts", "/weight", "/weight/stats", "/food", "/food/stats", "/food/history",
-		"/food/saved", "/programs", "/active-session", "/exercises?mine=true",
+		"/food/saved", "/programs", "/active-session", "/exercises?mine=true", "/friends",
 		fmt.Sprintf("/exercises/%d", catalog),
 		fmt.Sprintf("/workouts/%d", s.workout), fmt.Sprintf("/weight/%d", s.weight), fmt.Sprintf("/food/%d", s.food),
 		fmt.Sprintf("/programs/%d", s.program),
@@ -396,7 +412,7 @@ func leaks(body []byte) []string {
 	return found
 }
 
-var volatileField = regexp.MustCompile(`"(id|user_id|exercise_id|created_at|updated_at|logged_at)":("[^"]*"|[0-9]+)`)
+var volatileField = regexp.MustCompile(`"(id|user_id|exercise_id|created_at|updated_at|logged_at|started_at)":("[^"]*"|[0-9]+)`)
 
 // stripVolatile blanks the fields that differ between two accounts seeded alike: ids and the
 // moments rows were written.
@@ -423,8 +439,12 @@ func TestNoRouteServesAnotherUsersRows(t *testing.T) {
 
 	// The first account on an instance is its admin; spend that on a third account so neither
 	// tenant is one and the admin routes are exercised as an ordinary user.
-	a.register("admin@example.com")
+	admin, _ := a.register("admin@example.com")
 	A := a.seedTenant(tenantAEmail, tenantAMarker, catalog, sentinelNumbers)
+	A.friendship = a.befriend(admin, A.token)
+	adminProgram, _ := a.create(admin, "/programs", programBody("admin program", catalog))
+	a.mustOK("POST", fmt.Sprintf("/programs/%d/share", adminProgram), admin, map[string]any{"friend_id": A.friendship})
+	A.share = a.friends(A.token).Programs[0].ID
 	B := a.seedTenant(tenantBEmail, tenantBMarker, catalog, ordinaryNumbers)
 
 	tenant, allowed := tenantRoutes(), allowlist()
@@ -461,7 +481,7 @@ func TestNoRouteServesAnotherUsersRows(t *testing.T) {
 
 	t.Run("B's aggregates equal an identically seeded account's and hold none of A's numbers (before any write by B)", func(t *testing.T) {
 		C := a.seedTenant("tenant-c@example.com", tenantBMarker, catalog, ordinaryNumbers)
-		for _, p := range []string{"/weight/stats", "/food/stats", "/food/history", "/stats/year", "/weight", "/food", "/food/saved"} {
+		for _, p := range []string{"/weight/stats", "/food/stats", "/food/history", "/stats/year", "/stats/progress", "/weight", "/food", "/food/saved"} {
 			bCode, bRaw := a.callJSON("GET", apiPrefix+p, B.token, nil)
 			cCode, cRaw := a.callJSON("GET", apiPrefix+p, C.token, nil)
 			if found := leaks(bRaw); len(found) > 0 {
@@ -471,7 +491,7 @@ func TestNoRouteServesAnotherUsersRows(t *testing.T) {
 				t.Errorf("GET %s differs between B and an identically seeded account:\nB: %d %s\nC: %d %s", p, bCode, bRaw, cCode, cRaw)
 			}
 		}
-		for _, p := range []string{"/weight/stats", "/food/stats", "/food/history", "/stats/year"} {
+		for _, p := range []string{"/weight/stats", "/food/stats", "/food/history", "/stats/year", "/stats/progress"} {
 			if code, raw := a.callJSON("GET", apiPrefix+p, A.token, nil); code != http.StatusOK || !sentinelPattern.Match(raw) {
 				t.Logf("note: A's own %s holds no sentinel (%d), so only the comparison with C guards it", p, code)
 			}

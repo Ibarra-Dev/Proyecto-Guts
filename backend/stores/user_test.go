@@ -117,7 +117,7 @@ func TestCountDataCountsOnlyThatAccount(t *testing.T) {
 // that the summary does not know about.
 func TestCountDataCoversEveryUserOwnedTable(t *testing.T) {
 	conn := testDB(t)
-	rows, err := conn.Query(`SELECT m.name FROM sqlite_master m JOIN pragma_foreign_key_list(m.name) f
+	rows, err := conn.Query(`SELECT DISTINCT m.name FROM sqlite_master m JOIN pragma_foreign_key_list(m.name) f
 		WHERE m.type = 'table' AND f."table" = 'users' ORDER BY m.name`)
 	if err != nil {
 		t.Fatal(err)
@@ -132,9 +132,9 @@ func TestCountDataCoversEveryUserOwnedTable(t *testing.T) {
 	}
 	rows.Close()
 	// refresh_tokens are credentials, exercise_tracking_overrides a preference (like user_settings)
-	// and deleted_workout_client_ids server bookkeeping, not data the account holds, so CountData
-	// leaves them out.
-	want := []string{"active_sessions", "deleted_log_client_ids", "deleted_workout_client_ids", "exercise_tracking_overrides", "food_logs", "programs", "refresh_tokens", "saved_foods", "user_settings", "weight_logs", "workouts"}
+	// and deleted_workout_client_ids server bookkeeping, and friendships and program_shares ties to
+	// other accounts, not data the account holds, so CountData leaves them out.
+	want := []string{"active_sessions", "deleted_log_client_ids", "deleted_workout_client_ids", "exercise_tracking_overrides", "food_logs", "friendships", "program_shares", "programs", "refresh_tokens", "saved_foods", "user_settings", "weight_logs", "workouts"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("user-owned tables = %v, want %v; add any new table to UserStore.CountData", got, want)
 	}

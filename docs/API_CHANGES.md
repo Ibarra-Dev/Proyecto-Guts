@@ -14,6 +14,10 @@ catches what the author knew and forgot; it cannot catch what the author never n
 If your PR changes a status code, narrows an accepted value, or renames a response field,
 add the entry in that PR.
 
+## Friends and shared programs (additive)
+
+Two accounts can be friends once one enters the other's code and the other accepts. `GET /friends` answers the caller's code, friends, requests and programs waiting; `POST /friends` (`friend_code`) sends a request, `POST /friends/code` changes the code, `POST /friends/:id/accept` accepts, `DELETE /friends/:id` declines, takes back or ends it, and `GET /friends/:id` compares the two. `:id` is the friendship. `POST /programs/:id/share` (`friend_id`) sends a copy of a program without notes or weights; `POST /shared-programs/:id/save` and `DELETE /shared-programs/:id` answer it. Friends see each other's name, character, last 30 days' totals and best sets on shared catalog exercises, never email, body weight, food or notes. `GET /info` advertises `"friends": true`; it is false in demo mode.
+
 ## Workouts and programs: `drops` on a set (additive)
 
 A set may carry `drops`, an array of `{ "reps", "weight" }` (weight in lbs, at most 20) done straight after it with no rest. Sets in `POST`/`PUT /workouts` and `/programs` take it and every set in their responses has it, `[]` when there are none. Drops add to a set's volume and never count as another set, nor for personal records or progression. On a `PUT`, leaving `drops` out keeps what is stored, by the set's place, as long as the exercise still has the same number of sets; send `[]` to remove them. The JSON export carries the field, and the workout CSV writes each drop as a row under its set with the set type `D`.
@@ -146,6 +150,15 @@ placed by its own recorded offset. An absent or invalid `year` (outside 2000 to 
 year in the account's zone, never a 400. Only working sets count (not warm-up, at least one rep). Weights are in lbs as
 stored; `weeks` is Monday-based, starting at the Monday on or before Jan 1; `eligible` is `workouts >= min_workouts`.
 `?locale=` localizes exercise names as it does on `/exercises`.
+
+## Progress: `GET /stats/progress` (additive)
+
+New, protected, no parameters: `{sessions, exercises}`, the caller's whole training history as one small row per workout,
+oldest first, so the app can sum up any period from one kept answer. A session is `{id, name, started_at, day,
+duration_seconds, exercises: [{exercise_id, sets, volume_lbs, record?}]}`; `day` is the workout's own local day. `sets` are
+working sets of any kind, volume needs a rep and includes drops, and `record` (`{before_lbs, best_lbs}`) marks a workout that
+beat the heaviest working set so far (the first weight ever lifted is the baseline, not a record). `exercises` holds
+`{id, name, muscle_group, tracking_type}` once each. `?locale=` localizes their names.
 
 ## Exercise history (additive)
 

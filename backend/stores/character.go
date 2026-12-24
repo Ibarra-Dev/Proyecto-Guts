@@ -158,6 +158,9 @@ type CharacterStore struct{ db *sql.DB }
 
 func NewCharacterStore(db *sql.DB) *CharacterStore { return &CharacterStore{db: db} }
 
+// workingSetSQL is what counts as training, for the sets table aliased s.
+const workingSetSQL = `s.is_warmup = 0 AND (s.reps > 0 OR s.duration > 0 OR s.distance > 0)`
+
 // Get works out the caller's character. Only working sets count (not a warm-up, and with reps, time
 // or distance in them), on each workout's own local day, and a day after today counts for nothing yet.
 func (s *CharacterStore) Get(uid int64, today string) (Character, error) {
@@ -167,7 +170,7 @@ func (s *CharacterStore) Get(uid int64, today string) (Character, error) {
 		FROM workouts w
 		JOIN workout_exercises we ON we.workout_id = w.id
 		JOIN sets s ON s.workout_exercise_id = we.id
-		WHERE w.user_id = ? AND s.is_warmup = 0 AND (s.reps > 0 OR s.duration > 0 OR s.distance > 0)
+		WHERE w.user_id = ? AND `+workingSetSQL+`
 		GROUP BY day, we.exercise_id
 		HAVING day IS NOT NULL AND day <= ?
 		ORDER BY day`, uid, today)

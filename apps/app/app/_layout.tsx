@@ -79,6 +79,9 @@ function RootStack({ isAuthed, needsOnboarding, workoutRunning }: { isAuthed: bo
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="year-review" />
         <Stack.Screen name="character" />
+        <Stack.Screen name="friends/index" />
+        <Stack.Screen name="friends/add" />
+        <Stack.Screen name="friends/[id]" />
         <Stack.Screen name="workout-done" options={{ animation: SWAP }} />
       </Stack.Protected>
       <Stack.Protected guard={isAuthed && needsOnboarding} redirectTo={workoutRunning ? '/workouts/active' : '/'}>

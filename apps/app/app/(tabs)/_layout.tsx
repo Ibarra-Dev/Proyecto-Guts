@@ -1,11 +1,12 @@
 import { Platform, View } from 'react-native'
 import { Tabs } from 'expo-router'
 import { BottomTabBar } from 'expo-router/js-tabs'
-import { House, Dumbbell, BookOpen, Apple, Scale } from '../../src/components/ui/icons'
+import { House, Dumbbell, BookOpen, Apple, Scale, TrendingUp } from '../../src/components/ui/icons'
 import { palette, useTranslation } from '@lyftr/shared'
 import { useTheme } from '../../src/theme/useTheme'
 import { useBreakpoint } from '../../src/lib/useBreakpoint'
 import { Sidebar } from '../../src/components/shell/Sidebar'
+import { NUTRITION } from '../../src/lib/features'
 import { tabPressListener, tabRouterOverride } from '../../src/lib/tabStacks'
 
 // The sidebar's labels are AppText; the bottom bar's are React Navigation's own Text.
@@ -60,13 +61,19 @@ export default function TabsLayout() {
         name="programs"
         options={{ title: t('nav.programs'), tabBarIcon: ({ color, size }) => <BookOpen color={color} size={size} /> }}
       />
-      <Tabs.Screen
-        name="nutrition"
-        options={{ title: t('nav.nutrition'), tabBarIcon: ({ color, size }) => <Apple color={color} size={size} /> }}
-      />
+      <Tabs.Protected guard={NUTRITION}>
+        <Tabs.Screen
+          name="nutrition"
+          options={{ title: t('nav.nutrition'), tabBarIcon: ({ color, size }) => <Apple color={color} size={size} /> }}
+        />
+      </Tabs.Protected>
       <Tabs.Screen
         name="weight"
         options={{ title: t('nav.weight'), tabBarIcon: ({ color, size }) => <Scale color={color} size={size} /> }}
+      />
+      <Tabs.Screen
+        name="progress"
+        options={{ title: t('nav.progress'), tabBarIcon: ({ color, size }) => <TrendingUp color={color} size={size} /> }}
       />
       {/* Settings lives off the footer now — reached via the avatar in the Home header.
           Not href:null: since SDK 58 that hides the tab and makes its route unreachable, so the

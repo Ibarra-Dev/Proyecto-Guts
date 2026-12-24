@@ -1,4 +1,4 @@
-> **Forja** (nombre provisional) es una app personal de entreno, nutrición y progreso, con un personaje que crece
+> **Forja** (nombre provisional) es una app personal de entreno y progreso, con un personaje que crece
 > al entrenar. Es una versión modificada de [Lyftr](https://github.com/Cawlumm/lyftr), de Cawlumm, y se distribuye con
 > la misma licencia [AGPL-3.0](LICENSE): quien use la app debe poder obtener este código. Forja no es un proyecto
 > oficial de Lyftr. Lo que sigue es el README original.
