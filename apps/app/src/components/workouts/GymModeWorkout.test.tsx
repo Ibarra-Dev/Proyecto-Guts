@@ -196,7 +196,7 @@ describe('top bar', () => {
     useWorkoutSession.setState({ gymSetIdx: 0 })
     const view = await render(<GymModeWorkout />)
     await fireEvent.press(screen.getByLabelText(/options, Bench Press/))
-    expect(screen.getByText('RPE')).toBeTruthy()
+    expect(screen.getByText('RIR')).toBeTruthy()
     expect(screen.queryByText('Remove set')).toBeNull()
     await view.unmount()
     useWorkoutSession.setState({ gymSetIdx: 1 })
@@ -211,7 +211,7 @@ describe('top bar', () => {
     useWorkoutSession.setState({ gymSetIdx: 0 })
     await render(<GymModeWorkout />)
     expect(screen.getByLabelText('Warm-up 1, done')).toBeTruthy()
-    expect(screen.getByText('Warm-up set · RPE 8')).toBeTruthy()
+    expect(screen.getByText('Warm-up set · RIR 2')).toBeTruthy()
   })
 
   it('draws one progress segment per exercise', async () => {

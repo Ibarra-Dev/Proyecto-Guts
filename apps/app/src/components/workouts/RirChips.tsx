@@ -1,22 +1,22 @@
 import { useRef } from 'react'
 import { Platform, Pressable, View, type PressableInstance } from 'react-native'
-import { RPE_CHOICES, formatRpe, useTranslation } from '@lyftr/shared'
+import { RPE_CHOICES, formatRir, useTranslation } from '@lyftr/shared'
 import { AppText } from '../ui'
 import { TOUCH_MIN, interactive, webToggle } from '../ui/interaction'
 
 interface Props {
-  /** 0 or undefined is unset. */
+  /** The stored RPE; 0 or undefined is unset. */
   value: number | undefined
   onChange: (rpe: number | undefined) => void
 }
 
-// RPE as a row of wrapping chips, 6 to 10 in half steps (a radio group). Tapping the chosen
-// chip clears it. A stored value off the scale (an import) shows as one extra chosen chip in
-// front, so it is never hidden; picking another replaces it.
-export function RpeChips({ value, onChange }: Props) {
+// RIR as a row of wrapping chips, 0 to 4 in half steps (a radio group). Values in and out are the
+// stored RPE. Tapping the chosen chip clears it. A stored value off the scale (an import) shows as
+// one extra chosen chip in its place in the order, so it is never hidden; picking another replaces it.
+export function RirChips({ value, onChange }: Props) {
   const { t } = useTranslation()
   const set = value || undefined
-  const options = set != null && !RPE_CHOICES.includes(set) ? [set, ...RPE_CHOICES] : RPE_CHOICES
+  const options = set != null && !RPE_CHOICES.includes(set) ? [...RPE_CHOICES, set].sort((a, b) => b - a) : RPE_CHOICES
   const press = (v: number) => onChange(v === set ? undefined : v)
   const chips = useRef<(PressableInstance | null)[]>([])
   const web = Platform.OS === 'web'
@@ -31,7 +31,7 @@ export function RpeChips({ value, onChange }: Props) {
     onChange(options[next])
   }
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={t('workouts.set.rpe')} className="flex-row flex-wrap gap-2">
+    <View accessibilityRole="radiogroup" accessibilityLabel={t('workouts.set.rir')} className="flex-row flex-wrap gap-2">
       {options.map((v, i) => {
         const on = v === set
         return (
@@ -40,7 +40,7 @@ export function RpeChips({ value, onChange }: Props) {
             ref={(r) => { chips.current[i] = r }}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
-            accessibilityLabel={t('workouts.set.rpeValue', { value: formatRpe(v) })}
+            accessibilityLabel={t('workouts.set.rirValue', { value: formatRir(v) })}
             onPress={() => press(v)}
             {...webToggle(on, () => press(v))}
             {...((web ? { tabIndex: i === stop ? 0 : -1, onKeyDown: (e: { key: string; preventDefault: () => void }) => {
@@ -51,7 +51,7 @@ export function RpeChips({ value, onChange }: Props) {
               on ? 'border-2 border-accent bg-brand-500/25' : 'border border-surface-border bg-surface-muted'
             } ${interactive('hover:bg-surface-border')}`}
           >
-            <AppText variant={on ? 'bodySemibold' : 'body'} style={{ fontVariant: ['tabular-nums'] }}>{formatRpe(v)}</AppText>
+            <AppText variant={on ? 'bodySemibold' : 'body'} style={{ fontVariant: ['tabular-nums'] }}>{formatRir(v)}</AppText>
           </Pressable>
         )
       })}

@@ -66,16 +66,16 @@ describe('ExerciseFormCard set options', () => {
     }))
     expect(screen.getByRole('button', { name: /^Set 1 options,/ })).toBeTruthy()
     expect(screen.queryByLabelText('Remove set')).toBeNull()
-    expect(screen.getByText('RPE 8.5')).toBeTruthy()
+    expect(screen.getByText('RIR 1.5')).toBeTruthy()
   })
 
-  it('offers a drop set and Remove, but no warm-up or RPE, in the program editors', async () => {
+  it('offers a drop set and Remove, but no warm-up or RIR, in the program editors', async () => {
     const onSetDrops = jest.fn()
     await render(card({ exercise: undefined, onSetDrops, sets: [{ set_number: 1, reps: 10, weight: 40 }] }))
     await fireEvent.press(screen.getByRole('button', { name: /^Set 1 options,/ }))
     expect(screen.getByText('Remove set')).toBeTruthy()
     expect(screen.queryByText('Warm-up set')).toBeNull()
-    expect(screen.queryByText('RPE')).toBeNull()
+    expect(screen.queryByText('RIR')).toBeNull()
     await fireEvent.press(screen.getByText('Add drop set'))
     expect(onSetDrops).toHaveBeenCalledWith(0, 0, [{ reps: 0, weight: 0 }])
   })

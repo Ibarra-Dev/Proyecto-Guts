@@ -53,7 +53,7 @@ A new account answers three questions and gets a first plan to start from.
 
 | | |
 |---|---|
-| **Workouts** | Exercise library of 800+ exercises with photos and instructions, from [open-exercise-db](https://github.com/Cawlumm/open-exercise-db), a program builder, your own exercises, and set-by-set logging with supersets, cardio and timed sets, RPE and a rest timer. A workout finished without signal is saved on the phone and sent later |
+| **Workouts** | Exercise library of 800+ exercises with photos and instructions, from [open-exercise-db](https://github.com/Cawlumm/open-exercise-db), a program builder, your own exercises, and set-by-set logging with supersets, cardio and timed sets, RIR and a rest timer. A workout finished without signal is saved on the phone and sent later |
 | **Gym Mode** | One exercise at a time with large controls; a focused dialog on desktop, full screen on a phone |
 | **Progress** | Personal bests and a weight-progression chart per exercise, a muscle diagram, and a dashboard with volume trend, muscle balance and a 12-week consistency heatmap |
 | **Nutrition** | Calories and macros against your own targets, food search and barcode scanning (via Open Food Facts), macro trends |

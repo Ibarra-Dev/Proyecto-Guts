@@ -42,15 +42,20 @@ describe('SetChip', () => {
     for (const view of [lifted, timed]) expect(JSON.stringify(view.toJSON())).toContain('bg-surface-muted')
   })
 
-  it('SetChip shows RPE beside the set and says it aloud', async () => {
+  it('SetChip shows RIR beside the set and says it aloud', async () => {
     await render(<SetChip set={set({ reps: 8, weight: 185, rpe: 8.5 })} isBest={false} unit="lb" />)
     expect(screen.getByText('185 lb × 8')).toBeTruthy()
-    expect(screen.getByText('RPE 8.5')).toBeTruthy()
-    expect(screen.getByLabelText('185 lb × 8, RPE 8.5')).toBeTruthy()
+    expect(screen.getByText('RIR 1.5')).toBeTruthy()
+    expect(screen.getByLabelText('185 lb × 8, RIR 1.5')).toBeTruthy()
   })
 
-  it('SetChip shows no RPE when unset or 0', async () => {
+  it('SetChip shows a set taken to failure as RIR 0', async () => {
+    await render(<SetChip set={set({ reps: 8, weight: 185, rpe: 10 })} isBest={false} unit="lb" />)
+    expect(screen.getByLabelText('185 lb × 8, RIR 0')).toBeTruthy()
+  })
+
+  it('SetChip shows no RIR when unset or 0', async () => {
     await render(<SetChip set={set({ reps: 8, weight: 185, rpe: 0 })} isBest={false} unit="lb" />)
-    expect(screen.queryByText(/RPE/)).toBeNull()
+    expect(screen.queryByText(/RIR/)).toBeNull()
   })
 })

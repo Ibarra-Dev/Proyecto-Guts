@@ -1,4 +1,4 @@
-import { apiSetToForm, formSetToReq, newFormSet, removeFormSet, formSummary, exerciseFractions, fmtClock, nextIncompleteSet, formatElapsed, restLabel, numericRange, setOrdinals, setProgress, exerciseDone, sessionProgress, RPE_CHOICES, formatRpe, normaliseRpe, setFormSetWarmup, setFormSetRpe, type FormSet } from './workoutSets'
+import { apiSetToForm, formSetToReq, newFormSet, removeFormSet, formSummary, exerciseFractions, fmtClock, nextIncompleteSet, formatElapsed, restLabel, numericRange, setOrdinals, setProgress, exerciseDone, sessionProgress, RPE_CHOICES, formatRir, normaliseRpe, setFormSetWarmup, setFormSetRpe, type FormSet } from './workoutSets'
 
 describe('exerciseFractions', () => {
   const sets = (...done: boolean[]) => ({ sets: done.map((completed) => ({ completed })) })
@@ -204,17 +204,20 @@ describe('set counting with warm-ups', () => {
 })
 
 describe('RPE', () => {
-  it('offers 6 to 10 in half steps', () => {
-    expect(RPE_CHOICES[0]).toBe(6)
-    expect(RPE_CHOICES[RPE_CHOICES.length - 1]).toBe(10)
+  it('offers 10 down to 6 (RIR 0 to 4) in half steps', () => {
+    expect(RPE_CHOICES[0]).toBe(10)
+    expect(RPE_CHOICES[RPE_CHOICES.length - 1]).toBe(6)
     expect(RPE_CHOICES).toHaveLength(9)
   })
 
-  it('formatRpe is empty when unset and drops a trailing .0 (en-US)', () => {
-    expect(formatRpe(undefined)).toBe('')
-    expect(formatRpe(0)).toBe('')
-    expect(formatRpe(8)).toBe('8')
-    expect(formatRpe(8.5)).toBe('8.5')
+  it('formatRir shows a stored RPE as reps in reserve, empty when unset (en-US)', () => {
+    expect(formatRir(undefined)).toBe('')
+    expect(formatRir(0)).toBe('')
+    expect(formatRir(8)).toBe('2')
+    expect(formatRir(10)).toBe('0')
+    expect(formatRir(11.5)).toBe('0')
+    expect(formatRir(4)).toBe('6')
+    expect(formatRir(8.5)).toBe('1.5')
   })
 })
 

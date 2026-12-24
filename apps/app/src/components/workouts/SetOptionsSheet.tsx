@@ -1,13 +1,13 @@
 import type { TFunction } from 'i18next'
 import { useId, useRef, useState } from 'react'
 import { Platform, Pressable, TextInput, View } from 'react-native'
-import { formatRpe, useTranslation } from '@lyftr/shared'
+import { formatRir, useTranslation } from '@lyftr/shared'
 import { AppText, Sheet, SheetButton, Toggle } from '../ui'
 import { CornerDownRight, MoreVertical, Trash2 } from '../ui/icons'
 import { Icon } from '../ui/Icon'
 import { TOUCH_MIN, interactive, touchTarget } from '../ui/interaction'
 import { useTheme } from '../../theme/useTheme'
-import { RpeChips } from './RpeChips'
+import { RirChips } from './RirChips'
 
 interface SheetProps {
   open: boolean
@@ -19,7 +19,7 @@ interface SheetProps {
   rpe: number | undefined
   /** Absent, the sheet has no warm-up switch: a planned set has none. */
   onWarmupChange?: (on: boolean) => void
-  /** Absent, the sheet has no RPE. */
+  /** Absent, the sheet has no RIR. */
   onRpeChange?: (rpe: number | undefined) => void
   /** Absent, there is no drop set button: the set is not counted in reps, is done, or is full. */
   onAddDrop?: () => void
@@ -27,7 +27,7 @@ interface SheetProps {
   onRemove?: () => void
 }
 
-// The per-set menu: warm-up on/off, RPE, drop set and Remove. Changes apply as they are made; Done
+// The per-set menu: warm-up on/off, RIR, drop set and Remove. Changes apply as they are made; Done
 // only closes, and adding a drop closes too, back to its new row. One Sheet so a phone gets a bottom sheet and a wide web screen a dialog.
 export function SetOptionsSheet({
   open, onClose, setLabel, exerciseName, isWarmup, rpe, onWarmupChange, onRpeChange, onAddDrop, onRemove,
@@ -77,8 +77,8 @@ export function SetOptionsSheet({
         <View className="gap-2">
           <View className="min-h-11 flex-row items-center justify-between gap-3">
             <View className="min-w-0 flex-1">
-              <AppText variant="bodySemibold">{t('workouts.set.rpe')}</AppText>
-              <AppText variant="caption" color="muted">{t('workouts.set.rpeHint')}</AppText>
+              <AppText variant="bodySemibold">{t('workouts.set.rir')}</AppText>
+              <AppText variant="caption" color="muted">{t('workouts.set.rirHint')}</AppText>
             </View>
             {set != null ? (
               <Pressable
@@ -87,11 +87,11 @@ export function SetOptionsSheet({
                 style={{ minHeight: TOUCH_MIN, minWidth: TOUCH_MIN }}
                 className={`items-center justify-center rounded-lg px-2 active:opacity-60 ${interactive('hover:opacity-70')}`}
               >
-                <AppText variant="bodySemibold" color="brand">{t('workouts.set.rpeClear')}</AppText>
+                <AppText variant="bodySemibold" color="brand">{t('workouts.set.rirClear')}</AppText>
               </Pressable>
             ) : null}
           </View>
-          <RpeChips value={set} onChange={onRpeChange} />
+          <RirChips value={set} onChange={onRpeChange} />
         </View>
         ) : null}
 
@@ -127,9 +127,9 @@ export const setOrdinalLabel = (t: Translate, o: SetOrdinal): string =>
 export const setOrdinalInline = (t: Translate, o: SetOrdinal): string =>
   t(o.warmup ? 'workouts.set.warmupNumberedInline' : 'workouts.set.numberedInline', { number: o.ordinal })
 
-// The state a set carries, in words: "Warm-up · RPE 8". Empty for a plain set.
+// The state a set carries, in words: "Warm-up · RIR 2". Empty for a plain set.
 export function setOptionsSummary(t: Translate, isWarmup: boolean, rpe: number | undefined): string {
-  return [isWarmup ? t('workouts.set.warmup') : '', rpe ? t('workouts.set.rpeValue', { value: formatRpe(rpe) }) : ''].filter(Boolean).join(' · ')
+  return [isWarmup ? t('workouts.set.warmup') : '', rpe ? t('workouts.set.rirValue', { value: formatRir(rpe) }) : ''].filter(Boolean).join(' · ')
 }
 
 // Android hands window focus back to the last focused EditText when the Modal closes, which

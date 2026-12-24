@@ -1,5 +1,5 @@
 import { View } from 'react-native'
-import { formatRpe, formatSet, useTranslation, type Set as WorkoutSet } from '@lyftr/shared'
+import { formatRir, formatSet, useTranslation, type Set as WorkoutSet } from '@lyftr/shared'
 import { AppText } from '../ui'
 
 // One logged set on the workout detail, written by the fields it holds. A warm-up gets a "W"
@@ -9,14 +9,14 @@ export function SetChip({ set, isBest, unit }: { set: WorkoutSet; isBest: boolea
   const text = formatSet(set, { unit, t })
   const warmup = !!set.is_warmup
   const best = isBest && !warmup
-  const rpe = set.rpe ? t('workouts.set.rpeValue', { value: formatRpe(set.rpe) }) : ''
-  const spoken = [warmup ? t('workouts.set.warmup') : '', text, rpe].filter(Boolean).join(', ')
+  const rir = set.rpe ? t('workouts.set.rirValue', { value: formatRir(set.rpe) }) : ''
+  const spoken = [warmup ? t('workouts.set.warmup') : '', text, rir].filter(Boolean).join(', ')
   return (
     // Web's ring-1 → a real border; non-best chips get a plain border so both
     // states are the same size (RN borders take layout space, rings don't).
     <View
-      accessible={warmup || rpe ? true : undefined}
-      accessibilityLabel={warmup || rpe ? spoken : undefined}
+      accessible={warmup || rir ? true : undefined}
+      accessibilityLabel={warmup || rir ? spoken : undefined}
       className={`flex-row items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${
         best ? 'bg-brand-500/15 border border-brand-500/25' : 'bg-surface-muted border border-surface-border'
       }`}
@@ -31,7 +31,7 @@ export function SetChip({ set, isBest, unit }: { set: WorkoutSet; isBest: boolea
       >
         {text}
       </AppText>
-      {rpe ? <AppText variant="caption" color="secondary" style={{ fontVariant: ['tabular-nums'] }}>{rpe}</AppText> : null}
+      {rir ? <AppText variant="caption" color="secondary" style={{ fontVariant: ['tabular-nums'] }}>{rir}</AppText> : null}
     </View>
   )
 }

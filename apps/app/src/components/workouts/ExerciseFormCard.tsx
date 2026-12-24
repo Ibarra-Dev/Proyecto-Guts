@@ -2,7 +2,7 @@ import { Fragment, memo, useRef, useState, type ReactNode } from 'react'
 import { AccessibilityInfo, Platform, Pressable, Text, TextInput, View } from 'react-native'
 import { FileText, Link2, Plus, Timer, Trash2, Unlink2, X } from '../ui/icons'
 import {
-  addDrop, canAddDrop, formatRpe, groupColorIndex, groupOf, isLinkedToNext, normaliseSupersets, pairWith, restLabel, setInputs, setOrdinals, totalRounds, trackingTypeOf,
+  addDrop, canAddDrop, formatRir, groupColorIndex, groupOf, isLinkedToNext, normaliseSupersets, pairWith, restLabel, setInputs, setOrdinals, totalRounds, trackingTypeOf,
   type Exercise, type FormDrop, type TrackingType,
 } from '@lyftr/shared'
 import { AppText, IconButton, Label, Menu, TOUCH_MIN, touchPad } from '../ui'
@@ -47,7 +47,7 @@ interface Props {
   onNotesChange: (index: number, text: string) => void
   onAddSet: (index: number) => void
   onRemoveSet: (index: number, setIdx: number) => void
-  /** The set options menu's warm-up and RPE. Absent in the program editors, whose menu has neither. */
+  /** The set options menu's warm-up and RIR. Absent in the program editors, whose menu has neither. */
   onSetWarmup?: (index: number, setIdx: number, on: boolean) => void
   onSetRpe?: (index: number, setIdx: number, rpe: number | undefined) => void
   onSetDrops: (index: number, setIdx: number, drops: FormDrop[]) => void
@@ -214,7 +214,7 @@ function ExerciseFormCardBase({
             inputAccessoryViewID={inputAccessoryViewID}
           />
           {set.rpe ? (
-            <AppText variant="caption" color="muted" className="pl-1" style={{ fontVariant: ['tabular-nums'] }}>{t('workouts.set.rpeValue', { value: formatRpe(set.rpe) })}</AppText>
+            <AppText variant="caption" color="muted" className="pl-1" style={{ fontVariant: ['tabular-nums'] }}>{t('workouts.set.rirValue', { value: formatRir(set.rpe) })}</AppText>
           ) : null}
           </View>
           )
