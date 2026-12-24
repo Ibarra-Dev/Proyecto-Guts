@@ -55,6 +55,8 @@ interface Options {
   // Whose answers these are: account and server. Null (signed out) keeps and shows nothing.
   owner: () => Promise<string | null>
   locale: () => Promise<string | null | undefined>
+  // The server has already said nothing, before the first read: do not wait the full time again.
+  startSilent?: boolean
   // True when a screen was given a kept copy, false when the server answered.
   onKept?: (kept: boolean) => void
 }
@@ -62,14 +64,17 @@ interface Options {
 // Puts the kept copies behind `api.get`. Only silence is answered from them: any reply the server did
 // give, an error included, reaches the screen as it always has. The function it returns settles once
 // every answer so far is written: a page closed before that has kept nothing of it.
-export function keepReads(api: AxiosInstance, { store, owner, locale, onKept }: Options): () => Promise<void> {
+export function keepReads(api: AxiosInstance, { store, owner, locale, startSilent = false, onKept }: Options): () => Promise<void> {
   let written: Promise<unknown> = Promise.resolve()
   const ask = api.get.bind(api)
   // A copy older than the last change made here would bring back what that change replaced.
   let lastWrite = 0
   // A copy was shown and nothing has been heard from the server since.
   let silent = false
+  // Only shortens the wait: a read with no copy still gets its full time, the server may just be slow.
+  let unheard = startSilent
   api.interceptors.response.use((res) => {
+    unheard = false
     if (String(res.config?.method ?? 'get').toLowerCase() !== 'get') lastWrite = Date.now()
     return res
   })
@@ -138,7 +143,7 @@ export function keepReads(api: AxiosInstance, { store, owner, locale, onKept }: 
       const fail = (err: unknown) => { settled = true; reject(err) }
       const timer = setTimeout(() => {
         void kept(true).then((copy) => { if (copy) answer(copy) }, fail)
-      }, silent ? KEPT_WHILE_SILENT_MS : KEPT_AFTER_MS)
+      }, silent || unheard ? KEPT_WHILE_SILENT_MS : KEPT_AFTER_MS)
       request.then(
         (res) => { clearTimeout(timer); answer(res) },
         async (err) => {

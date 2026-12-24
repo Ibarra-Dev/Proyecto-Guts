@@ -3,7 +3,7 @@ import { KEPT_AFTER_MS, KEPT_WHILE_SILENT_MS, WHOLE_WEIGHT, searchKeptExercises,
 import { STORAGE_KEYS, type StorageAdapter } from './storage'
 import type { Exercise } from './types'
 
-const setup = async (locale = 'es') => {
+const setup = async (locale = 'es', startSilent = false) => {
   const m = new Map<string, string>([[STORAGE_KEYS.user, JSON.stringify({ id: 7 })], [STORAGE_KEYS.access, 'a']])
   const storage: StorageAdapter = {
     get: async (k) => m.get(k) ?? null,
@@ -14,6 +14,7 @@ const setup = async (locale = 'es') => {
   const heard: boolean[] = []
   const client = createClient(storage, {
     getLocale: () => locale,
+    startSilent,
     onKept: (k) => heard.push(k),
     keptReads: { get: async (k) => answers.get(k) ?? null, set: async (k, a) => { answers.set(k, a) }, clear: async () => answers.clear() },
   })
@@ -94,6 +95,20 @@ it('shows the copy when the answer is slow, but not one older than a change made
   void s.client.workoutAPI.list().then(() => { settled = true })
   await jest.advanceTimersByTimeAsync(KEPT_AFTER_MS + 1000)
   expect(settled).toBe(false)
+})
+
+it('opened from its kept files, waits less for a copy but no less for a read it has none of', async () => {
+  const s = await setup('es', true)
+  s.answers.set('7@/api/v1|/programs?limit=20&locale=es', { at: Date.now(), body: { data: [{ id: 1 }] } })
+  jest.useFakeTimers()
+  let late = () => {}
+  s.answer((config) => new Promise((r) => { if (config.url === '/weight') late = () => r([{ id: 2 }]) }))
+  const weight = s.client.weightAPI.list({ limit: 20 })
+  const programs = s.client.programAPI.list({ limit: 20 })
+  await jest.advanceTimersByTimeAsync(KEPT_WHILE_SILENT_MS)
+  late()
+  expect(await weight).toEqual([{ id: 2 }])
+  expect(await programs).toEqual([{ id: 1 }])
 })
 
 it('while the server is silent, gives up at once on a read it has no copy of', async () => {

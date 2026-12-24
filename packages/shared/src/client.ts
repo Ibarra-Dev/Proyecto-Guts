@@ -292,6 +292,8 @@ export function createClient(
     // Where the last answers are kept for a phone with no signal (keptReads.ts), and who hears
     // that a screen was given one (true) or that the server answered again (false).
     keptReads?: KeptReadsStore
+    // The app was opened from its kept files because the server did not answer.
+    startSilent?: boolean
     onKept?: (kept: boolean) => void
   } = {},
 ) {
@@ -440,6 +442,7 @@ export function createClient(
         return id == null ? null : `${id}@${await resolveAPIBase()}`
       },
       locale: async () => opts.getLocale?.(),
+      startSilent: opts.startSilent,
       onKept: opts.onKept,
     })
   }

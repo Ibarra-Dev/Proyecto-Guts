@@ -1,3 +1,4 @@
+import type { Route } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { API_BASE as API } from './config'
 import { cleanupSeed, trainedBefore } from './seedHelpers'
@@ -68,6 +69,22 @@ test('the app counts as saved once its code is, whatever becomes of the pictures
   await expect(page.getByTestId('offline-notice')).toBeVisible()
   await expect(page.getByRole('navigation').first()).toBeVisible()
 })
+
+for (const [what, answer] of [
+  ['takes connections and never answers', () => {}],
+  ['answers with a page of its own', (route: Route) => route.fulfill({ status: 403, contentType: 'text/html', body: 'Blocked' })],
+] as const) {
+  test(`opens on a wifi that ${what}`, async ({ page, context }) => {
+    await page.goto('/')
+    await expect(page.getByTestId('saving-notice')).toHaveText('Saved. It now opens without internet.', { timeout: 60_000 })
+    // The API goes silent both ways: what a wifi does to it is not the app's page.
+    await context.route((url) => url.pathname.startsWith('/api/'), () => {})
+    await context.route((url) => url.pathname === '/', answer)
+    await page.goto('/')
+    await expect(page.getByTestId('offline-notice')).toBeVisible()
+    await expect(page.getByRole('navigation').first()).toBeVisible()
+  })
+}
 
 test('signing out leaves none of the kept answers behind', async ({ page }) => {
   await page.goto('/weight')

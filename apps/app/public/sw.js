@@ -6,8 +6,9 @@ const FILES = { core: [], rest: [] }
 
 const PREFIX = 'forja-app-'
 const CACHE = PREFIX + VERSION
-// Gym wifi can accept a connection and never answer; the kept page opens after this long.
-const PAGE_WAIT_MS = 3000
+// Gym wifi can accept a connection and never answer, or answer for the server with a page of its own;
+// the kept page opens after this long. The screen is blank until then.
+const PAGE_WAIT_MS = 1500
 
 // A hashed name is the same file for ever, so one an earlier version already holds is copied.
 const hashed = (path) => path.startsWith('/_expo/static/') || path.startsWith('/assets/')
@@ -58,16 +59,26 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 
 const ours = async (path) => (await caches.open(CACHE)).match(path)
 
-// The server first, so a new version shows on the next opening; the kept page when it does not answer
-// or the box behind the proxy is down.
-async function page(event) {
+// Marked, so the app does not wait for the same silence again before it shows what it kept (lib/lyftr.ts).
+async function keptPage() {
   const kept = await ours('/index.html')
+  if (!kept) return undefined
+  const headers = new Headers(kept.headers)
+  headers.delete('content-encoding')
+  headers.delete('content-length')
+  return new Response((await kept.text()).replace('<head>', '<head><meta name="opened-from-kept" />'), { headers })
+}
+
+// The server first, so a new version shows on the next opening; the kept page when it does not answer,
+// or what answers is not the app: the box behind the proxy is down, or a wifi has put its own page there.
+async function page(event) {
+  const kept = await keptPage()
   const live = fetch(event.request)
   if (!kept) return live
   live.catch(() => {})
   let timer
   const late = new Promise((resolve) => { timer = setTimeout(() => resolve(kept), PAGE_WAIT_MS) })
-  const answer = live.then((res) => (res.status >= 500 ? kept : res), () => kept)
+  const answer = live.then((res) => (res.ok ? res : kept), () => kept)
   return Promise.race([answer, late]).finally(() => clearTimeout(timer))
 }
 
@@ -75,6 +86,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return
+  // The proxy's own redirects, which are not the app.
+  if (url.pathname.startsWith('/.well-known/')) return
   if (request.mode === 'navigate') {
     event.respondWith(page(event))
     return
