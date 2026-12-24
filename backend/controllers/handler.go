@@ -23,6 +23,8 @@ type Handler struct {
 	// token would otherwise be a password oracle): 5 at once, then 1 a minute, keyed on the
 	// user id. Only failures count; a right password refunds its token.
 	reauthByUser *middleware.Limiter
+	// friendCodes caps how many friend codes one account may try: 10 at once, then 10 a minute.
+	friendCodes *middleware.Limiter
 }
 
 func NewHandler(s *stores.Stores) *Handler {
@@ -31,6 +33,7 @@ func NewHandler(s *stores.Stores) *Handler {
 		loginByEmail: middleware.NewLimiter(20, 20, 10000),
 		loginByPair:  middleware.NewLimiter(5, 5, 10000),
 		reauthByUser: middleware.NewLimiter(1, 5, 10000),
+		friendCodes:  middleware.NewLimiter(10, 10, 10000),
 	}
 }
 

@@ -3,10 +3,10 @@ import { Platform, Pressable, ScrollView, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router'
 import {
   AlertCircle, Award, BookOpen, CalendarDays, Check, ChevronDown, ChevronRight, ChevronUp, Dumbbell,
-  Layers, Moon, Pencil, Play, TimerOff, TrendingUp, Trash2, X,
+  Layers, Moon, Pencil, Play, Send, TimerOff, TrendingUp, Trash2, X,
 } from '../../../src/components/ui/icons'
 import { useAsyncAction,
-  allExercises, dayLabel, displayWeight, formatSet, formatTarget,
+  allExercises, friendsOn, dayLabel, displayWeight, formatSet, formatTarget,
   weightShort, type Program, type ProgramSet, formatDate, uiMessage, useTranslation, type UiMessage
 } from '@lyftr/shared'
 import { AppText, Button, ConfirmSheet, ErrorState, IconButton, Loading, PageHeader, Screen, scrollBleed, deleteConfirmProps } from '../../../src/components/ui'
@@ -14,7 +14,7 @@ import { WEB_BUTTON, interactive, touchTarget } from '../../../src/components/ui
 import { linkProps } from '../../../src/components/ui/link'
 import { ExerciseImage } from '../../../src/components/workouts/ExerciseImage'
 import { ExerciseThumb } from '../../../src/components/workouts/superset'
-import { client, useSettingsStore, useWorkoutSession } from '../../../src/lib/lyftr'
+import { client, useServerInfo, useSettingsStore, useWorkoutSession } from '../../../src/lib/lyftr'
 import { startProgramDay } from '../../../src/lib/startProgramDay'
 import { useBreakpoint } from '../../../src/lib/useBreakpoint'
 import { useTheme } from '../../../src/theme/useTheme'
@@ -22,6 +22,7 @@ import { SupersetList, ReadOnlyRest, supersetPlace, useSupersetCardLabel } from 
 import { MuscleBadge } from '../../../src/components/workouts/MuscleBadge'
 import { targetWeightLabel } from '@lyftr/shared'
 import { useSessionPillInset } from '../../../src/components/workouts/SessionPill'
+import { ShareProgramSheet } from '../../../src/components/friends/ShareProgramSheet'
 import { useDisplayUnit } from '../../../src/lib/useUnitKnown'
 
 // Exercise-detail leaf, routed INSIDE the Programs stack (programs/exercise/[exerciseId])
@@ -99,6 +100,8 @@ export default function ProgramDetail() {
   // working effect to gain a retry button.
   const [retryKey, setRetryKey] = useState(0)
   const [confirming, setConfirming] = useState(false)
+  const [sharing, setSharing] = useState(false)
+  const serverInfo = useServerInfo()
   const [resolving, setResolving] = useState(false)
   // Separate from `error`, which replaces the whole screen: a failed resolve must leave the
   // program on screen so the same buttons are still under the thumb to retry.
@@ -296,6 +299,7 @@ export default function ProgramDetail() {
             }
           />
 
+          <ShareProgramSheet programId={program.id} open={sharing} onClose={() => setSharing(false)} />
           <ConfirmSheet
             {...deleteConfirmProps({ title: t('programs.deleteConfirmTitle'), name: program.name })}
             open={confirming}
@@ -432,6 +436,9 @@ export default function ProgramDetail() {
               <View className="mt-3 pt-3 border-t border-surface-border">
                 <AppText variant="body" color="muted">{program.notes}</AppText>
               </View>
+            ) : null}
+            {friendsOn(serverInfo) ? (
+              <Button className="mt-4" variant="secondary" icon={Send} title={t('friends.share.open')} onPress={() => setSharing(true)} />
             ) : null}
           </View>
 

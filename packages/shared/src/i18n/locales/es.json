@@ -708,7 +708,14 @@
         "INVALID_CLIENT_ID": "El identificador de la solicitud no es válido.",
         "WORKOUT_DELETED": "Ese entrenamiento se eliminó.",
         "ENTRY_DELETED": "Esa entrada se eliminó.",
-        "STARTER_UNAVAILABLE": "No pudimos crear un plan inicial con los ejercicios disponibles. Puedes crear tu propio programa."
+        "STARTER_UNAVAILABLE": "No pudimos crear un plan inicial con los ejercicios disponibles. Puedes crear tu propio programa.",
+        "FRIEND_CODE_UNKNOWN": "Nadie tiene ese código. Revísalo con tu amigo.",
+        "FRIEND_CODE_OWN": "Ese es tu propio código. Pídele el suyo a tu amigo.",
+        "FRIEND_ALREADY": "Ya son amigos.",
+        "FRIEND_LIMIT": "Una de las dos cuentas ya no puede tener más amigos ni solicitudes.",
+        "FRIEND_NOT_FOUND": "Esa amistad o solicitud ya no existe.",
+        "SHARED_PROGRAM_NOT_FOUND": "Ese programa compartido ya no existe.",
+        "SHARED_PROGRAM_LIMIT": "Tu amigo tiene {{limit}} programas tuyos por revisar. Espera a que guarde o descarte alguno."
       },
       "fields": {
         "accept": "Aceptadas",
@@ -785,7 +792,9 @@
         "tracking_type": "Tipo de seguimiento",
         "tz_offset_minutes": "Diferencia horaria",
         "weight": "Peso",
-        "weight_unit": "Unidad de peso"
+        "weight_unit": "Unidad de peso",
+        "friend_code": "Código de amigo",
+        "friend_id": "Identificador de amigo"
       }
     },
     "network": {
@@ -2657,18 +2666,22 @@
   },
   "privacy": {
     "title": "Política de privacidad",
-    "subtitle": "Vigente desde el 23 de diciembre de 2026",
+    "subtitle": "Vigente desde el 24 de diciembre de 2026",
     "summary": "{{app}} corre en un servidor casero. Tus datos se guardan ahí, no se venden y no se usan para publicidad.",
     "keep": {
       "title": "Qué guarda el servidor",
       "account": "Tu correo, tu nombre si lo pones y un hash de tu contraseña. Nadie puede leer tu contraseña original.",
       "logs": "Lo que registras: entrenos, rutinas, notas, peso corporal, y los ejercicios y fotos que agregas. Si antes registraste comidas, siguen guardadas.",
-      "settings": "Tus ajustes, tus metas, lo que respondes al crear la cuenta, y tu personaje.",
+      "settings": "Tus ajustes, tus metas, lo que respondes al crear la cuenta, tu personaje, tu código de amigo, tus amigos y solicitudes, y los programas que te mandan.",
       "technical": "Un registro técnico con tu dirección IP, la hora y lo que pidió la app. Sirve para encontrar fallas."
     },
     "access": {
       "title": "Quién puede verlos",
-      "users": "Los demás usuarios no ven tus registros.",
+      "users": "Los demás usuarios no ven tus registros. Solo los amigos que aceptaste, o que te aceptaron, ven la parte que se indica aquí.",
+      "friends": "Un amigo ve tu nombre, tu personaje con su nivel, XP y racha, los días que entrenaste esta semana, tus días, series y volumen de los últimos 30 días, y tu serie más pesada en los ejercicios del catálogo que hacen los dos.",
+      "friendsNever": "Un amigo nunca ve tu correo, peso corporal, comidas, notas, fotos ni tus entrenos uno por uno.",
+      "programs": "Si compartes un programa, tu amigo recibe una copia con el nombre, los días, ejercicios, series y descansos, sin tus notas ni tus pesos. Si la guarda, esa copia es suya.",
+      "requests": "Nadie puede buscarte. Quien tenga tu código puede mandarte una solicitud; entonces ve tu nombre y tú el suyo, y nada más hasta que aceptes. Puedes cambiar tu código cuando quieras.",
       "owner": "Quien administra el servidor tiene acceso a la base de datos y podría ver lo que registras, menos tu contraseña."
     },
     "device": {
@@ -2687,6 +2700,7 @@
     "remove": {
       "title": "Cómo borrar o llevarte tus datos",
       "export": "En Ajustes puedes exportar tus datos.",
+      "friend": "En Amigos puedes eliminar a un amigo. Desde ese momento ninguno ve al otro, y los programas sin guardar se borran.",
       "account": "En Ajustes, Eliminar cuenta borra tu cuenta y tus registros del servidor al momento. No se puede deshacer.",
       "backups": "Quien administra el servidor puede guardar copias de seguridad fuera de él, por ejemplo en Google Drive. Lo que borres puede seguir en esas copias hasta que se reemplacen."
     },
@@ -2776,6 +2790,109 @@
       "moreRecords_one": "+{{count}} récord más",
       "moreRecords_many": "+{{count}} de récords más",
       "moreRecords_other": "+{{count}} récords más"
+    }
+  },
+  "friends": {
+    "title": "Amigos",
+    "subtitle": "Compara tu progreso y comparte programas.",
+    "unnamed": "Sin nombre",
+    "you": "Tú",
+    "home": {
+      "invite": "Compara tu progreso con el suyo",
+      "count_one": "{{count}} amigo",
+      "count_other": "{{count}} amigos",
+      "count_many": "{{count}} de amigos",
+      "requests_one": "{{count}} solicitud por responder",
+      "requests_other": "{{count}} solicitudes por responder",
+      "requests_many": "{{count}} de solicitudes por responder",
+      "programs_one": "{{count}} programa para ti",
+      "programs_other": "{{count}} programas para ti",
+      "programs_many": "{{count}} de programas para ti"
+    },
+    "loadFailed": "No se pudieron cargar tus amigos",
+    "actionFailed": "No se pudo. Inténtalo de nuevo.",
+    "requests": {
+      "title": "Solicitudes",
+      "hint": "Si aceptas, los dos verán el personaje, los totales de entreno y las mejores marcas del otro. Nunca el peso corporal, la comida ni las notas.",
+      "accept": "Aceptar",
+      "acceptLabel": "Aceptar a {{name}}",
+      "decline": "Rechazar",
+      "declineLabel": "Rechazar a {{name}}",
+      "sent": "Solicitudes que enviaste",
+      "waiting": "Esperando respuesta",
+      "cancel": "Cancelar",
+      "cancelLabel": "Cancelar la solicitud a {{name}}"
+    },
+    "programs": {
+      "title": "Programas para ti",
+      "from": "De {{name}}",
+      "rest": "Día de descanso",
+      "day": "Día {{number}}",
+      "save": "Guardar",
+      "saveLabel": "Guardar {{name}}",
+      "dismiss": "Descartar",
+      "dismissLabel": "Descartar {{name}}"
+    },
+    "ranking": {
+      "title": "Clasificación",
+      "empty": "Aún no tienes amigos",
+      "emptyHint": "Dale tu código a alguien o escribe el suyo.",
+      "line": "Nivel {{level}} · {{form}}",
+      "xp": "{{xp}} XP",
+      "open": "Compararte con {{name}}"
+    },
+    "add": {
+      "open": "Agregar amigo",
+      "title": "Agregar amigo",
+      "yours": "Tu código",
+      "yoursHint": "Dáselo a tu amigo para que te mande una solicitud. Tú decides si la aceptas.",
+      "share": "Compartir mi código",
+      "message": "Agrégame en {{app}} con mi código: {{code}}",
+      "renew": "Cambiar mi código",
+      "renewTitle": "¿Cambiar tu código?",
+      "renewMessage": "El actual deja de funcionar. Los amigos que ya tienes se quedan.",
+      "renewConfirm": "Cambiar",
+      "renewFailed": "No se pudo cambiar tu código",
+      "name": "Tus amigos te ven como {{name}}",
+      "noName": "Aún no tienes nombre, así que tus amigos no sabrán que eres tú.",
+      "setName": "Poner mi nombre",
+      "theirs": "Código de tu amigo",
+      "send": "Enviar solicitud",
+      "failed": "No se pudo enviar la solicitud"
+    },
+    "compare": {
+      "title": "Tú y {{name}}",
+      "loadFailed": "No se pudo cargar la comparación",
+      "last30": "Últimos 30 días",
+      "now": "Ahora mismo",
+      "level": "Nivel",
+      "xp": "XP",
+      "streak": "Racha (semanas)",
+      "weekDays": "Días esta semana",
+      "days": "Días entrenados",
+      "sets": "Series",
+      "volume": "Volumen",
+      "records": "Mejores marcas",
+      "recordsHint": "La serie más pesada en cada ejercicio que hacen los dos.",
+      "noRecords": "Aún no hay ejercicios en común",
+      "noRecordsHint": "Aquí saldrán las marcas de los ejercicios que registren los dos.",
+      "lift": "{{weight}} {{unit}} × {{reps}}",
+      "row": "{{label}}: tú {{mine}}, {{name}} {{theirs}}",
+      "remove": "Eliminar amigo",
+      "removeTitle": "¿Eliminar a {{name}}?",
+      "removeMessage": "Dejarán de ver el progreso del otro. Los programas ya guardados se quedan.",
+      "removeConfirm": "Eliminar",
+      "removeFailed": "No se pudo eliminar a este amigo",
+      "weight": "{{weight}} {{unit}}"
+    },
+    "share": {
+      "open": "Compartir con un amigo",
+      "title": "Compartir programa",
+      "hint": "Recibe una copia con los días, ejercicios, series y descansos. No se envían tus notas ni tus pesos.",
+      "send": "Enviar",
+      "sendLabel": "Enviar a {{name}}",
+      "sent": "Enviado",
+      "failed": "No se pudo compartir el programa"
     }
   }
 }

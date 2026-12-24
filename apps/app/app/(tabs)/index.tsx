@@ -22,6 +22,7 @@ import { NextWorkoutCard } from '../../src/components/dashboard/NextWorkoutCard'
 import { useQueuedWorkouts } from '../../src/components/dashboard/useQueuedWorkouts'
 import { TrackCard } from '../../src/components/dashboard/TrackCard'
 import { CharacterCard } from '../../src/components/character/CharacterCard'
+import { FriendsCard } from '../../src/components/friends/FriendsCard'
 import { WeekCard } from '../../src/components/dashboard/WeekCard'
 import { DashboardSkeleton } from '../../src/components/dashboard/DashboardSkeleton'
 import { client, useAuthStore, useDisplayName, useSettingsStore, useTrainingHistory, useWorkoutSession } from '../../src/lib/lyftr'
@@ -707,6 +708,7 @@ export default function Dashboard() {
             {yearReviewBanner}
             {nextCard}
             <CharacterCard />
+            <FriendsCard />
             <View className="flex-row gap-5">
               {weekCard}
               {tracksFood ? <>
@@ -756,6 +758,7 @@ export default function Dashboard() {
             {yearReviewBanner}
             {nextCard}
             <CharacterCard />
+            <FriendsCard />
             {weekCard}
             {tracksFood ? nutritionCard : null}
             {weightCard}
