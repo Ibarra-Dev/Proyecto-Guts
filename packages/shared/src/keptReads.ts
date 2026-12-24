@@ -24,7 +24,7 @@ export const WHOLE_WEIGHT = 1000
 
 // What is worth keeping. Settings have a copy of their own (stores/settings.ts); a food search, a photo
 // or an admin page is not something to answer from memory.
-const KEPT_PATH = /^\/(workouts|programs|weight|stats|character|exercises|food)(\/|$)/
+const KEPT_PATH = /^\/(workouts|programs|weight|body|stats|character|exercises|food)(\/|$)/
 const NEVER_KEPT = /^\/food\/(search|barcode)(\/|$)|\/photo$/
 
 type Params = Record<string, unknown>

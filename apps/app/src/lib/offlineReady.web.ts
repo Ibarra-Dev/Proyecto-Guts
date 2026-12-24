@@ -28,6 +28,8 @@ async function keepEssentials(account: string, first: boolean): Promise<boolean>
   await quietly(client.weightAPI.list(page))
   await quietly(client.weightAPI.list({ limit: WHOLE_WEIGHT }))
   await quietly(client.weightAPI.stats())
+  await quietly(client.bodyAPI.profile())
+  await quietly(client.bodyAPI.measurements())
   if (NUTRITION) await quietly(client.savedFoodsAPI.list())
   await quietly(client.characterAPI.get())
   await quietly(client.statsAPI.progress())

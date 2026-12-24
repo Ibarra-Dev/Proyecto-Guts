@@ -710,6 +710,19 @@ export function createClient(
     stats:  () => api.get<{ data: types.WeightStats }>('/weight/stats').then(unwrap),
   }
 
+  const bodyAPI = {
+    profile:    () => api.get<{ data: types.BodyProfile }>('/body/profile').then(unwrap),
+    setProfile: (data: types.BodyProfile) => api.put<{ data: types.BodyProfile }>('/body/profile', data).then(unwrap),
+    measurements: () => api.get<{ data: types.BodyMeasurement[] }>('/body/measurements', { params: { limit: 365 } }).then(unwrap),
+    // Adds to the day's entry when there is one, so it is safe to repeat.
+    measure: (data: types.BodySizes & { logged_on: string; logged_at: string }) =>
+      api.post<{ data: types.BodyMeasurement }>('/body/measurements', withLoggedOn(data)).then(unwrap),
+    // Replaces the sizes; the day stays.
+    updateMeasurement: (id: number, data: types.BodySizes) =>
+      api.patch<{ data: types.BodyMeasurement }>(`/body/measurements/${id}`, data).then(unwrap),
+    deleteMeasurement: (id: number) => api.delete(`/body/measurements/${id}`),
+  }
+
   const statsAPI = {
     year: (year?: number) =>
       api.get<{ data: types.YearReview }>('/stats/year', { params: year === undefined ? undefined : { year } }).then(unwrap),
@@ -763,6 +776,7 @@ export function createClient(
     exerciseAPI,
     programAPI,
     weightAPI,
+    bodyAPI,
     statsAPI,
     characterAPI,
     friendAPI,

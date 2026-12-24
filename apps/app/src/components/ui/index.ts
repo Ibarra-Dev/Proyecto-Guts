@@ -55,6 +55,7 @@ export { PhotoSlot } from './PhotoSlot'
 export type { PhotoSlotLabels } from './PhotoSlot'
 export { FormField, FormPage, useDiscardGuard, useFormKeyboardId } from './FormPage'
 export type { DiscardGuard } from './FormPage'
+export { FormNumber } from './FormNumber'
 export { DateInput } from './DateInput'
 
 // Data display

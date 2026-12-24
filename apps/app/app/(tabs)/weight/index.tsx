@@ -29,6 +29,8 @@ import { semanticInk, trendInk } from '../../../src/theme/theme'
 import { useTheme } from '../../../src/theme/useTheme'
 import { useBreakpoint } from '../../../src/lib/useBreakpoint'
 import { useSessionPillInset } from '../../../src/components/workouts/SessionPill'
+import { BodyCard } from '../../../src/components/body/BodyCard'
+import { useBody } from '../../../src/components/body/useBody'
 import { WeighInField } from '../../../src/components/weight/WeighInField'
 
 const PERIODS = ['7d', '30d', '90d', 'All'] as const
@@ -153,12 +155,17 @@ export default function Weight() {
     refetchStats()
   }, [fetchSettings, refetchStats])
 
-  // Every screen refresh means "this screen's data is stale" across all three sources
+  const body = useBody()
+  const reloadBody = body.reload
+
+  // Every screen refresh means "this screen's data is stale" across all its sources
   // (history list + stats + chart) — one awaitable callback so they can't drift apart.
-  const refreshAll = useCallback(
+  const refreshWeights = useCallback(
     () => Promise.all([reload(), refetchStats(), refetchChart()]),
     [reload, refetchStats, refetchChart]
   )
+  // The body analysis reads the same weigh-ins, so it goes with them. It reads again by itself on focus.
+  const refreshAll = useCallback(() => Promise.all([refreshWeights(), reloadBody()]), [refreshWeights, reloadBody])
 
   const removal = useRemoval(useCallback((id: number) => {
     setRemoved((prev) => new Set(prev).add(id))
@@ -237,8 +244,8 @@ export default function Weight() {
         focusedOnce.current = true
         return
       }
-      refreshAll()
-    }, [refreshAll])
+      refreshWeights()
+    }, [refreshWeights])
   )
 
   // Oldest → newest for the chart. Weight in the display unit; `sub` feeds the tap bubble.
@@ -687,6 +694,7 @@ export default function Weight() {
                 )}
                 {staleNote}
                 {chartCard}
+                <BodyCard {...body} />
               </View>
               <View style={{ width: SIDE_COLUMN }} className="gap-5">
                 {logCard}
@@ -729,6 +737,7 @@ export default function Weight() {
           <View className="gap-5 py-4">
             {header}
             {logCard}
+            <BodyCard {...body} />
             {hero}
             {statsRow}
             {staleNote}

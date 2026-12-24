@@ -14,6 +14,10 @@ catches what the author knew and forgot; it cannot catch what the author never n
 If your PR changes a status code, narrows an accepted value, or renames a response field,
 add the entry in that PR.
 
+## Body profile and measurements (additive)
+
+`GET`/`PUT /body/profile` hold one profile per account: `height_cm`, `sex` (`male`, `female`), `birth_year`, `activity`, `phase` (`cut`, `maintain`, `bulk`) and `phase_since` (`YYYY-MM-DD`). `GET`/`POST /body/measurements` and `PATCH`/`DELETE /body/measurements/:id` hold `waist_cm`, `neck_cm`, `hip_cm`, `arm_cm`, `chest_cm` and `thigh_cm`, all in centimetres and all optional, one entry per day: a second `POST` for a day adds to that day's entry. A request with none of them is refused with `NO_MEASUREMENTS`. The JSON export gains `body_profile` and `body_measurements`. Friends never see any of it.
+
 ## Friends and shared programs (additive)
 
 Two accounts can be friends once one enters the other's code and the other accepts. `GET /friends` answers the caller's code, friends, requests and programs waiting; `POST /friends` (`friend_code`) sends a request, `POST /friends/code` changes the code, `POST /friends/:id/accept` accepts, `DELETE /friends/:id` declines, takes back or ends it, and `GET /friends/:id` compares the two. `:id` is the friendship. `POST /programs/:id/share` (`friend_id`) sends a copy of a program without notes or weights; `POST /shared-programs/:id/save` and `DELETE /shared-programs/:id` answer it. Friends see each other's name, character, last 30 days' totals and best sets on shared catalog exercises, never email, body weight, food or notes. `GET /info` advertises `"friends": true`; it is false in demo mode.

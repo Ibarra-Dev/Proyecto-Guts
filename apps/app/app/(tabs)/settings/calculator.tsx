@@ -8,17 +8,20 @@ import {
   lbsToDisplay,
   MACRO_LIMITS,
   macroTargets,
+  PHASE_GOAL,
+  profileAge,
+  profileReady,
   round1,
-  sanitizeNumericInput,
+  todayStr,
   useAsyncAction,
-  useNumericText,
   useTranslation,
   type ActivityLevel,
+  type BodyProfile,
   type BodySex,
   type MacroField,
   type NutritionGoal,
 } from '@lyftr/shared'
-import { AppText, Card, FieldHeader, FormField, FormPage, IconTileGroup, Muted, SegmentedControl, useDiscardGuard } from '../../../src/components/ui'
+import { AppText, Card, FieldHeader, FormNumber, FormPage, IconTileGroup, Muted, SegmentedControl, useDiscardGuard } from '../../../src/components/ui'
 import { Activity, Target, User } from '../../../src/components/ui/icons'
 import { client, useSettingsStore } from '../../../src/lib/lyftr'
 
@@ -26,33 +29,6 @@ const ACTIVITIES = ['sedentary', 'light', 'moderate', 'high'] as const
 const GOALS = ['lose', 'maintain', 'gain'] as const
 
 const toKg = (value: number, unit: string) => lbsToDisplay(displayToLbs(value, unit), 'kg')
-
-function NumberInput({ label, value, onChange, unit, mode = 'numeric', error }: {
-  label: string
-  value: string
-  onChange: (v: string) => void
-  unit: string
-  mode?: 'numeric' | 'decimal'
-  error?: string | null
-}) {
-  const [text, setText] = useNumericText(value)
-  return (
-    <FormField
-      label={label}
-      accessibilityLabel={label}
-      keyboardType={mode === 'numeric' ? 'number-pad' : 'decimal-pad'}
-      value={text}
-      maxLength={6}
-      onChangeText={(raw) => {
-        const v = sanitizeNumericInput(raw, mode)
-        setText(v)
-        onChange(v)
-      }}
-      error={error}
-      rightSlot={<Muted className="text-xs">{unit}</Muted>}
-    />
-  )
-}
 
 function Macro({ label, grams }: { label: string; grams: number }) {
   return (
@@ -64,7 +40,7 @@ function Macro({ label, grams }: { label: string; grams: number }) {
 }
 
 // Works out the four nutrition targets and saves them over the ones Settings holds. The body
-// figures themselves are not kept: only the targets are the account's.
+// figures typed here are not kept (those are the Weight tab's, app/(tabs)/weight/profile.tsx): only the targets are.
 export default function TargetCalculatorScreen() {
   const { t } = useTranslation()
   const unit = useSettingsStore((s) => s.settings.weight_unit)
@@ -72,23 +48,31 @@ export default function TargetCalculatorScreen() {
   const fetchSettings = useSettingsStore((s) => s.fetch)
   const updateSettings = useSettingsStore((s) => s.update)
 
-  const [sex, setSex] = useState<BodySex>('male')
-  const [age, setAge] = useState('')
-  const [height, setHeight] = useState('')
+  const [pickedSex, setSex] = useState<BodySex | null>(null)
+  const [typedAge, setAge] = useState<string | null>(null)
+  const [typedHeight, setHeight] = useState<string | null>(null)
   const [typedWeight, setTypedWeight] = useState<string | null>(null)
   const [latestLbs, setLatestLbs] = useState(0)
-  const [activity, setActivity] = useState<ActivityLevel>('moderate')
-  const [goal, setGoal] = useState<NutritionGoal>('maintain')
+  const [pickedActivity, setActivity] = useState<ActivityLevel | null>(null)
+  const [pickedGoal, setGoal] = useState<NutritionGoal | null>(null)
+  const [profile, setProfile] = useState<BodyProfile | null>(null)
 
   useEffect(() => { void fetchSettings() }, [fetchSettings])
 
-  // The last weigh-in saves typing it again. Without one, or offline, the field is simply empty.
+  // The last weigh-in and the profile the Weight tab keeps save typing it all again. Without them, or
+  // offline, the fields are simply empty.
   useEffect(() => {
     let live = true
+    client.bodyAPI.profile().then((p) => { if (live && profileReady(p)) setProfile(p) }, () => {})
     client.weightAPI.stats().then((s) => { if (live) setLatestLbs(s?.latest ?? 0) }, () => {})
     return () => { live = false }
   }, [])
 
+  const sex = pickedSex ?? profile?.sex ?? 'male'
+  const age = typedAge ?? (profile ? String(profileAge(profile, todayStr())) : '')
+  const height = typedHeight ?? (profile ? String(profile.height_cm) : '')
+  const activity = pickedActivity ?? profile?.activity ?? 'moderate'
+  const goal = pickedGoal ?? (profile ? PHASE_GOAL[profile.phase] : 'maintain')
   const weight = typedWeight ?? (latestLbs > 0 ? String(round1(lbsToDisplay(latestLbs, unit))) : '')
   const figures: Record<MacroField, number> = {
     age: parseFloat(age),
@@ -96,7 +80,7 @@ export default function TargetCalculatorScreen() {
     weightKg: toKg(parseFloat(weight), unit),
   }
   const targets = macroTargets({ sex, activity, goal, ...figures })
-  const guard = useDiscardGuard(age !== '' || height !== '' || typedWeight !== null)
+  const guard = useDiscardGuard(typedAge !== null || typedHeight !== null || typedWeight !== null)
 
   // Said once a number looks finished, not on the first digit of a height.
   const errorFor = (field: MacroField, text: string, digits: number): string | null => {
@@ -143,9 +127,9 @@ export default function TargetCalculatorScreen() {
           />
           <Muted className="mt-2 text-xs">{t('settings.targets.calculator.sex.hint')}</Muted>
         </View>
-        <NumberInput label={t('settings.targets.calculator.age.label')} value={age} onChange={setAge} unit={t('settings.targets.calculator.age.unit')} error={errors.age} />
-        <NumberInput label={t('settings.targets.calculator.height.label')} value={height} onChange={setHeight} unit={t('settings.targets.calculator.height.unit')} error={errors.heightCm} />
-        <NumberInput label={t('settings.targets.calculator.weight.label')} value={weight} onChange={setTypedWeight} unit={unit} mode="decimal" error={errors.weightKg} />
+        <FormNumber label={t('settings.targets.calculator.age.label')} value={age} onChange={setAge} unit={t('settings.targets.calculator.age.unit')} error={errors.age} />
+        <FormNumber label={t('settings.targets.calculator.height.label')} value={height} onChange={setHeight} mode="decimal" unit={t('settings.targets.calculator.height.unit')} error={errors.heightCm} />
+        <FormNumber label={t('settings.targets.calculator.weight.label')} value={weight} onChange={setTypedWeight} unit={unit} mode="decimal" error={errors.weightKg} />
       </Card>
 
       <Card>

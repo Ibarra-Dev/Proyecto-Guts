@@ -16,6 +16,7 @@ Most rules here were paid for by a bug. Where one names a file, that file is the
 | the API client, saving or sign-out | [Failing Requests](docs/guides/failing-requests.md) | Every request settles, and only the server may end a session. |
 | how a set is entered, shown or counted | [Tracking types](docs/guides/tracking-types.md) | The exercise says what to ask for; the set says what it is. |
 | a form page | [Form pages](docs/guides/form-pages.md) | Build it from `FormPage` and the shared field pieces. |
+| body measurements, body fat, calories by phase or the bulk/cut verdict | [Body analysis](docs/guides/body-analysis.md) | The verdict comes from the weight and waist trends, never from the body fat figure. |
 | onboarding, starter plans or first workouts | [Onboarding](docs/guides/onboarding.md) | No question blocks, and no retry makes a second plan. |
 | a screen with an input near the bottom | [Keyboard](docs/guides/keyboard.md) | Give way through `KeyboardAvoid`; nothing else measures the keyboard. |
 | a link into another tab | [Tabs and cross-tab links](docs/guides/tabs.md) | `router.navigate(href)`; `tabStacks.ts` decides the stack. |
@@ -27,7 +28,7 @@ Most rules here were paid for by a bug. Where one names a file, that file is the
 
 ## Data that must not be broken
 
-- Weight is stored in **lbs**, distance in **meters**, duration in **seconds**. Units are a display convention: convert with `lbsToDisplay` / `displayToLbs` (`packages/shared/src/utils/weight.ts`) and never store a display value.
+- Weight is stored in **lbs**, distance in **meters**, duration in **seconds**, body measurements and height in **centimetres**. Units are a display convention: convert with `lbsToDisplay` / `displayToLbs` (`packages/shared/src/utils/weight.ts`) and never store a display value.
 - `exercise_id` foreign keys have **no ON DELETE CASCADE**: never delete from `exercises` while workouts or programs exist. A row the catalog stops listing is hidden (`upstream_missing_at`), never deleted; `markUpstreamMissing` is the one place that decides, and it refuses an export under half of what is held unless an operator confirms with `?confirm_removals=true`.
 - The exercise catalog is open-exercise-db's **static snapshot** (`OEDB_CATALOG_URLS`), read from the local `exercises` table. Never add a live call to an oedb API.
 - Migrations in `db/migrations.go` are append only; never change an existing one.

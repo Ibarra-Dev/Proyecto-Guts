@@ -87,6 +87,14 @@ func Setup(r *gin.Engine, h *controllers.Handler) {
 		protected.PATCH("weight/:id", h.UpdateWeightLog)
 		protected.DELETE("weight/:id", h.DeleteWeightLog)
 
+		// Body: height and the like, and tape measurements
+		protected.GET("body/profile", h.GetBodyProfile)
+		protected.PUT("body/profile", h.SetBodyProfile)
+		protected.GET("body/measurements", h.ListMeasurements)
+		protected.POST("body/measurements", h.AddMeasurements)
+		protected.PATCH("body/measurements/:id", h.UpdateMeasurements)
+		protected.DELETE("body/measurements/:id", h.DeleteMeasurements)
+
 		// Food — named sub-paths must be registered before food/:id
 		protected.GET("food", h.ListFoodLogs)
 		protected.POST("food", h.LogFood)

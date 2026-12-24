@@ -153,6 +153,9 @@ func buildDemoData(q querier, userID int64, now time.Time) error {
 	if err := seedWeightLogs(q, userID, now); err != nil {
 		return fmt.Errorf("weight: %w", err)
 	}
+	if err := seedBody(q, userID, now); err != nil {
+		return fmt.Errorf("body: %w", err)
+	}
 	if err := seedFoodLogs(q, userID, now); err != nil {
 		return fmt.Errorf("food: %w", err)
 	}
@@ -365,6 +368,26 @@ func seedWeightLogs(q querier, userID int64, now time.Time) error {
 		if _, err := q.Exec(
 			`INSERT INTO weight_logs (user_id, weight, notes, logged_at, logged_on) VALUES (?, ?, '', ?, ?)`,
 			userID, math.Round(w*10)/10, notAfter(morning, now), day.Format("2006-01-02")); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// seedBody: a cut that is going well, measured every two weeks, the waist following the weight down.
+func seedBody(q querier, userID int64, now time.Time) error {
+	today := now.In(demoLocation)
+	const every, times = 14, 5
+	since := today.AddDate(0, 0, -every*(times-1)).Format("2006-01-02")
+	if _, err := q.Exec(`INSERT INTO body_profiles (user_id, height_cm, sex, birth_year, activity, phase, phase_since)
+		VALUES (?, 178, 'male', ?, 'moderate', 'cut', ?)`, userID, today.Year()-29, since); err != nil {
+		return err
+	}
+	for i := range times {
+		day := today.AddDate(0, 0, -every*(times-1-i))
+		morning := time.Date(day.Year(), day.Month(), day.Day(), 7, 35, 0, 0, demoLocation)
+		if _, err := q.Exec(`INSERT INTO body_measurements (user_id, waist_cm, neck_cm, arm_cm, logged_at, logged_on)
+			VALUES (?, ?, 38.5, 36.5, ?, ?)`, userID, 89-1.2*float64(i), notAfter(morning, now), day.Format("2006-01-02")); err != nil {
 			return err
 		}
 	}

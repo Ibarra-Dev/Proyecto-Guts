@@ -268,6 +268,7 @@ func alterMigrations() {
 	setDropsMigration()
 	programClientIDMigration()
 	friendsMigration()
+	bodyMigration()
 }
 
 // trackingTypeMigration gives every exercise the kind of set it asks for (cardio and timed work
@@ -1480,4 +1481,35 @@ func friendsMigration() {
 	ensureIndex("idx_program_shares_friendship", `CREATE INDEX IF NOT EXISTS idx_program_shares_friendship ON program_shares(friendship_id)`)
 	ensureIndex("idx_program_shares_to", `CREATE INDEX IF NOT EXISTS idx_program_shares_to ON program_shares(to_user_id)`)
 	ensureIndex("idx_program_shares_saved", `CREATE INDEX IF NOT EXISTS idx_program_shares_saved ON program_shares(saved_program_id)`)
+}
+
+// bodyMigration adds what the body analysis works from: the figures that rarely change, one row an
+// account, and tape measurements in centimetres, one row a day. A size that was not taken is NULL.
+func bodyMigration() {
+	if _, err := DB.Exec(`CREATE TABLE IF NOT EXISTS body_profiles (
+		user_id     INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+		height_cm   REAL NOT NULL,
+		sex         TEXT NOT NULL,
+		birth_year  INTEGER NOT NULL,
+		activity    TEXT NOT NULL,
+		phase       TEXT NOT NULL,
+		phase_since TEXT NOT NULL
+	)`); err != nil {
+		log.Fatalf("body_profiles: %v", err)
+	}
+	if _, err := DB.Exec(`CREATE TABLE IF NOT EXISTS body_measurements (
+		id        INTEGER PRIMARY KEY AUTOINCREMENT,
+		user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		waist_cm  REAL,
+		neck_cm   REAL,
+		hip_cm    REAL,
+		arm_cm    REAL,
+		chest_cm  REAL,
+		thigh_cm  REAL,
+		logged_at DATETIME NOT NULL,
+		logged_on TEXT NOT NULL,
+		UNIQUE (user_id, logged_on)
+	)`); err != nil {
+		log.Fatalf("body_measurements: %v", err)
+	}
 }

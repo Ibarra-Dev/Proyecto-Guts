@@ -54,7 +54,7 @@ user's own server or user-initiated.
 | Personal info → Name | Yes | No | Yes | App functionality | display name |
 | Personal info → User IDs | Yes | No | No | Account management | server account id |
 | Health and fitness → Fitness info | Yes | No | No | App functionality | workouts, programs |
-| Health and fitness → Health info | Yes | No | Yes | App functionality | bodyweight, food diary |
+| Health and fitness → Health info | Yes | No | Yes | App functionality | bodyweight, height, body measurements, food diary |
 | App activity → Other user-generated content | Yes | No | Yes | App functionality | notes, saved foods |
 | App activity → In-app search history | Yes | No | Yes | App functionality | food searches go to the server, which asks Open Food Facts |
 | App info and performance → Diagnostics | Yes | No | Yes | Analytics | Google ML Kit, only when the barcode scanner runs ([ML Kit disclosure](https://developers.google.com/ml-kit/android-data-disclosure)) |

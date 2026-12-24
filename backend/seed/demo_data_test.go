@@ -120,7 +120,7 @@ func checkFresh(t *testing.T, d *sql.DB, now time.Time) {
 	t.Helper()
 	workouts := workoutDays(t, d)
 	weighIns := strs(t, d, `SELECT logged_on FROM weight_logs ORDER BY logged_on`)
-	for _, table := range []string{`SELECT started_at FROM workouts`, `SELECT logged_at FROM weight_logs`, `SELECT logged_at FROM food_logs`} {
+	for _, table := range []string{`SELECT started_at FROM workouts`, `SELECT logged_at FROM weight_logs`, `SELECT logged_at FROM body_measurements`, `SELECT logged_at FROM food_logs`} {
 		rows, err := d.Query(table)
 		if err != nil {
 			t.Fatal(err)

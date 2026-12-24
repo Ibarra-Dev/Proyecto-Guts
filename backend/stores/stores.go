@@ -14,6 +14,7 @@ import (
 type Stores struct {
 	ActiveSession *ActiveSessionStore
 	Weight        *WeightStore
+	Body          *BodyStore
 	Food          *FoodStore
 	User          *UserStore
 	Refresh       *RefreshStore
@@ -40,6 +41,7 @@ func New(db *sql.DB) *Stores {
 		Photos:        photos,
 		ActiveSession: NewActiveSessionStore(db),
 		Weight:        NewWeightStore(db),
+		Body:          NewBodyStore(db),
 		Food:          NewFoodStore(db),
 		User:          us,
 		Refresh:       NewRefreshStore(db),

@@ -485,12 +485,12 @@ func (s *UserStore) GetByExactEmail(email string) (models.User, []string, error)
 
 // AccountData is how much an account holds, for showing an operator what a delete takes.
 type AccountData struct {
-	Workouts, Sets, FoodLogs, WeightLogs, Programs, SavedFoods, ActiveSessions, CustomExercises int
+	Workouts, Sets, FoodLogs, WeightLogs, Measurements, Programs, SavedFoods, ActiveSessions, CustomExercises int
 }
 
 // CountData counts the rows Delete will cascade through for one account. It mirrors the
 // user-owned tables in the schema; a test pins that mirror against the foreign keys.
-// user_settings is not counted: every account has exactly one.
+// user_settings and body_profiles are not counted: an account has at most one of each.
 func (s *UserStore) CountData(uid int64) (AccountData, error) {
 	var d AccountData
 	err := s.db.QueryRow(`SELECT
@@ -500,11 +500,12 @@ func (s *UserStore) CountData(uid int64) (AccountData, error) {
 			JOIN workouts w ON w.id = we.workout_id WHERE w.user_id = ?),
 		(SELECT COUNT(*) FROM food_logs WHERE user_id = ?),
 		(SELECT COUNT(*) FROM weight_logs WHERE user_id = ?),
+		(SELECT COUNT(*) FROM body_measurements WHERE user_id = ?),
 		(SELECT COUNT(*) FROM programs WHERE user_id = ?),
 		(SELECT COUNT(*) FROM saved_foods WHERE user_id = ?),
 		(SELECT COUNT(*) FROM active_sessions WHERE user_id = ?),
 		(SELECT COUNT(*) FROM exercises WHERE owner_user_id = ?)`,
-		uid, uid, uid, uid, uid, uid, uid, uid).
-		Scan(&d.Workouts, &d.Sets, &d.FoodLogs, &d.WeightLogs, &d.Programs, &d.SavedFoods, &d.ActiveSessions, &d.CustomExercises)
+		uid, uid, uid, uid, uid, uid, uid, uid, uid).
+		Scan(&d.Workouts, &d.Sets, &d.FoodLogs, &d.WeightLogs, &d.Measurements, &d.Programs, &d.SavedFoods, &d.ActiveSessions, &d.CustomExercises)
 	return d, err
 }
