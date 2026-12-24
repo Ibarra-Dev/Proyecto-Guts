@@ -24,3 +24,13 @@ func (h *Handler) GetYearReview(c *gin.Context) {
 	}
 	utils.OK(c, review)
 }
+
+// GetProgress is the caller's whole training history, one small row per workout, for the
+// Progress screen to sum up by period.
+func (h *Handler) GetProgress(c *gin.Context) {
+	stats, err := h.s.Workout.Progress(middleware.UserID(c), requestLocale(c))
+	if utils.DBError(c, err) {
+		return
+	}
+	utils.OK(c, stats)
+}

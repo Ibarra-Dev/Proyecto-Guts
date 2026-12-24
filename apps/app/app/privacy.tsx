@@ -1,6 +1,7 @@
 import { ScrollView, View } from 'react-native'
 import { router } from 'expo-router'
 import { useTranslation } from '@lyftr/shared'
+import { NUTRITION } from '../src/lib/features'
 import { AppText, Card, PageHeader, Screen, scrollBleed } from '../src/components/ui'
 
 // What this server does with people's data. It names the services this copy really uses, so a new
@@ -15,6 +16,9 @@ const SECTIONS = [
   { title: 'privacy.contact.title', lines: ['privacy.contact.changes', 'privacy.contact.ask'] },
 ] as const
 
+// Only the food diary reaches these two services.
+const FOOD_LINES: readonly string[] = ['privacy.others.food', 'privacy.others.scanner']
+
 // Open to everyone, signed in or not: people read it before they make an account.
 export default function PrivacyScreen() {
   const { t } = useTranslation()
@@ -28,7 +32,7 @@ export default function PrivacyScreen() {
           {SECTIONS.map((s) => (
             <Card key={s.title} className="gap-3">
               <AppText variant="heading" accessibilityRole="header">{t(s.title)}</AppText>
-              {s.lines.map((line) => <AppText key={line} color="secondary">{t(line)}</AppText>)}
+              {s.lines.filter((line) => NUTRITION || !FOOD_LINES.includes(line)).map((line) => <AppText key={line} color="secondary">{t(line)}</AppText>)}
             </Card>
           ))}
         </View>

@@ -1078,6 +1078,13 @@ describe('getLocale adds locale to the endpoints that answer in the reader langu
     expect(seen[0].params).toEqual({ year: 2026, locale: 'es' })
   })
 
+  it('sends locale on the progress history', async () => {
+    const { client, seen } = localizedClient(() => 'es')
+    await client.statsAPI.progress()
+    expect(seen[0].url).toBe('/stats/progress')
+    expect(seen[0].params).toEqual({ locale: 'es' })
+  })
+
   // A friend's program and the lifts both do are named in the reader's language, not the friend's.
   it('sends locale on what friends share', async () => {
     const { client, seen } = localizedClient(() => 'es')

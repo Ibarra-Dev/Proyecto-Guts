@@ -3,6 +3,7 @@ import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/asy
 import { daysAgoStr, i18n, type OutboxEntry, type Program, type Workout } from '@lyftr/shared'
 import Home from '../../app/(tabs)/index'
 import ActiveWorkout from '../../app/(tabs)/workouts/active'
+import * as features from '../lib/features'
 import { startProgramDay } from '../lib/startProgramDay'
 import { client, useAuthStore, useServerStore, useSettingsStore, useTrainingHistory, useWorkoutOutbox, useWorkoutSession } from '../lib/lyftr'
 
@@ -58,12 +59,31 @@ describe('Home', () => {
     expect(await screen.findByText('Full body A')).toBeTruthy()
     expect(screen.getAllByText('Start now')).toHaveLength(1)
     expect(screen.getByText('0 of 3 workouts')).toBeTruthy()
-    expect(screen.getByText('Track food or body weight')).toBeTruthy()
+    expect(screen.getByText('Track body weight')).toBeTruthy()
+    expect(client.foodAPI.stats).not.toHaveBeenCalled()
     for (const gone of ["Today's nutrition", 'Volume trend', 'Consistency', 'Weight']) expect(screen.queryByText(gone)).toBeNull()
     expect(useTrainingHistory.getState().finished).toBe(0)
   })
 
-  it('keeps everything for someone who trains and logs food, before breakfast too', async () => {
+  it('shows no nutrition while it is switched off, whatever the account holds', async () => {
+    settings({ calorie_target: 2600 })
+    serve({ workouts: [1, 2, 3].map(done), food: { ...NO_FOOD, total_calories: 900 }, ate: [{ date: daysAgoStr(1) }] })
+    await render(<Home />)
+    expect(await screen.findByText('Volume trend')).toBeTruthy()
+    expect(screen.getByText('Track body weight')).toBeTruthy()
+    expect(screen.queryByText("Today's nutrition")).toBeNull()
+    expect(screen.queryByText(/kcal/)).toBeNull()
+  })
+
+  it('switched back on, offers food to an account with nothing in it', async () => {
+    jest.replaceProperty(features, 'NUTRITION', true)
+    serve()
+    await render(<Home />)
+    expect(await screen.findByText('Track food or body weight')).toBeTruthy()
+  })
+
+  it('switched back on, keeps everything for someone who trains and logs food, before breakfast too', async () => {
+    jest.replaceProperty(features, 'NUTRITION', true)
     serve({ workouts: [1, 2, 3].map(done), ate: [{ date: daysAgoStr(1) }] })
     await render(<Home />)
     for (const card of ["Today's nutrition", 'Volume trend', 'Consistency', 'Muscle balance', 'Last workout', 'Track body weight']) {
@@ -71,7 +91,8 @@ describe('Home', () => {
     }
   })
 
-  it('shows nutrition to someone who set a target', async () => {
+  it('switched back on, shows nutrition to someone who set a target', async () => {
+    jest.replaceProperty(features, 'NUTRITION', true)
     settings({ calorie_target: 2600 })
     serve()
     await render(<Home />)

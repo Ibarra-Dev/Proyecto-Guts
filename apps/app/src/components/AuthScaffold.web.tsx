@@ -5,6 +5,7 @@ import { AuthStack } from './AuthStack'
 import { BRAND_IMAGES } from './ui/brand'
 import { Icon } from './ui/Icon'
 import { Apple, Dumbbell, TrendingUp, type LucideIcon } from './ui/icons'
+import { NUTRITION } from '../lib/features'
 import { useBreakpoint } from '../lib/useBreakpoint'
 import { useTheme } from '../theme/useTheme'
 
@@ -12,7 +13,7 @@ const PANEL = '#1B2A4A'
 
 const FEATURES: { icon: LucideIcon; label: 'auth.hero.features.workouts' | 'auth.hero.features.food' | 'auth.hero.features.progress' }[] = [
   { icon: Dumbbell, label: 'auth.hero.features.workouts' },
-  { icon: Apple, label: 'auth.hero.features.food' },
+  ...(NUTRITION ? [{ icon: Apple, label: 'auth.hero.features.food' } as const] : []),
   { icon: TrendingUp, label: 'auth.hero.features.progress' },
 ]
 

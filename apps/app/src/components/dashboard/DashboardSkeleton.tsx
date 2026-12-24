@@ -1,6 +1,7 @@
 import { Platform, ScrollView, View } from 'react-native'
 import { Card, Screen, scrollBleed, Skeleton } from '../ui'
 import { useBreakpoint } from '../../lib/useBreakpoint'
+import { NUTRITION } from '../../lib/features'
 import { ONE_THIRD, TWO_THIRDS } from './layout'
 
 // A card section-header placeholder: brand-dot + title line, optional right control.
@@ -162,8 +163,8 @@ export function DashboardSkeleton() {
           <View className="gap-5 py-4">
             {header}
             {next}
-            <View className="flex-row gap-5">{thisWeek}{statTile}{statTile}</View>
-            <View className="flex-row gap-5">{lastWorkout}{nutrition}</View>
+            <View className="flex-row gap-5">{thisWeek}{NUTRITION ? <>{statTile}{statTile}</> : null}</View>
+            <View className="flex-row gap-5">{lastWorkout}{NUTRITION ? nutrition : null}</View>
             <View className="flex-row gap-5">
               <View style={ONE_THIRD}>{muscle}</View>
               <View className="gap-5" style={TWO_THIRDS}>{volume}{weight}</View>
@@ -175,7 +176,7 @@ export function DashboardSkeleton() {
             {header}
             {next}
             {thisWeek}
-            {nutrition}
+            {NUTRITION ? nutrition : null}
             {weight}
             {lastWorkout}
             {volume}

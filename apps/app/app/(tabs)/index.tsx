@@ -35,6 +35,7 @@ import { useBreakpoint } from '../../src/lib/useBreakpoint'
 import { ONE_THIRD, TWO_THIRDS } from '../../src/components/dashboard/layout'
 import { useSessionPillInset } from '../../src/components/workouts/SessionPill'
 import { YearReviewBanner, useYearReviewBanner } from '../../src/components/yearReview/YearReviewBanner'
+import { NUTRITION } from '../../src/lib/features'
 import { useDisplayUnit } from '../../src/lib/useUnitKnown'
 
 // Native tap feedback (matches the rest of the app): selection tick for navigations /
@@ -186,7 +187,7 @@ export default function Dashboard() {
       // unreachable and an outage rendered every tile at 0, silently.
       client.workoutAPI.list({ limit: 84 }).then(rows),
       client.programAPI.list({ limit: 100 }).then(rows).catch((err) => { note('your programs', err); return [] as Program[] }), // backend's max — Up Next must see every program
-      client.foodAPI.stats(format(new Date(), 'yyyy-MM-dd'))  // the real today, as load() re-reads it
+      !NUTRITION ? [DEFAULT_FOOD, false] as const : client.foodAPI.stats(format(new Date(), 'yyyy-MM-dd'))  // the real today, as load() re-reads it
         // A 200 carrying the wrong shape never reaches the catch; unchecked, the missing
         // field goes through Math.round and the card reads "NaN".
         .then((fs) => (isDailyStats(fs) ? fs : Promise.reject(new Error('unreadable'))))
@@ -277,7 +278,7 @@ export default function Dashboard() {
   const trained = [...workouts.map(workoutDay), ...queued.map((e) => workoutDay(pendingAsWorkout(e)))]
   const established = trained.length >= FIRST_WORKOUTS
   const next = homeNext({ sessionName, programs, programsMissing, queued: queued.map((e) => e.payload), trained, settings })
-  const tracksFood = foodMissing || pendingFood || ateLately || hasFood(food) || hasOwnTargets(settings)
+  const tracksFood = NUTRITION && (foodMissing || pendingFood || ateLately || hasFood(food) || hasOwnTargets(settings))
   const tracksWeight = weightMissing || weightLogs.length > 0
 
   const chartData = workouts.slice(0, Number(volumePeriod)).reverse().map((w) => ({
@@ -396,7 +397,8 @@ export default function Dashboard() {
   ) : <NextWorkoutCard next={next} onBuilt={(program) => setPrograms((ps) => [program, ...ps])} />
 
   const weekCard = <WeekCard trained={trained} daysPerWeek={settings.days_per_week} className={cell} />
-  const trackCard = !tracksFood || !tracksWeight ? <TrackCard food={!tracksFood} weight={!tracksWeight} onLogWeight={() => setSheetOpen(true)} /> : null
+  const offerFood = NUTRITION && !tracksFood
+  const trackCard = offerFood || !tracksWeight ? <TrackCard food={offerFood} weight={!tracksWeight} onLogWeight={() => setSheetOpen(true)} /> : null
 
   // ── Volume Trend ──
   const volumeCard = (

@@ -2,6 +2,7 @@ import type { Page, TestInfo } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { API_BASE as API } from './config'
 import { registerFreshUser, signInAs } from './onboardingHelpers'
+import { NUTRITION } from '../src/lib/features'
 
 // The route walk behind the polish checklist in docs/TESTING.md. Every route, at the four
 // widths the layouts are designed for, in both themes: nothing scrolls sideways, nothing
@@ -155,6 +156,7 @@ test.describe('Route walk, signed in', () => {
     ['nutrition-log', () => '/nutrition/log'],
     ['nutrition-entry', () => `/nutrition/${ids.food}`],
     ['weight', () => '/weight'],
+    ['progress', () => '/progress'],
     ['weight-entry', () => `/weight/${ids.weight}`],
     ['settings', () => '/settings'],
     ['settings-name', () => '/settings/name'],
@@ -167,6 +169,7 @@ test.describe('Route walk, signed in', () => {
   ]
 
   for (const [name, path] of routes) {
+    if (!NUTRITION && name.startsWith('nutrition')) continue
     test(`${name}`, async ({ page }, testInfo) => {
       await walk(page, testInfo, name, path())
     })

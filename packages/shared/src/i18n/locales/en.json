@@ -98,7 +98,7 @@
       "save": "Save targets",
       "saveFailed": "Could not save targets",
       "title": "Units & targets",
-      "footnote": "Weight unit applies instantly across the app. Nutrition targets power the dashboard rings.",
+      "footnote": "Weight unit applies instantly across the app.",
       "loadFailedHint": "These are your saved targets and units, so we won't guess at them. Everything else here still works.",
       "saved": "Targets saved",
       "loadFailed": "Couldn't load your goals",
@@ -162,14 +162,14 @@
       "subtitle": "Your data is yours to take",
       "row": {
         "label": "Import & export",
-        "description": "Download your workouts, weight and food"
+        "description": "Download everything you have logged"
       },
       "export": {
         "title": "Export",
         "footnote": "JSON is the exact copy of your data. CSV is workouts only, and {{app}} can import it again. Exercise photos are not included.",
         "json": {
           "label": "Export everything (JSON)",
-          "description": "Workouts, programs, weight, food and settings"
+          "description": "Workouts, programs, weight, settings and anything else you logged"
         },
         "csv": {
           "label": "Export workouts (CSV)",
@@ -849,7 +849,7 @@
     "hero": {
       "headline": "Log. Lift.",
       "headlineAccent": "Progress.",
-      "description": "Your self-hosted fitness tracker. Track workouts, log food, monitor weight — all under your control, running on your own server.",
+      "description": "Your self-hosted fitness tracker. Track workouts and monitor weight — all under your control, running on your own server.",
       "features": {
         "workouts": "Track workouts",
         "food": "Log food + macros",
@@ -879,7 +879,7 @@
       "haveAccountShort": "Have an account?",
       "termsLink": "Terms",
       "privacyLink": "Privacy policy",
-      "consent": "I agree to the {{terms}} and {{privacy}}, and to {{app}} storing the workout, food and body-weight data I log.",
+      "consent": "I agree to the {{terms}} and {{privacy}}, and to {{app}} storing the workout and body-weight data I log.",
       "signInLink": "Sign in"
     },
     "welcome": {
@@ -1530,10 +1530,10 @@
       "numberedInline": "set {{number}}",
       "warmupNumberedInline": "warm-up {{number}}",
       "warmupToggle": "Warm-up set",
-      "rpe": "RPE",
-      "rpeValue": "RPE {{value}}",
-      "rpeHint": "How hard it felt, 10 = max",
-      "rpeClear": "Clear",
+      "rir": "RIR",
+      "rirValue": "RIR {{value}}",
+      "rirHint": "Reps you had left, 0 = failure",
+      "rirClear": "Clear",
       "addDrop": "Add drop set",
       "addDropHint": "Lower the weight and keep going without rest",
       "dropNumbered": "Drop {{number}}",
@@ -2286,6 +2286,7 @@
     "programs": "Programs",
     "nutrition": "Nutrition",
     "weight": "Weight",
+    "progress": "Progress",
     "onboarding": "Welcome",
     "primary": "Primary",
     "skipToContent": "Skip to content",
@@ -2299,7 +2300,7 @@
     }
   },
   "app": {
-    "documentTitle": "{{app}} — Workout & Nutrition Tracker",
+    "documentTitle": "{{app}} — Workout Tracker",
     "pageTitle": "{{page}} · {{app}}"
   },
   "shell": {
@@ -2575,9 +2576,9 @@
     "keep": {
       "title": "What the server keeps",
       "account": "Your email, your name if you add one, and a hash of your password. Nobody can read your original password.",
-      "logs": "What you log: workouts, routines, notes, body weight, food, and the exercises and photos you add.",
+      "logs": "What you log: workouts, routines, notes, body weight, and the exercises and photos you add. If you logged food before, it is still stored.",
       "settings": "Your settings, your targets, your answers when you created the account, your character, your friend code, your friends and requests, and the programs you are sent.",
-      "technical": "A technical log with your IP address, the time and what the app asked for, including the foods you search. It is used to find faults."
+      "technical": "A technical log with your IP address, the time and what the app asked for. It is used to find faults."
     },
     "access": {
       "title": "Who can see it",
@@ -2612,6 +2613,82 @@
       "title": "Changes and questions",
       "changes": "If this policy changes, the new version will appear here with a new date.",
       "ask": "If you have questions or cannot get into your account, talk to the person who invited you to {{app}}."
+    }
+  },
+  "progress": {
+    "title": "Progress",
+    "subtitle": "Your training over time",
+    "loadFailed": "Couldn't load your progress",
+    "empty": {
+      "title": "Your progress starts here",
+      "hint": "Finish a workout and it shows up on this page: how you're doing, what you train most and your muscle ranks.",
+      "start": "Start a workout"
+    },
+    "rangeLabel": "Period",
+    "range": {
+      "4w": "4 wk",
+      "3m": "3 months",
+      "1y": "1 year",
+      "all": "All"
+    },
+    "trend": {
+      "title": "How you're doing",
+      "volume": "Volume",
+      "sets": "Sets",
+      "workouts": "Workouts",
+      "minutes": "Time",
+      "lifted": "{{unit}} lifted",
+      "setsUnit_one": "working set",
+      "setsUnit_other": "working sets",
+      "workoutsUnit_one": "workout",
+      "workoutsUnit_other": "workouts",
+      "minutesUnit": "training",
+      "before": "By this point in the period before: {{value}}",
+      "none": "No workouts in this period",
+      "week": "Week of {{date}}",
+      "tooltip": "{{value}} {{unit}}"
+    },
+    "hours": "{{h}}h {{m}}m",
+    "most": {
+      "title": "What you train most",
+      "muscles": "Muscles",
+      "exercises": "Exercises",
+      "sets_one": "{{n}} set · {{percent}}%",
+      "sets_other": "{{n}} sets · {{percent}}%",
+      "hint": "Working sets. Each one counts for the exercise's main muscle.",
+      "cardioOnly": "Only cardio in this period. See it under Exercises."
+    },
+    "ranks": {
+      "title": "Your muscle map",
+      "hint": "Ranks go up with your own sets, added up since your first workout.",
+      "iron": "Iron",
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum",
+      "diamond": "Diamond",
+      "from": "{{rank}}, from {{n}}",
+      "setsFrom": "Sets for each rank",
+      "sets_one": "{{n}} set",
+      "sets_other": "{{n}} sets",
+      "missing_one": "{{n}} set to {{rank}}",
+      "missing_other": "{{n}} sets to {{rank}}",
+      "top": "Top rank",
+      "untrained": "Not trained yet: {{muscles}}",
+      "showAll": "Show all muscles",
+      "showLess": "Show fewer",
+      "none": "Train any muscle and it lights up here."
+    },
+    "timeline": {
+      "title": "Your timeline",
+      "first": "Your first workout",
+      "milestone": "Workout number {{n}}",
+      "record": "{{name}}: {{before}} → {{best}} {{unit}}",
+      "recordLabel": "Record, {{name}}: from {{before}} to {{best}} {{unit}}",
+      "waiting": "Waiting to upload",
+      "more": "Show more",
+      "moreRecords_one": "+{{count}} more record",
+      "moreRecords_other": "+{{count}} more records"
     }
   },
   "friends": {

@@ -98,7 +98,7 @@
       "save": "Guardar objetivos",
       "saveFailed": "No se pudieron guardar los objetivos",
       "title": "Unidades y objetivos",
-      "footnote": "La unidad de peso se aplica al instante en toda la app. Los objetivos de nutrición determinan los anillos del panel.",
+      "footnote": "La unidad de peso se aplica al instante en toda la app.",
       "loadFailedHint": "Son tus objetivos y unidades guardados, así que no los adivinaremos. Todo lo demás aquí sigue funcionando.",
       "saved": "Objetivos guardados",
       "loadFailed": "No se pudieron cargar tus objetivos",
@@ -162,14 +162,14 @@
       "subtitle": "Tus datos son tuyos",
       "row": {
         "label": "Importar y exportar",
-        "description": "Descarga tus entrenos, peso y comidas"
+        "description": "Descarga todo lo que has registrado"
       },
       "export": {
         "title": "Exportar",
         "footnote": "El JSON es la copia exacta de tus datos. El CSV solo incluye entrenos, y {{app}} puede volver a importarlo. Las fotos de ejercicios no se incluyen.",
         "json": {
           "label": "Exportar todo (JSON)",
-          "description": "Entrenos, rutinas, peso, comidas y ajustes"
+          "description": "Entrenos, rutinas, peso, ajustes y todo lo demás que registraste"
         },
         "csv": {
           "label": "Exportar entrenos (CSV)",
@@ -883,7 +883,7 @@
     "hero": {
       "headline": "Registra. Levanta.",
       "headlineAccent": "Progresa.",
-      "description": "Tu app de fitness autoalojada. Registra entrenamientos, comidas y peso — todo bajo tu control, en tu propio servidor.",
+      "description": "Tu app de fitness autoalojada. Registra entrenamientos y peso — todo bajo tu control, en tu propio servidor.",
       "features": {
         "workouts": "Registra entrenamientos",
         "food": "Registra comidas + macros",
@@ -913,7 +913,7 @@
       "haveAccountShort": "¿Ya tienes cuenta?",
       "termsLink": "Términos",
       "privacyLink": "Política de privacidad",
-      "consent": "Acepto los {{terms}} y la {{privacy}}, y que {{app}} almacene los datos de entrenamiento, comida y peso corporal que registro.",
+      "consent": "Acepto los {{terms}} y la {{privacy}}, y que {{app}} almacene los datos de entrenamiento y peso corporal que registro.",
       "signInLink": "Inicia sesión"
     },
     "welcome": {
@@ -1575,10 +1575,10 @@
       "numberedInline": "serie {{number}}",
       "warmupNumberedInline": "calentamiento {{number}}",
       "warmupToggle": "Serie de calentamiento",
-      "rpe": "RPE",
-      "rpeValue": "RPE {{value}}",
-      "rpeHint": "Qué tan dura se sintió, 10 = máximo",
-      "rpeClear": "Quitar",
+      "rir": "RIR",
+      "rirValue": "RIR {{value}}",
+      "rirHint": "Repeticiones que te quedaban, 0 = al fallo",
+      "rirClear": "Quitar",
       "addDrop": "Agregar dropset",
       "addDropHint": "Baja el peso y sigue sin descansar",
       "dropNumbered": "Dropset {{number}}",
@@ -2371,6 +2371,7 @@
     "programs": "Programas",
     "nutrition": "Nutrición",
     "weight": "Peso",
+    "progress": "Progreso",
     "onboarding": "Bienvenida",
     "primary": "Principal",
     "skipToContent": "Saltar al contenido",
@@ -2384,7 +2385,7 @@
     }
   },
   "app": {
-    "documentTitle": "{{app}} — Registro de entrenamiento y nutrición",
+    "documentTitle": "{{app}} — Registro de entrenamiento",
     "pageTitle": "{{page}} · {{app}}"
   },
   "shell": {
@@ -2670,9 +2671,9 @@
     "keep": {
       "title": "Qué guarda el servidor",
       "account": "Tu correo, tu nombre si lo pones y un hash de tu contraseña. Nadie puede leer tu contraseña original.",
-      "logs": "Lo que registras: entrenos, rutinas, notas, peso corporal, comidas, y los ejercicios y fotos que agregas.",
+      "logs": "Lo que registras: entrenos, rutinas, notas, peso corporal, y los ejercicios y fotos que agregas. Si antes registraste comidas, siguen guardadas.",
       "settings": "Tus ajustes, tus metas, lo que respondes al crear la cuenta, tu personaje, tu código de amigo, tus amigos y solicitudes, y los programas que te mandan.",
-      "technical": "Un registro técnico con tu dirección IP, la hora y lo que pidió la app, incluidas las comidas que buscas. Sirve para encontrar fallas."
+      "technical": "Un registro técnico con tu dirección IP, la hora y lo que pidió la app. Sirve para encontrar fallas."
     },
     "access": {
       "title": "Quién puede verlos",
@@ -2707,6 +2708,88 @@
       "title": "Cambios y dudas",
       "changes": "Si esta política cambia, la nueva versión aparecerá aquí con otra fecha.",
       "ask": "Si tienes dudas o no puedes entrar a tu cuenta, habla con la persona que te invitó a {{app}}."
+    }
+  },
+  "progress": {
+    "title": "Progreso",
+    "subtitle": "Tu entrenamiento a lo largo del tiempo",
+    "loadFailed": "No se pudo cargar tu progreso",
+    "empty": {
+      "title": "Tu progreso empieza aquí",
+      "hint": "Termina un entrenamiento y aparecerá en esta página: cómo vas, qué entrenas más y el rango de cada músculo.",
+      "start": "Empezar un entrenamiento"
+    },
+    "rangeLabel": "Periodo",
+    "range": {
+      "4w": "4 sem",
+      "3m": "3 meses",
+      "1y": "1 año",
+      "all": "Todo"
+    },
+    "trend": {
+      "title": "Cómo vas",
+      "volume": "Volumen",
+      "sets": "Series",
+      "workouts": "Entrenos",
+      "minutes": "Tiempo",
+      "lifted": "{{unit}} levantados",
+      "setsUnit_one": "serie de trabajo",
+      "setsUnit_many": "series de trabajo",
+      "setsUnit_other": "series de trabajo",
+      "workoutsUnit_one": "entrenamiento",
+      "workoutsUnit_many": "entrenamientos",
+      "workoutsUnit_other": "entrenamientos",
+      "minutesUnit": "entrenando",
+      "before": "A estas alturas del periodo anterior: {{value}}",
+      "none": "Sin entrenamientos en este periodo",
+      "week": "Semana del {{date}}",
+      "tooltip": "{{value}} {{unit}}"
+    },
+    "hours": "{{h}} h {{m}} min",
+    "most": {
+      "title": "Lo que más entrenas",
+      "muscles": "Músculos",
+      "exercises": "Ejercicios",
+      "sets_one": "{{n}} serie · {{percent}}%",
+      "sets_many": "{{n}} de series · {{percent}}%",
+      "sets_other": "{{n}} series · {{percent}}%",
+      "hint": "Series de trabajo. Cada una cuenta para el músculo principal del ejercicio.",
+      "cardioOnly": "Solo cardio en este periodo. Míralo en Ejercicios."
+    },
+    "ranks": {
+      "title": "Tu mapa muscular",
+      "hint": "Los rangos suben con tus propias series, sumadas desde tu primer entrenamiento.",
+      "iron": "Hierro",
+      "bronze": "Bronce",
+      "silver": "Plata",
+      "gold": "Oro",
+      "platinum": "Platino",
+      "diamond": "Diamante",
+      "from": "{{rank}}, desde {{n}}",
+      "setsFrom": "Series para cada rango",
+      "sets_one": "{{n}} serie",
+      "sets_many": "{{n}} de series",
+      "sets_other": "{{n}} series",
+      "missing_one": "{{n}} serie para {{rank}}",
+      "missing_many": "{{n}} de series para {{rank}}",
+      "missing_other": "{{n}} series para {{rank}}",
+      "top": "Rango máximo",
+      "untrained": "Aún sin entrenar: {{muscles}}",
+      "showAll": "Ver todos los músculos",
+      "showLess": "Ver menos",
+      "none": "Entrena cualquier músculo y se encenderá aquí."
+    },
+    "timeline": {
+      "title": "Tu línea del tiempo",
+      "first": "Tu primer entrenamiento",
+      "milestone": "Entrenamiento número {{n}}",
+      "record": "{{name}}: {{before}} → {{best}} {{unit}}",
+      "recordLabel": "Récord, {{name}}: de {{before}} a {{best}} {{unit}}",
+      "waiting": "Sin subir todavía",
+      "more": "Ver más",
+      "moreRecords_one": "+{{count}} récord más",
+      "moreRecords_many": "+{{count}} de récords más",
+      "moreRecords_other": "+{{count}} récords más"
     }
   },
   "friends": {
